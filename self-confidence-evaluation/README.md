@@ -10,12 +10,12 @@ Evaluation pipelines increasingly consume a model's own stated confidence as a t
 
 | | |
 |---|---|
-| **Archived, citable** | [10.5281/zenodo.23197651](https://doi.org/10.5281/zenodo.23197651) (concept DOI, always the latest version) |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/self-confidence-evaluation](https://github.com/vadimchernets/papers/tree/main/self-confidence-evaluation) (concept DOI, always the latest version) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [self-confidence-evaluation.pdf](self-confidence-evaluation.pdf) |
 | **Pre-registration and replication package** | [osf.io/4y9dv](https://osf.io/4y9dv) |
 
-The workshop does not publish proceedings, so the Zenodo record is the citable version. Cite it.
+The workshop does not publish proceedings, so the copy in this repository is the citable version. Cite it.
 
 ## Accepted at NeurIPS 2026 workshop
 

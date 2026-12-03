@@ -9,7 +9,7 @@ Nearly every account of AI in litigation rests on an unstated assumption: that A
 | | |
 |---|---|
 | **Version of record** | [SSRN 7120940](https://ssrn.com/abstract=7120940) · DOI [10.2139/ssrn.7120940](https://doi.org/10.2139/ssrn.7120940) |
-| **Archived, citable** | [10.5281/zenodo.22168724](https://doi.org/10.5281/zenodo.22168724) — concept DOI, always resolves to the latest version |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/missing-variable](https://github.com/vadimchernets/papers/tree/main/missing-variable) — concept DOI, always resolves to the latest version |
 | **Readable HTML** | [https://vadymchernets.netlify.app/missing-variable.html](https://vadymchernets.netlify.app/missing-variable.html) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [missing-variable.pdf](missing-variable.pdf) · 1.2 MB |
@@ -22,4 +22,4 @@ pro se litigation; self-represented litigants; access to justice; AI-assisted li
 
 ## Licence
 
-Text and figures CC BY 4.0, matching the Zenodo deposit. The SSRN copy is governed by the licence granted there.
+Text and figures CC BY 4.0, matching the GitHub copy. The SSRN copy is governed by the licence granted there.

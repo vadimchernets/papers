@@ -11,7 +11,7 @@ Agentic commerce turns AI from an advisor into a transacting party, collapsing s
 | | |
 |---|---|
 | **Version of record** | [SSRN 7191261](https://ssrn.com/abstract=7191261) · DOI [10.2139/ssrn.7191261](https://doi.org/10.2139/ssrn.7191261) |
-| **Archived, citable** | [10.5281/zenodo.22166995](https://doi.org/10.5281/zenodo.22166995) — concept DOI, always resolves to the latest version |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/architectural-trust](https://github.com/vadimchernets/papers/tree/main/architectural-trust) — concept DOI, always resolves to the latest version |
 | **Readable HTML** | [https://polyhelper.ai/research/architectural-trust/](https://polyhelper.ai/research/architectural-trust/) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [architectural-trust.pdf](architectural-trust.pdf) · 4.4 MB |
@@ -33,4 +33,4 @@ architectural trust; trust migration; agentic commerce; AI agents; consumer trus
 
 ## Licence
 
-Text and figures CC BY 4.0, matching the Zenodo deposit. The SSRN copy is governed by the licence granted there.
+Text and figures CC BY 4.0, matching the GitHub copy. The SSRN copy is governed by the licence granted there.

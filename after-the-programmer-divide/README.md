@@ -11,11 +11,11 @@ A bookkeeper asks an agent for a reconciliation tool; a developer asks one to ch
 | | |
 |---|---|
 | **Version of record** | [SSRN 7589918](https://ssrn.com/abstract=7589918) · DOI [10.2139/ssrn.7589918](https://doi.org/10.2139/ssrn.7589918) |
-| **Archived, citable** | [10.5281/zenodo.23267266](https://doi.org/10.5281/zenodo.23267266) |
-| **Code (Appendix C)** | [github.com/vadimchernets/delegation-horizon](https://github.com/vadimchernets/delegation-horizon) · archived at [10.5281/zenodo.23267444](https://doi.org/10.5281/zenodo.23267444) |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/after-the-programmer-divide](https://github.com/vadimchernets/papers/tree/main/after-the-programmer-divide) |
+| **Code (Appendix C)** | [github.com/vadimchernets/delegation-horizon](https://github.com/vadimchernets/delegation-horizon) · archived at [github.com/vadimchernets/delegation-horizon](https://github.com/vadimchernets/delegation-horizon) |
 | **Predictions registered on OSF** | [10.17605/OSF.IO/VW6P9](https://doi.org/10.17605/OSF.IO/VW6P9) |
 | **Full text here** | [paper.md](paper.md) |
-| **PDF here** | [after-the-programmer-divide.pdf](after-the-programmer-divide.pdf) (as archived on Zenodo) |
+| **PDF here** | [after-the-programmer-divide.pdf](after-the-programmer-divide.pdf) (the archived copy) |
 
 The same text is in three places so that it can be reached when one of them cannot serve it. SSRN holds the version
 of record; cite that one. SSRN also disallows AI crawlers site-wide in its `robots.txt`, which is why these mirrors exist.
@@ -26,4 +26,4 @@ AI agents; agentic AI; non-programmers; coding agents; job titles; skills-based 
 
 ## Licence
 
-Text CC BY 4.0, matching the Zenodo deposit. The SSRN copy is governed by the licence granted there. The code is MIT.
+Text CC BY 4.0, matching the GitHub copy. The SSRN copy is governed by the licence granted there. The code is MIT.

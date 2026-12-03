@@ -15,13 +15,13 @@ When an AI model says gold will rise, anyone can score the call at the close, bu
 | | |
 |---|---|
 | **Version of record** | [SSRN 7653679](https://ssrn.com/abstract=7653679) · DOI [10.2139/ssrn.7653679](https://doi.org/10.2139/ssrn.7653679) |
-| **Archived, citable** | [10.5281/zenodo.23552697](https://doi.org/10.5281/zenodo.23552697) |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/sealed-before-the-open](https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open) |
 | **Registered predictions (Section 8)** | OSF [10.17605/OSF.IO/9Q86N](https://doi.org/10.17605/OSF.IO/9Q86N) |
-| **Immutable release of the open data** | Zenodo [10.5281/zenodo.23552700](https://doi.org/10.5281/zenodo.23552700) (league files as of 21 October 2026, with a manifest of SHA-256 hashes) |
+| **Immutable release of the open data** | GitHub [github.com/vadimchernets/papers/tree/main/sealed-before-the-open](https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open) (league files as of 21 October 2026, with a manifest of SHA-256 hashes) |
 | **Live league and open data (CC BY 4.0)** | [https://polyhelper.ai/trends/markets/](https://polyhelper.ai/trends/markets/) · [polyhelper.ai/trends/api/v1](https://polyhelper.ai/trends/api/v1/) |
 | **Full text and PDF on the web** | [polyhelper.ai/research/sealed-before-the-open](https://polyhelper.ai/research/sealed-before-the-open/) |
 | **Full text here** | [paper.md](paper.md) |
-| **PDF here** | [sealed-before-the-open.pdf](sealed-before-the-open.pdf) (as archived on Zenodo) |
+| **PDF here** | [sealed-before-the-open.pdf](sealed-before-the-open.pdf) (the archived copy) |
 
 The same text is in three places so that it can be reached when one of them cannot serve it. SSRN holds the version of record; cite that one. SSRN also disallows AI crawlers site-wide in its `robots.txt`, which is why these mirrors exist.
 
@@ -82,7 +82,7 @@ openssl ts -verify -data 130019Z.txt -in 130019Z.txt.digicert.tsr -CAfile /etc/s
 
 That morning each counted answer lay in a record signed before the 09:30 ET open, eight of nine 29 minutes before it. For 19 and 20 October the order of seal and reference is the operator's record (level 1) plus the Bitcoin anchor (level 2).
 
-The book only grows, so the book of the immutable release (Zenodo, above) must be a prefix of any later download. What the steps establish, and what they leave open (the ladder of claims), is in Table B1 of the paper: the anchor certifies the record; a claim of skill is settled only by the registered comparisons of Section 8. This is a measurement protocol, not investment advice.
+The book only grows, so the book of the immutable release (GitHub, above) must be a prefix of any later download. What the steps establish, and what they leave open (the ladder of claims), is in Table B1 of the paper: the anchor certifies the record; a claim of skill is settled only by the registered comparisons of Section 8. This is a measurement protocol, not investment advice.
 
 ## Keywords
 
@@ -90,7 +90,7 @@ AI forecasting; large language models; financial markets; forecast evaluation; B
 
 ## Cite
 
-Chernets, V. (2026). *Sealed Before the Open: A Verifiable Standard for Measuring AI Forecasts of Financial Markets*. SSRN Working Paper No. 7653679. https://ssrn.com/abstract=7653679 (archived: https://doi.org/10.5281/zenodo.23552697)
+Chernets, V. (2026). *Sealed Before the Open: A Verifiable Standard for Measuring AI Forecasts of Financial Markets*. SSRN Working Paper No. 7653679. https://ssrn.com/abstract=7653679 (archived: https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open)
 
 ```bibtex
 @techreport{chernets2026sealed,
@@ -105,8 +105,8 @@ Chernets, V. (2026). *Sealed Before the Open: A Verifiable Standard for Measurin
 }
 ```
 
-Predictions: OSF, https://doi.org/10.17605/OSF.IO/9Q86N. Data release: https://doi.org/10.5281/zenodo.23552700.
+Predictions: OSF, https://doi.org/10.17605/OSF.IO/9Q86N. Data release: https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open.
 
 ## Licence
 
-Text CC BY 4.0, matching the Zenodo deposit. The SSRN copy is governed by the licence granted there. The league's data are CC BY 4.0, attribution "AI Council · Markets, https://polyhelper.ai/trends/markets/".
+Text CC BY 4.0, matching the GitHub copy. The SSRN copy is governed by the licence granted there. The league's data are CC BY 4.0, attribution "AI Council · Markets, https://polyhelper.ai/trends/markets/".

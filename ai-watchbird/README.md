@@ -9,7 +9,7 @@ In Robert Sheckley’s 1953 story “Watchbird”, machines built to prevent mur
 | | |
 |---|---|
 | **Version of record** | [SSRN 7473658](https://ssrn.com/abstract=7473658) · DOI [10.2139/ssrn.7473658](https://doi.org/10.2139/ssrn.7473658) |
-| **Archived, citable** | [10.5281/zenodo.22849138](https://doi.org/10.5281/zenodo.22849138) — concept DOI, always resolves to the latest version |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/ai-watchbird](https://github.com/vadimchernets/papers/tree/main/ai-watchbird) — concept DOI, always resolves to the latest version |
 | **Readable HTML** | [https://vadymchernets.netlify.app/ai-watchbird.html](https://vadymchernets.netlify.app/ai-watchbird.html) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [ai-watchbird.pdf](ai-watchbird.pdf) · 2.1 MB |
@@ -22,4 +22,4 @@ AI oversight; human oversight; guardrails; over-refusal; automation bias; multi-
 
 ## Licence
 
-Text and figures CC BY 4.0, matching the Zenodo deposit. The SSRN copy is governed by the licence granted there.
+Text and figures CC BY 4.0, matching the GitHub copy. The SSRN copy is governed by the licence granted there.

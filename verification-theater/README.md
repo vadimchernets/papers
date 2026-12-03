@@ -10,12 +10,12 @@ Multi-agent verification is becoming a default trust mechanism: an answer is tru
 
 | | |
 |---|---|
-| **Archived, citable** | [10.5281/zenodo.23197641](https://doi.org/10.5281/zenodo.23197641) (concept DOI, always the latest version) |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/verification-theater](https://github.com/vadimchernets/papers/tree/main/verification-theater) (concept DOI, always the latest version) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [verification-theater.pdf](verification-theater.pdf) |
 | **Pre-registration and replication package** | [osf.io/4y9dv](https://osf.io/4y9dv) |
 
-The workshop does not publish proceedings, so the Zenodo record is the citable version. Cite it.
+The workshop does not publish proceedings, so the copy in this repository is the citable version. Cite it.
 
 ## Accepted at NeurIPS 2026 workshop
 

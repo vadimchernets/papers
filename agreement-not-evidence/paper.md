@@ -3,7 +3,7 @@
 **Vadym Chernets**, PhD, AI systems architect · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
 - Version of record: [SSRN 7390698](https://ssrn.com/abstract=7390698) · DOI [10.2139/ssrn.7390698](https://doi.org/10.2139/ssrn.7390698)
-- Archived copy, citable and downloadable: [10.5281/zenodo.22683716](https://doi.org/10.5281/zenodo.22683716) — concept DOI, always resolves to the latest version
+- Archived copy, citable and downloadable: [github.com/vadimchernets/papers/tree/main/agreement-not-evidence](https://github.com/vadimchernets/papers/tree/main/agreement-not-evidence) — concept DOI, always resolves to the latest version
 - Full text as Markdown and PDF: [GitHub](https://github.com/vadimchernets/papers/tree/main/agreement-not-evidence)
 - Readable HTML: [https://polyhelper.ai/research/agreement-not-evidence/](https://polyhelper.ai/research/agreement-not-evidence/)
 

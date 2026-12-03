@@ -11,7 +11,7 @@ In 172 dated log entries from multi-agent AI systems the author built and operat
 | | |
 |---|---|
 | **Version of record** | [SSRN 7496678](https://ssrn.com/abstract=7496678) · DOI [10.2139/ssrn.7496678](https://doi.org/10.2139/ssrn.7496678) |
-| **Archived, citable** | [10.5281/zenodo.23446731](https://doi.org/10.5281/zenodo.23446731), concept DOI, always resolves to the latest version |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/guards-that-add-guards](https://github.com/vadimchernets/papers/tree/main/guards-that-add-guards), concept DOI, always resolves to the latest version |
 | **Readable HTML** | [https://vadymchernets.netlify.app/guards-that-add-guards.html](https://vadymchernets.netlify.app/guards-that-add-guards.html) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [guards-that-add-guards.pdf](guards-that-add-guards.pdf) · 0.1 MB |
@@ -30,7 +30,7 @@ automated oversight; AI guardrails; AI agents; multi-agent systems; LLM-as-a-jud
 
 ## The data and the instrument
 
-The module, the case catalogue and the full archive of the 144-run test, including its preregistration, seeds, harness, analysis script and the event log of every run, are at [10.5281/zenodo.22774269](https://doi.org/10.5281/zenodo.22774269) — concept DOI, always the latest version.
+The module, the case catalogue and the full archive of the 144-run test, including its preregistration, seeds, harness, analysis script and the event log of every run, are at [github.com/vadimchernets/papers/tree/main/ai-watchbird](https://github.com/vadimchernets/papers/tree/main/ai-watchbird) — concept DOI, always the latest version.
 
 ## Licence
 

@@ -2,7 +2,7 @@
 
 **Vadym Chernets**, PhD, AI systems architect · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
-*Preprint, 9 November 2026.* SSRN: [7682960](https://ssrn.com/abstract=7682960). Archived copy: [10.5281/zenodo.24090580](https://doi.org/10.5281/zenodo.24090580). Data and code: [10.5281/zenodo.24090584](https://doi.org/10.5281/zenodo.24090584). PDF: [agreement-inversion.pdf](agreement-inversion.pdf). The PDF is authoritative.
+*Preprint, 9 November 2026.* SSRN: [7682960](https://ssrn.com/abstract=7682960). Archived copy: [github.com/vadimchernets/papers/tree/main/agreement-inversion](https://github.com/vadimchernets/papers/tree/main/agreement-inversion). Data and code: [github.com/vadimchernets/papers/tree/main/agreement-inversion](https://github.com/vadimchernets/papers/tree/main/agreement-inversion). PDF: [agreement-inversion.pdf](agreement-inversion.pdf). The PDF is authoritative.
 
 ## Abstract
 
@@ -252,7 +252,7 @@ Yue, M., Zhao, J., Zhang, M., Du, L., and Yao, Z. (2024). Large language model c
 
 **Competing interests.** The author is a named applicant on pending patent applications, not granted patents, covering AI orchestration and multi-model validation systems of the kind this paper examines.
 
-**Data and code.** Per-call responses, analysis scripts and the mapping from every reported number to its source table are archived at Zenodo, doi:10.5281/zenodo.24090584 (CC BY 4.0).
+**Data and code.** Per-call responses, analysis scripts and the mapping from every reported number to its source table are archived on GitHub at https://github.com/vadimchernets/papers/tree/main/agreement-inversion (CC BY 4.0).
 
 ## Appendix A. Models and access modes
 

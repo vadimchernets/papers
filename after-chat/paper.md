@@ -7,7 +7,7 @@
 **Download this paper**
 
 - **SSRN** (version of record): [ssrn.com/abstract=7520019](https://ssrn.com/abstract=7520019) · DOI [10.2139/ssrn.7520019](https://doi.org/10.2139/ssrn.7520019)
-- **Zenodo** (archived, open access): [doi.org/10.5281/zenodo.22943313](https://doi.org/10.5281/zenodo.22943313)
+- **GitHub** (archived, open access): [https://github.com/vadimchernets/papers/tree/main/after-chat](https://github.com/vadimchernets/papers/tree/main/after-chat)
 - **GitHub** (full text as Markdown and PDF): [github.com/vadimchernets/papers/tree/main/after-chat](https://github.com/vadimchernets/papers/tree/main/after-chat); code: [github.com/vadimchernets/after-chat](https://github.com/vadimchernets/after-chat)
 
 *The same text is in three places so that it can be reached when one of them cannot serve it. SSRN holds the version of record; cite that one.*
@@ -568,7 +568,7 @@ The model can fail, and Section 10 says how. The programme of Section 9 will tes
 
 **Tools and verification.** AI assistants were used as instruments under the author's direction; the ideas, research and conclusions are the author's. All quantitative claims and citations were checked against primary sources or archived copies as of 21 September 2026 or, where a source is marked secondary or vendor in the text and in the timeline of Appendix B, against the best available report; figures reported by vendors about their own products are marked as such. Where a primary page could not be retrieved during the research window (several pages on one vendor's site returned an access error), the claim is cited from a named secondary source and labelled, or it is omitted. Press titles given in square brackets in the references are descriptive titles for pages whose headline was not re-read verbatim.
 
-**Data and code availability.** The code in Appendix C, with its tests, is deposited under the MIT licence at https://github.com/vadimchernets/after-chat and archived on Zenodo, https://doi.org/10.5281/zenodo.22944451. Two plugins built on the same patterns, Roundcall and Sidecall, are at https://github.com/vadimchernets/roundcall and https://github.com/vadimchernets/sidecall (Apache License 2.0). Five kits that apply the same patterns to trades outside software are at https://github.com/vadimchernets/calling-kits (MIT). They have not been tried by practitioners of those trades, which the repository states, and no claim in this paper rests on them.
+**Data and code availability.** The code in Appendix C, with its tests, is deposited under the MIT licence at https://github.com/vadimchernets/after-chat and archived on GitHub, https://github.com/vadimchernets/after-chat. Two plugins built on the same patterns, Roundcall and Sidecall, are at https://github.com/vadimchernets/roundcall and https://github.com/vadimchernets/sidecall (Apache License 2.0). Five kits that apply the same patterns to trades outside software are at https://github.com/vadimchernets/calling-kits (MIT). They have not been tried by practitioners of those trades, which the repository states, and no claim in this paper rests on them.
 
 **Ethics.** This paper reports no data from human participants. The cohort programme it describes is preregistered (OSF, DOI 10.17605/OSF.IO/X4EGQ); its results will be reported separately.
 
@@ -630,11 +630,11 @@ Center for AI Safety. (2026, July 1). Significant increase in digital labor auto
 
 Chatterji, A., Cunningham, T., Deming, D. J., Hitzig, Z., Ong, C., Shan, C. Y., & Wadman, K. (2025). How people use ChatGPT (NBER Working Paper No. 34255). https://www.nber.org/papers/w34255
 
-Chernets, V. (2026a). Agreement is not independent evidence: Auditable multi-model synthesis without an API. SSRN. https://doi.org/10.2139/ssrn.7390698 (Zenodo: https://doi.org/10.5281/zenodo.22683716)
+Chernets, V. (2026a). Agreement is not independent evidence: Auditable multi-model synthesis without an API. SSRN. https://doi.org/10.2139/ssrn.7390698 (GitHub: https://github.com/vadimchernets/papers/tree/main/agreement-not-evidence)
 
-Chernets, V. (2026b). AI-Watchbird (Sheckley): When automated oversight widens its own mandate and harms what it guards. SSRN. https://doi.org/10.2139/ssrn.7473658 (Zenodo: https://doi.org/10.5281/zenodo.22849138)
+Chernets, V. (2026b). AI-Watchbird (Sheckley): When automated oversight widens its own mandate and harms what it guards. SSRN. https://doi.org/10.2139/ssrn.7473658 (GitHub: https://github.com/vadimchernets/papers/tree/main/ai-watchbird)
 
-Chernets, V. (2026c). Architectural trust: Why consumer trust in agentic commerce migrates from AI models to verifiable architecture. SSRN. https://doi.org/10.2139/ssrn.7191261 (Zenodo: https://doi.org/10.5281/zenodo.22166995)
+Chernets, V. (2026c). Architectural trust: Why consumer trust in agentic commerce migrates from AI models to verifiable architecture. SSRN. https://doi.org/10.2139/ssrn.7191261 (GitHub: https://github.com/vadimchernets/papers/tree/main/architectural-trust)
 
 Chernets, V. (2026d). Three steps into agentic AI: A preregistered feasibility study of how non-programmers cross from chatbot to agent to multi-model orchestration (Cohort 1). OSF preregistration. https://doi.org/10.17605/OSF.IO/X4EGQ
 

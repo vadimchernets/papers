@@ -2,7 +2,7 @@
 
 **Vadym Chernets**, Independent Researcher · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
-*Accepted as a poster at the NeurIPS 2026 workshop "TAE (Trust-AI-Eval): Can We Trust AI Evaluation?" (non-archival).* Archived copy: [10.5281/zenodo.23197651](https://doi.org/10.5281/zenodo.23197651). PDF: [self-confidence-evaluation.pdf](self-confidence-evaluation.pdf). Figures and tables below are converted from the LaTeX source; the PDF is authoritative.
+*Accepted as a poster at the NeurIPS 2026 workshop "TAE (Trust-AI-Eval): Can We Trust AI Evaluation?" (non-archival).* Archived copy: [github.com/vadimchernets/papers/tree/main/self-confidence-evaluation](https://github.com/vadimchernets/papers/tree/main/self-confidence-evaluation). PDF: [self-confidence-evaluation.pdf](self-confidence-evaluation.pdf). Figures and tables below are converted from the LaTeX source; the PDF is authoritative.
 
 ## Abstract
 
@@ -219,7 +219,7 @@ J.-P. Cacioli. Verbal confidence saturation in 3–9B open-weight instruction-tu
 
 V. Chernets. Architectural trust: Why consumer trust in agentic commerce migrates from AI models to verifiable architecture. SSRN working paper 7191261, 2026. <https://doi.org/10.2139/ssrn.7191261>.
 
-V. Chernets. Verification theater: Measured failure modes of AI verifier panels. NeurIPS 2026 Workshop *Who Verifies the Agents? Toward Reliable Agent Development*, 2026. <https://doi.org/10.5281/zenodo.23197641> (cited for panel-side regimes only).
+V. Chernets. Verification theater: Measured failure modes of AI verifier panels. NeurIPS 2026 Workshop *Who Verifies the Agents? Toward Reliable Agent Development*, 2026. <https://github.com/vadimchernets/papers/tree/main/verification-theater> (cited for panel-side regimes only).
 
 K. Ding. When LLMs agree, are they right? Auditing self-consistency and cross-model agreement as confidence signals. *arXiv preprint arXiv:2607.08065*, 2026.
 
@@ -268,7 +268,7 @@ All headline numbers here are deterministic functions of the released raw JSONL,
 
 ##### Data availability.
 
-The frozen pre-registration (public OSF registration): <https://osf.io/4y9dv>; replication package and analysis scripts: <https://osf.io/jtvu9/>. The oracle-ceiling script `oracle_auroc.py` is deposited with this paper at <https://doi.org/10.5281/zenodo.23197651>.
+The frozen pre-registration (public OSF registration): <https://osf.io/4y9dv>; replication package and analysis scripts: <https://osf.io/jtvu9/>. The oracle-ceiling script `oracle_auroc.py` is deposited with this paper at <https://github.com/vadimchernets/papers/tree/main/self-confidence-evaluation>.
 
 ##### Elicitation prompt (verbatim).
 

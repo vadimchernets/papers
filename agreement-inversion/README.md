@@ -9,8 +9,8 @@ When two flagship models, asked separately, give the same answer to one of the h
 | | |
 |---|---|
 | **Version of record** | [SSRN 7682960](https://ssrn.com/abstract=7682960) |
-| **Archived, citable** | [10.5281/zenodo.24090580](https://doi.org/10.5281/zenodo.24090580) |
-| **Data and code** | [10.5281/zenodo.24090584](https://doi.org/10.5281/zenodo.24090584): per-call responses, analysis scripts and the mapping from every reported number to its source table (CC BY 4.0) |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/agreement-inversion](https://github.com/vadimchernets/papers/tree/main/agreement-inversion) |
+| **Data and code** | [github.com/vadimchernets/papers/tree/main/agreement-inversion](https://github.com/vadimchernets/papers/tree/main/agreement-inversion): per-call responses, analysis scripts and the mapping from every reported number to its source table (CC BY 4.0) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [agreement-inversion.pdf](agreement-inversion.pdf) |
 | **Web page** | [polyhelper.ai/research/agreement-inversion](https://polyhelper.ai/research/agreement-inversion/) |

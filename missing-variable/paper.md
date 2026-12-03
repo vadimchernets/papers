@@ -3,7 +3,7 @@
 **Vadym Chernets**, PhD, AI systems architect · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
 - Version of record: [SSRN 7120940](https://ssrn.com/abstract=7120940) · DOI [10.2139/ssrn.7120940](https://doi.org/10.2139/ssrn.7120940)
-- Archived copy, citable and downloadable: [10.5281/zenodo.22168724](https://doi.org/10.5281/zenodo.22168724) — concept DOI, always resolves to the latest version
+- Archived copy, citable and downloadable: [github.com/vadimchernets/papers/tree/main/missing-variable](https://github.com/vadimchernets/papers/tree/main/missing-variable) — concept DOI, always resolves to the latest version
 - Full text as Markdown and PDF: [GitHub](https://github.com/vadimchernets/papers/tree/main/missing-variable)
 - Readable HTML: [https://vadymchernets.netlify.app/missing-variable.html](https://vadymchernets.netlify.app/missing-variable.html)
 

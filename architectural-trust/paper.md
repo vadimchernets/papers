@@ -3,7 +3,7 @@
 **Vadym Chernets**, PhD, AI systems architect · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
 - Version of record: [SSRN 7191261](https://ssrn.com/abstract=7191261) · DOI [10.2139/ssrn.7191261](https://doi.org/10.2139/ssrn.7191261)
-- Archived copy, citable and downloadable: [10.5281/zenodo.22166995](https://doi.org/10.5281/zenodo.22166995) — concept DOI, always resolves to the latest version
+- Archived copy, citable and downloadable: [github.com/vadimchernets/papers/tree/main/architectural-trust](https://github.com/vadimchernets/papers/tree/main/architectural-trust) — concept DOI, always resolves to the latest version
 - Full text as Markdown and PDF: [GitHub](https://github.com/vadimchernets/papers/tree/main/architectural-trust)
 - Readable HTML: [https://polyhelper.ai/research/architectural-trust/](https://polyhelper.ai/research/architectural-trust/)
 
@@ -1169,9 +1169,9 @@ Chen, C., Sun, Y., Liao, M., & Sundar, S. S. (2026). When AI disagrees: The effe
 
 Cheng, M., Lee, C., Khadpe, P., Yu, S., Han, D., & Jurafsky, D. (2026). Sycophantic AI decreases prosocial intentions and promotes dependence. *Science*, 391(6792), eaec8352. DOI: 10.1126/science.aec8352.
 
-Chernets, V. (2026a). Verification theater: Measured failure modes of AI verifier panels. NeurIPS 2026 Workshop “Who Verifies the Agents? Toward Reliable Agent Development.” https://doi.org/10.5281/zenodo.23197641
+Chernets, V. (2026a). Verification theater: Measured failure modes of AI verifier panels. NeurIPS 2026 Workshop “Who Verifies the Agents? Toward Reliable Agent Development.” https://github.com/vadimchernets/papers/tree/main/verification-theater
 
-Chernets, V. (2026b). Weakly discriminative, not repaired by profile injection, and manipulable: Self-confidence in LLM evaluation. NeurIPS 2026 Workshop “TAE: Can We Trust AI Evaluation?” https://doi.org/10.5281/zenodo.23197651
+Chernets, V. (2026b). Weakly discriminative, not repaired by profile injection, and manipulable: Self-confidence in LLM evaluation. NeurIPS 2026 Workshop “TAE: Can We Trust AI Evaluation?” https://github.com/vadimchernets/papers/tree/main/self-confidence-evaluation
 
 Chernets, V. (2026c). After the programmer divide: One measure for people who build through AI agents. SSRN. https://doi.org/10.2139/ssrn.7589918
 
