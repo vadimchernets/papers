@@ -11,13 +11,12 @@ Agentic commerce turns AI from an advisor into a transacting party, collapsing s
 | | |
 |---|---|
 | **Version of record** | [SSRN 7191261](https://ssrn.com/abstract=7191261) · DOI [10.2139/ssrn.7191261](https://doi.org/10.2139/ssrn.7191261) |
-| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/architectural-trust](https://github.com/vadimchernets/papers/tree/main/architectural-trust) — concept DOI, always resolves to the latest version |
 | **Readable HTML** | [https://polyhelper.ai/research/architectural-trust/](https://polyhelper.ai/research/architectural-trust/) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [architectural-trust.pdf](architectural-trust.pdf) · 4.4 MB |
 | **Decision-receipt code** | [decision-receipt/](decision-receipt) |
 
-The same text is on four surfaces so that it can be reached when one of them cannot serve it. SSRN holds the version of record; cite that one. SSRN also disallows AI crawlers site-wide in its `robots.txt`, which is why these mirrors exist.
+The same text is on three surfaces so that it can be reached when one of them cannot serve it. SSRN holds the version of record; cite that one. SSRN also disallows AI crawlers site-wide in its `robots.txt`, which is why these mirrors exist.
 
 ## Code (reference implementation)
 
