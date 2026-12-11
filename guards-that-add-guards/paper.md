@@ -7,7 +7,7 @@
 - Version of record: [SSRN 7496678](https://ssrn.com/abstract=7496678) · DOI [10.2139/ssrn.7496678](https://doi.org/10.2139/ssrn.7496678)
 - Archived copy, citable and downloadable: [github.com/vadimchernets/papers/tree/main/guards-that-add-guards](https://github.com/vadimchernets/papers/tree/main/guards-that-add-guards), a concept DOI that always resolves to the latest version
 - Full text as Markdown and PDF: [GitHub](https://github.com/vadimchernets/papers/tree/main/guards-that-add-guards)
-- Readable HTML: [https://vadymchernets.netlify.app/guards-that-add-guards.html](https://vadymchernets.netlify.app/guards-that-add-guards.html)
+- Readable HTML: [https://polyhelper.ai/research/guards-that-add-guards/](https://polyhelper.ai/research/guards-that-add-guards/)
 - Companion paper, the full study with the case catalog, the public cases and the theory: *AI-Watchbird (Sheckley): When Automated Oversight Widens Its Own Mandate and Harms What It Guards*, [SSRN 7473658](https://ssrn.com/abstract=7473658) · DOI [10.2139/ssrn.7473658](https://doi.org/10.2139/ssrn.7473658), archived at [github.com/vadimchernets/papers/tree/main/ai-watchbird](https://github.com/vadimchernets/papers/tree/main/ai-watchbird)
 
 *The same text is on four surfaces so that it can be reached when one of them cannot serve it. SSRN holds the version of record; cite that one.*

@@ -7,7 +7,7 @@
 - Version of record: [SSRN 7473658](https://ssrn.com/abstract=7473658) · DOI [10.2139/ssrn.7473658](https://doi.org/10.2139/ssrn.7473658)
 - Archived copy, citable and downloadable: [github.com/vadimchernets/papers/tree/main/ai-watchbird](https://github.com/vadimchernets/papers/tree/main/ai-watchbird), a concept DOI that always resolves to the latest version
 - Full text as Markdown and PDF: [GitHub](https://github.com/vadimchernets/papers/tree/main/ai-watchbird)
-- Readable HTML: [https://vadymchernets.netlify.app/ai-watchbird.html](https://vadymchernets.netlify.app/ai-watchbird.html)
+- Readable HTML: [https://polyhelper.ai/research/ai-watchbird/](https://polyhelper.ai/research/ai-watchbird/)
 - Companion paper, shorter and empirical: *Guards That Add Guards: Automated Oversight in Multi-Agent AI*, [SSRN 7496678](https://ssrn.com/abstract=7496678) · DOI [10.2139/ssrn.7496678](https://doi.org/10.2139/ssrn.7496678), archived at [github.com/vadimchernets/papers/tree/main/guards-that-add-guards](https://github.com/vadimchernets/papers/tree/main/guards-that-add-guards)
 
 *The same text is on four surfaces so that it can be reached when one of them cannot serve it. SSRN holds the version of record; cite that one.*
