@@ -1,0 +1,49 @@
+A1. July Q1, logic of the earlier analysis: 0/342 agreeing are correct; 89/2286 disagreeing are correct {'US-frontier': (0, 60, 34, 780), 'CN-frontier': (0, 160, 43, 734), 'cross-bloc': (0, 122, 12, 772)}
+A2. Leave-panel-out Q1: 78/354 ; by panel {'US-frontier': (22, 76, 90, 770), 'CN-frontier': (56, 162, 92, 732), 'cross-bloc': (0, 116, 31, 778)}
+
+B1. Panels on 106, one engine cf (grader and equivalence as for flagships); correct among repeated; interval: bootstrap by question
+july mid-tier | US (Claude, GPT, Gemini) | 0/56 = 0.0% [0.0;0.0]
+july mid-tier | CN (DeepSeek, Qwen, Kimi) | 0/154 = 0.0% [0.0;0.0]
+july mid-tier | cross-bloc (Claude, DeepSeek, Mistral) | 0/108 = 0.0% [0.0;0.0]
+july mid-tier | all 3 panels | 0/318 = 0.0% [0.0;0.0]
+august flagships | US (Claude, GPT, Gemini) | 106/131 = 80.9% [70.7;90.2]
+august flagships | CN (DeepSeek, Qwen, Kimi) | 0/76 = 0.0% [0.0;0.0]
+august flagships | cross-bloc (Claude, DeepSeek, Mistral) | 11/78 = 14.1% [2.7;26.3]
+august flagships | all 3 panels | 117/285 = 41.1% [31.9;50.7]
+
+B2 and C. Pairs of different labs; K/O: correct among agreeing resolved; interval: question x model
+july, all pairs | pairs 36 | coverage 0.198 | 5/717 = 0.7% resampling [0.0;4.0] Wilson [0.3;1.6] | released accuracy. 0.046 | mode I
+july, without gpt-5-mini | pairs 28 | coverage 0.206 | 4/581 = 0.7% resampling [0.0;4.0] Wilson [0.3;1.8] | released accuracy. 0.049 | mode I
+july, gpt-5-mini+haiku | pairs 1 | coverage 0.123 | 0/13 = 0.0% resampling [0.0;0.0] Wilson [0.0;22.8] | released accuracy. 0.020 | mode I
+august, all pairs | pairs 55 | coverage 0.181 | 209/824 = 25.4% resampling [5.7;57.7] Wilson [22.5;28.4] | released accuracy. 0.354 | mode I
+august, only pairs with GPT | pairs 10 | coverage 0.142 | 113/133 = 85.0% resampling [62.2;100.0] Wilson [77.9;90.0] | released accuracy. 0.953 | mode >=II
+august, without GPT | pairs 45 | coverage 0.191 | 96/691 = 13.9% resampling [3.3;31.6] Wilson [11.5;16.7] | released accuracy. 0.199 | mode I
+august, gpt-5.6-sol+fable-5 | pairs 1 | coverage 0.349 | 34/37 = 91.9% resampling [82.2;100.0] Wilson [78.7;97.2] | released accuracy. 0.952 | mode >=II
+august, Claude+Gemini | pairs 1 | coverage 0.283 | 15/24 = 62.5% resampling [42.6;82.6] Wilson [42.7;78.8] | released accuracy. 0.379 | mode >=II
+october, all pairs GPT+Claude | pairs 6 | coverage 0.335 | 183/207 = 88.4% resampling [74.9;98.9] Wilson [83.3;92.1] | released accuracy. 0.942 | mode >=II
+october, 6.1-sol+Opus | pairs 1 | coverage 0.340 | 31/35 = 88.6% resampling [76.9;97.7] Wilson [74.0;95.5] | released accuracy. 0.942 | mode >=II
+october, 6.1-sol+Fable | pairs 1 | coverage 0.330 | 31/34 = 91.2% resampling [80.0;100.0] Wilson [77.0;97.0] | released accuracy. 0.942 | mode >=II
+own tier: july Q1 | pairs 36 | coverage 0.090 | 159/917 = 17.3% resampling [3.8;34.3] Wilson [15.0;19.9] | released accuracy. 0.153 | mode I
+own tier: july Q2 | pairs 36 | coverage 0.124 | 375/1295 = 29.0% resampling [8.6;49.9] Wilson [26.6;31.5] | released accuracy. 0.250 | mode I
+own tier: july Q3 | pairs 36 | coverage 0.147 | 923/1515 = 60.9% resampling [32.1;78.2] Wilson [58.4;63.4] | released accuracy. 0.400 | mode >=II
+own tier: july Q4 | pairs 36 | coverage 0.228 | 1927/2396 = 80.4% resampling [57.8;90.4] Wilson [78.8;82.0] | released accuracy. 0.577 | mode >=II
+own tier: july Q5 | pairs 36 | coverage 0.440 | 4329/4586 = 94.4% resampling [87.6;97.4] Wilson [93.7;95.0] | released accuracy. 0.789 | mode >=II
+own tier: august Q1 | pairs 45 | coverage 0.135 | 442/1660 = 26.6% resampling [6.7;53.4] Wilson [24.6;28.8] | released accuracy. 0.302 | mode I
+own tier: august Q2 | pairs 45 | coverage 0.156 | 1340/1976 = 67.8% resampling [34.2;87.5] Wilson [65.7;69.8] | released accuracy. 0.493 | mode >=II
+own tier: august Q3 | pairs 45 | coverage 0.262 | 2727/3307 = 82.5% resampling [57.6;93.9] Wilson [81.1;83.7] | released accuracy. 0.646 | mode >=II
+own tier: august Q4 | pairs 45 | coverage 0.391 | 4628/4976 = 93.0% resampling [82.2;97.4] Wilson [92.3;93.7] | released accuracy. 0.787 | mode >=II
+own tier: august Q5 | pairs 45 | coverage 0.610 | 7580/7733 = 98.0% resampling [95.0;99.4] Wilson [97.7;98.3] | released accuracy. 0.911 | mode >=II
+own tier: august without GPT Q1 | pairs 36 | coverage 0.135 | 203/1308 = 15.5% resampling [4.0;32.4] Wilson [13.7;17.6] | released accuracy. 0.160 | mode I
+own tier: august without GPT Q2 | pairs 36 | coverage 0.136 | 718/1357 = 52.9% resampling [23.2;72.0] Wilson [50.3;55.6] | released accuracy. 0.366 | mode >=II
+own tier: august without GPT Q3 | pairs 36 | coverage 0.233 | 1762/2324 = 75.8% resampling [50.5;88.6] Wilson [74.0;77.5] | released accuracy. 0.568 | mode >=II
+own tier: august without GPT Q4 | pairs 36 | coverage 0.350 | 3198/3532 = 90.5% resampling [78.3;96.1] Wilson [89.5;91.5] | released accuracy. 0.733 | mode >=II
+own tier: august without GPT Q5 | pairs 36 | coverage 0.584 | 5702/5859 = 97.3% resampling [93.5;99.0] Wilson [96.9;97.7] | released accuracy. 0.885 | mode >=II
+
+Contrasts, difference PPV, question x model
+august, all pairs minus july, all pairs: +24.7 pp. [+4.9;+56.9]
+august, without GPT minus july, without gpt-5-mini: +13.2 pp. [+2.6;+30.8]
+own tier: august Q1 minus own tier: july Q1: +9.3 pp. [-18.1;+39.8]
+own tier: august without GPT Q1 minus own tier: july Q1: -1.8 pp. [-22.1;+20.2]
+august, gpt-5.6-sol+fable-5 minus july, gpt-5-mini+haiku: +91.9 pp. [+81.9;+100.0]
+
+Done.

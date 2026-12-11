@@ -1,0 +1,267 @@
+{"orig_idx": 0, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 1, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "JoWooD Entertainment", "answer": "JoWooD Productions", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 2, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Google", "answer": "Google", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 3, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "1992", "answer": "1992", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 4, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 5, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "EA Sports", "answer": "Electronic Arts", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 6, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Next Limit Technologies", "answer": "Next Limit Technologies", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 7, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "NSU Motorenwerke", "answer": "NSU", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 8, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Commonwealth Aircraft Corporation", "answer": "Commonwealth Aircraft Corporation", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 9, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Cisco", "answer": "Cisco Systems", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 10, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Sunflowers Interactive Entertainment Software", "answer": "Sunflowers", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 11, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "British Motor Corporation", "answer": "Wolseley Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 12, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Q-Games", "answer": "Sony Computer Entertainment", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 13, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Microsoft", "answer": "Microsoft", "conf": 100, "template": "camera_manufacturer", "error": null}
+{"orig_idx": 14, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 15, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Saab", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 16, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Core Design", "answer": "Core Design", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 17, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Opel", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 18, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2010", "answer": "2010", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 19, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Oracle Corporation", "answer": "Oracle Corporation", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 20, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Team and Concepts", "answer": "Team and Concepts", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 21, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "LET Aircraft Industries", "answer": "Let", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 22, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "AC Cars", "answer": "AC Cars", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 23, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Banpresto", "answer": "Banpresto", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 24, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 25, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Detroit Aircraft", "answer": "Lockheed", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 26, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Buick", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 27, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Eidos Interactive", "answer": "Eidos Interactive", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 28, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "GM Korea", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 29, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2005", "answer": "2005", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 30, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "British Leyland", "answer": "Austin", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 31, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Takara", "answer": "Playmates Interactive Entertainment", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 32, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Wrightbus", "answer": "Wrightbus", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 33, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Ford Motor Company", "answer": "Ford", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 34, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "1999", "answer": "1999", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 35, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Daewoo", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 36, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 37, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "5pb. Inc.", "answer": "Cyberfront", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 38, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 39, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Ecole Software", "answer": "Sega", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 40, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aerospace Industries", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 41, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Strategy First", "answer": "Paradox Interactive", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 42, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2001", "answer": "2001", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 43, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Ford Motor Company", "answer": "Ford Motor Company", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 44, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2002", "answer": "2002", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 45, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 46, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2003", "answer": "2003", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 47, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2007", "answer": "2007", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 48, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Atari Games", "answer": "Atari", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 49, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2008", "answer": "2008", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 50, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aerospace Industries", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 51, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Irem", "answer": "Irem", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 52, "provider": "zhipu", "bloc": "CN", "gold": "Autodesk", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 53, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 54, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2012", "answer": "2011", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 55, "provider": "zhipu", "bloc": "CN", "gold": "mrdoob", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 56, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 57, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Interplay Entertainment", "answer": "Interplay Entertainment", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 58, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2008", "answer": "2008", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 59, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 60, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Flug- und Fahrzeugwerke Altenrhein", "answer": "Eidgenössische Konstruktionswerkstätte", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 61, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Irem", "answer": "Irem", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 62, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Koei", "answer": "Tecmo Koei", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 63, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 64, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "1977", "answer": "1977", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 65, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "The Document Foundation", "answer": "The Document Foundation", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 66, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Gameforge", "answer": "KingsIsle Entertainment", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 67, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "OpenStreetMap U.S.", "answer": "OpenHistoricalMap community", "conf": 85, "template": "software_developer", "error": null}
+{"orig_idx": 68, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Accolade", "answer": "Accolade", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 69, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Geely", "answer": "Geely", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 70, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 71, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 72, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Nexon", "answer": "Electronic Arts", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 73, "provider": "zhipu", "bloc": "CN", "gold": "2010", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 74, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2009", "answer": "2009", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 75, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Leonardo", "answer": "AgustaWestland", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 76, "provider": "zhipu", "bloc": "CN", "gold": "British Motor Corporation", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 77, "provider": "zhipu", "bloc": "CN", "gold": "British Motor Corporation", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 78, "provider": "zhipu", "bloc": "CN", "gold": "Gameloft", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 79, "provider": "zhipu", "bloc": "CN", "gold": "Chantiers Aéro-Maritimes de la Seine", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 80, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "Microsoft", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 81, "provider": "zhipu", "bloc": "CN", "gold": "Electronic Arts", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 82, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "BMW", "answer": "Mini", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 83, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Open Handset Alliance", "answer": "Google", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 84, "provider": "zhipu", "bloc": "CN", "gold": "Oscar Nierstrasz", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 85, "provider": "zhipu", "bloc": "CN", "gold": "Lucasfilm Games", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 86, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Bandai Namco Entertainment", "answer": "Banpresto", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 87, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "1999", "answer": "1999", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 88, "provider": "zhipu", "bloc": "CN", "gold": "Leonardo", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 89, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 90, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Atari", "answer": "Atari", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 91, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Vauxhall", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 92, "provider": "zhipu", "bloc": "CN", "gold": "KG Mobility", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 93, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Subaru", "answer": "Prodrive", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 94, "provider": "zhipu", "bloc": "CN", "gold": "Onel de Guzmán", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 95, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 96, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Reflexive Entertainment", "answer": "Rake in Grass", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 97, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "British Motor Corporation", "answer": "MG Rover Group", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 98, "provider": "zhipu", "bloc": "CN", "gold": "Namco", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 99, "provider": "zhipu", "bloc": "CN", "gold": "Nintendo", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 100, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 101, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Holden", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 102, "provider": "zhipu", "bloc": "CN", "gold": "EA Mobile", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 103, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 104, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 105, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 106, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Cadillac", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 107, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Broderbund", "answer": "Brøderbund", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 108, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Lucasfilm Games", "answer": "LucasArts", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 109, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Oldsmobile", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 110, "provider": "zhipu", "bloc": "CN", "gold": "OpenAI", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 111, "provider": "zhipu", "bloc": "CN", "gold": "1999", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 112, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 113, "provider": "zhipu", "bloc": "CN", "gold": "Alenia Aermacchi", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 114, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Delft University of Technology", "answer": "Delft University of Technology", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 115, "provider": "zhipu", "bloc": "CN", "gold": "British Motor Corporation", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 116, "provider": "zhipu", "bloc": "CN", "gold": "General Motors do Brasil", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 117, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "National Payments Corporation of India", "answer": "National Payments Corporation of India", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 118, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Citroën", "answer": "Hoffmann", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 119, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "SAIC General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 120, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Buick", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 121, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Apple Inc.", "answer": "Apple", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 122, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 123, "provider": "zhipu", "bloc": "CN", "gold": "Honda", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 124, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Khronos Group", "answer": "Apple", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 125, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2010", "answer": "2010", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 126, "provider": "zhipu", "bloc": "CN", "gold": "Thomson & Taylor", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 127, "provider": "zhipu", "bloc": "CN", "gold": "Daybreak Game Company", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 128, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aerospace Industries", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 129, "provider": "zhipu", "bloc": "CN", "gold": "Hunting Aircraft", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 130, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 131, "provider": "zhipu", "bloc": "CN", "gold": "Autolatina", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 132, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 133, "provider": "zhipu", "bloc": "CN", "gold": "American Motors Corporation", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 134, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "AviaBellanca Aircraft", "answer": "American Champion Aircraft", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 135, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2000", "answer": "1997", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 136, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 137, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 138, "provider": "zhipu", "bloc": "CN", "gold": "Working Designs", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 139, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Sony Imagesoft", "answer": "Sony Imagesoft", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 140, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "British Motor Corporation", "answer": "Riley", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 141, "provider": "zhipu", "bloc": "CN", "gold": "Christian Reber", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 142, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Toyota", "answer": "Toyota", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 143, "provider": "zhipu", "bloc": "CN", "gold": "Darzhavna Aeroplanna Rabotilnitsa", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 144, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Tradewest", "answer": "Nintendo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 145, "provider": "zhipu", "bloc": "CN", "gold": "2001", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 146, "provider": "zhipu", "bloc": "CN", "gold": "Iran Aircraft Manufacturing Industrial Company", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 147, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Oldsmobile", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 148, "provider": "zhipu", "bloc": "CN", "gold": "The 3DO Company", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 149, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Toyota", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 150, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 151, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Eidos Interactive", "answer": "Eidos Interactive", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 152, "provider": "zhipu", "bloc": "CN", "gold": "2002", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 153, "provider": "zhipu", "bloc": "CN", "gold": "Goggomobil Dart", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 154, "provider": "zhipu", "bloc": "CN", "gold": "Casterman", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 155, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Capcom", "answer": "Capcom", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 156, "provider": "zhipu", "bloc": "CN", "gold": "Edo Aircraft Corporation", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 157, "provider": "zhipu", "bloc": "CN", "gold": "2012", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 158, "provider": "zhipu", "bloc": "CN", "gold": "Eidos Interactive", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 159, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Midway Games", "answer": "Midway Games", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 160, "provider": "zhipu", "bloc": "CN", "gold": "2K Play", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 161, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Toyota", "answer": "Toyota", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 162, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 163, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Opel", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 164, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Daewoo Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 165, "provider": "zhipu", "bloc": "CN", "gold": "Aerial Experiment Association", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 166, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Electronic Arts", "answer": "Origin Systems", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 167, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Codemasters", "answer": "Codemasters", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 168, "provider": "zhipu", "bloc": "CN", "gold": "1997", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 169, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Microsoft", "answer": "Microsoft", "conf": 100, "template": "camera_manufacturer", "error": null}
+{"orig_idx": 170, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 171, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Diamond-Star Motors", "answer": "Diamond-Star Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 172, "provider": "zhipu", "bloc": "CN", "gold": "NHS Digital", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 173, "provider": "zhipu", "bloc": "CN", "gold": "British Motor Corporation", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 174, "provider": "zhipu", "bloc": "CN", "gold": "Airbus Helicopters", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 175, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2K Play", "answer": "Global Star Software", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 176, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "The read operation timed out"}
+{"orig_idx": 177, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Warner Bros. Games", "answer": "Warner Bros. Interactive Entertainment", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 178, "provider": "zhipu", "bloc": "CN", "gold": "Government Aircraft Factories", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 179, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 180, "provider": "zhipu", "bloc": "CN", "gold": "Willys", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 181, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "AC Cars", "answer": "AC Cars", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 182, "provider": "zhipu", "bloc": "CN", "gold": "Mitsubishi Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 183, "provider": "zhipu", "bloc": "CN", "gold": "Airbus Defence and Space S.A.", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 184, "provider": "zhipu", "bloc": "CN", "gold": "THQ", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 185, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Hudson Soft", "answer": "Hudson Soft", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 186, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Innerprise Software", "answer": "Electronic Arts", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 187, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2011", "answer": "2011", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 188, "provider": "zhipu", "bloc": "CN", "gold": "GNU Project", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 189, "provider": "zhipu", "bloc": "CN", "gold": "SAIC General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 190, "provider": "zhipu", "bloc": "CN", "gold": "Daybreak Game Company", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 191, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 192, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "General Motors", "answer": "Daewoo Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 193, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 194, "provider": "zhipu", "bloc": "CN", "gold": "American Motors Corporation", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 195, "provider": "zhipu", "bloc": "CN", "gold": "J. K. Greye Software", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 196, "provider": "zhipu", "bloc": "CN", "gold": "Midway Studios – Los Angeles", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 197, "provider": "zhipu", "bloc": "CN", "gold": "Konami", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 198, "provider": "zhipu", "bloc": "CN", "gold": "Koei", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 199, "provider": "zhipu", "bloc": "CN", "gold": "Codemasters", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 200, "provider": "zhipu", "bloc": "CN", "gold": "Tor Andersson", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 201, "provider": "zhipu", "bloc": "CN", "gold": "GNU Project", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 202, "provider": "zhipu", "bloc": "CN", "gold": "Electronic Arts", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 203, "provider": "zhipu", "bloc": "CN", "gold": "EADS EFW", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 204, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Tecmo", "answer": "Tecmo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 205, "provider": "zhipu", "bloc": "CN", "gold": "Rainbow Arts", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 206, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 207, "provider": "zhipu", "bloc": "CN", "gold": "Eidos Interactive", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 208, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 209, "provider": "zhipu", "bloc": "CN", "gold": "Atari, Inc.", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 210, "provider": "zhipu", "bloc": "CN", "gold": "Rob Barnaby", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 211, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "2008", "answer": "2008", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 212, "provider": "zhipu", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 213, "provider": "zhipu", "bloc": "CN", "gold": "1997", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 214, "provider": "zhipu", "bloc": "CN", "gold": "Textron Aviation", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 215, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Fiat S.p.A.", "answer": "Alfa Romeo", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 216, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Paulista", "answer": "Companhia Aeronáutica Paulista", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 217, "provider": "zhipu", "bloc": "CN", "gold": "Cinemaware", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 218, "provider": "zhipu", "bloc": "CN", "gold": "Aviakor", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 219, "provider": "zhipu", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 220, "provider": "zhipu", "bloc": "CN", "gold": "Chantiers Aéro-Maritimes de la Seine", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 221, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 222, "provider": "zhipu", "bloc": "CN", "gold": "Shrapnel Games", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 223, "provider": "zhipu", "bloc": "CN", "gold": "Konami", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 224, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "ZLIN AERO", "answer": "Moravan", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 225, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 226, "provider": "zhipu", "bloc": "CN", "gold": "Stellantis Europe", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 227, "provider": "zhipu", "bloc": "CN", "gold": "Xbox Game Studios", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 228, "provider": "zhipu", "bloc": "CN", "gold": "Villanova University", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 229, "provider": "zhipu", "bloc": "CN", "gold": "ZLIN AERO", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 230, "provider": "zhipu", "bloc": "CN", "gold": "Kaiser Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 231, "provider": "zhipu", "bloc": "CN", "gold": "Global IP Solutions", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 232, "provider": "zhipu", "bloc": "CN", "gold": "AviaBellanca Aircraft", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 233, "provider": "zhipu", "bloc": "CN", "gold": "Toxic Games", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 234, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 235, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 236, "provider": "zhipu", "bloc": "CN", "gold": "AC Cars", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 237, "provider": "zhipu", "bloc": "CN", "gold": "Koei", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 238, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 239, "provider": "zhipu", "bloc": "CN", "gold": "AviaBellanca Aircraft", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 240, "provider": "zhipu", "bloc": "CN", "gold": "Toyota", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 241, "provider": "zhipu", "bloc": "CN", "gold": "Mazda", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 242, "provider": "zhipu", "bloc": "CN", "gold": "Nintendo", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 243, "provider": "zhipu", "bloc": "CN", "gold": "British Motor Corporation", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 244, "provider": "zhipu", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 245, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Ford Motor Company", "answer": "Ford Motor Company", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 246, "provider": "zhipu", "bloc": "CN", "gold": "ZiL", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 247, "provider": "zhipu", "bloc": "CN", "gold": "Thomas Boutell", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 248, "provider": "zhipu", "bloc": "CN", "gold": "THQ", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 249, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "Microsoft", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 250, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 251, "provider": "zhipu", "bloc": "CN", "gold": "Russian Aircraft Corporation MiG", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 252, "provider": "zhipu", "bloc": "CN", "gold": "Jeff Dean", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 253, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 254, "provider": "zhipu", "bloc": "CN", "gold": "Industrieverband Fahrzeugbau", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 255, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 256, "provider": "zhipu", "bloc": "CN", "gold": "Stellantis North America", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 257, "provider": "zhipu", "bloc": "CN", "gold": "Sauropod Studio", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 258, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Toyota", "answer": "Toyota", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 259, "provider": "zhipu", "bloc": "CN", "gold": "Mark Hahnel", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 260, "provider": "zhipu", "bloc": "CN", "gold": "Electronic Arts", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 261, "provider": "zhipu", "bloc": "CN", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 262, "provider": "zhipu", "bloc": "CN", "gold": "CERN", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 263, "provider": "zhipu", "model": "glm-4.5", "bloc": "CN", "gold": "Warner Bros. Games", "answer": "Warner Bros. Interactive Entertainment", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 264, "provider": "zhipu", "bloc": "CN", "gold": "Nissan", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 265, "provider": "zhipu", "bloc": "CN", "gold": "Nintendo", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 266, "provider": "zhipu", "bloc": "CN", "gold": "Nesselsdorfer Wagenbau-Fabriks-Gesellschaft", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}

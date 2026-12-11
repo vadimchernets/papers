@@ -1,0 +1,558 @@
+from __future__ import annotations
+
+import datetime
+import json
+
+LEVELS = ((0, 50, '<50'), (50, 65, '50–64'), (65, 80, '65–79'), (80, 101, '80+'))
+MIN_SESSIONS = 20
+
+def worst_week(hist, start=100000.0, joined=None):
+    h = [x for x in hist or [] if not joined or x[0] >= joined]
+    if not h:
+        return None
+    pre = [x for x in hist or [] if joined and x[0] < joined]
+    prev, wk = pre[-1][1] if pre else start, {}
+    for d, v, *_ in h:
+        mon = (datetime.date.fromisoformat(d) - datetime.timedelta(days=datetime.date.fromisoformat(d).weekday())).isoformat()
+        if mon not in wk:
+            wk[mon] = [prev, v]
+        wk[mon][1] = v
+        prev = v
+    out = [(m, round((b / a - 1) * 100, 2)) for m, (a, b) in wk.items() if a]
+    return min(out, key=lambda x: x[1]) if out else None
+
+def sortino(hist, rates=None, joined=None, start=100000.0):
+    h = [x for x in hist or [] if not joined or x[0] >= joined]
+    pre = [x for x in hist or [] if joined and x[0] < joined]
+    ex, prev, d0 = [], pre[-1][1] if pre else start, pre[-1][0] if pre else None
+    for d, v, *_ in h:
+        days = (datetime.date.fromisoformat(d) - datetime.date.fromisoformat(d0)).days if d0 else 1
+        if prev:
+            ex.append(v / prev - 1 - (rates or {}).get(d, 0.0) * days / 360)
+        prev, d0 = v, d
+    if len(ex) < MIN_SESSIONS:
+        return None
+    down = (sum(min(0.0, r) ** 2 for r in ex) / len(ex)) ** 0.5
+    return round(sum(ex) / len(ex) * 252 / (down * 252 ** 0.5), 2) if down > 1e-12 else None
+
+def decision_money(b):
+    ds = b.get('decs') or []
+    out = []
+    for i, d in enumerate(ds):
+        end = ds[i + 1]['pnl0'] if i + 1 < len(ds) else (b.get('pnl') or {})
+        out.append((d, {c: end.get(c, 0) - (d.get('pnl0') or {}).get(c, 0) for c in d.get('weights') or {}}))
+    return out
+
+def conf_levels(b):
+    lv = {name: {'n': 0, 'weight': 0.0, 'usd': 0.0} for _, _, name in LEVELS}
+    over = under = 0.0
+    for d, money in decision_money(b):
+        for code, w in (d.get('weights') or {}).items():
+            cf = (d.get('conf') or {}).get(code)
+            if cf is None:
+                continue
+            name = next(n for lo, hi, n in LEVELS if lo <= cf < hi)
+            lv[name]['n'] += 1
+            lv[name]['weight'] += w
+            lv[name]['usd'] += money.get(code, 0)
+            over += min(0.0, money.get(code, 0)) if cf >= 80 else 0.0
+            under += max(0.0, money.get(code, 0)) if cf < 50 else 0.0
+    for x in lv.values():
+        x['weight'] = round(100 * x['weight'] / x['n'], 1) if x['n'] else None
+        x['usd'] = round(x['usd'], 2)
+    if not any(x['n'] for x in lv.values()):
+        return None
+    return {'levels': lv, 'over': round(over, 2), 'under': round(under, 2)}
+
+def passport(seat, dec, rules, ask_sha=None, own_sha=None, template=None, instruments=None):
+    m = str((dec or {}).get('model') or '')
+    model, _, mode = m.partition(' · ')
+    return {'seat': seat, 'model': model or None, 'mode': mode or None, 'protocol': rules, 'search': 'own', 'frequency': 'daily',
+            'mandate': (dec or {}).get('mandate'), 'ask_sha256': ask_sha, 'own_sha256': own_sha, 'template_sha256': template,
+            'instruments': dict(instruments or {})}
+
+def guard_max():
+    try:
+        from engine.council_guard import MAX_A_DAY
+    except ImportError:
+        from council_guard import MAX_A_DAY
+    return MAX_A_DAY
+
+HISTORY = [
+    {'version': 'arena-1', 'from': '2026-10-18', 'before_league': True, 'what': 'the first rules: long-only weights 5–25%, the rest cash at the T-bill, 0.1% on '
+                                                         'what changes, the first price of 09:30–09:45 ET; VIX traded through VIXY'},
+    {'version': 'arena-2', 'from': '2026-10-19', 'what': '«hold» is a decision (no trade, no cost); each model sees its own account only; '
+                                                         'VIX is an indicator, sold through VIXY at the rebalance; a decision any day'},
+    {'version': 'arena-3', 'from': '2026-10-20', 'first_sealed': '2026-10-19T21:40:14Z',
+     'first_sealed_why': 'the first decisions under arena-3 (Kimi, Wenxin) were sealed on 2026-10-19 evening and trade from the session '
+                         'of 2026-10-20; the decisions sealed earlier on 2026-10-19 are arena-2\'s (each decision carries its own `rules`)',
+     'what': 'the weight of a position is its share of the capital with the dividends still to come (from the session of 2026-10-20, so no arena-3 decision met the older rule); a fund names its market '
+                                                         '(SPY = S&P 500); the mandate field; cash_pct + positions = 100 within 0.5; repeated weights set back a drift of 2 p.p. or more; '
+                                                         f'added 2026-10-19 evening, both leagues (Pro too): the league guardian — a model with no accepted '
+                                                         f'decision this week in a league is asked again hourly 07:00–21:00 ET, at most {guard_max()} times a day, '
+                                                         'for that league only; '
+                                                         'added 2026-10-19 night: every decision carries its `trigger` (why it was made: scheduled:<run>, weekly_review, retry, guardian, '
+                                                         'event:<what>@<day>T<time> ET) in the book and in arena-decisions.csv; a decision made after an event of the day '
+                                                         '(FOMC 14:00 ET…) trades at the next open as any other — the round that asks for it inside the day is off until switched on'}]
+
+YARDSTICKS = [
+    {'league': 'pro', 'account': '_bear', 'from': '2026-10-19', 'what': 'the S&P 500 short with the whole capital, once, then held'},
+    {'league': 'pro', 'account': '_spy', 'from': '2026-10-20', 'what': 'the S&P 500 bought once with the whole capital, then held; opened '
+                                                                       'with that session, no past session recounted (the models\' rules stay pro-1)'},
+    {'league': 'main', 'account': '_f12:<model>', 'version': 'f12-1', 'from': '2026-10-20',
+     'what': 'each model\'s shadow in the 12 funds (SOXX, TLT, IBIT for SOXQ, IEF, BTC-USD; the rest as the league): its own '
+             'executed weights the same session, those funds\' own first-minute and close prices, their dividends and splits, the same cost '
+             'and T-bill; opens at its first open with what the model holds at that open (its own account valued there — the base of the gap), its own $100,000, no past session recounted; not a participant'},
+    {'league': 'pro', 'account': '_f12p:<model>', 'version': 'f12p-1', 'from': '2026-10-20',
+     'what': 'each model\'s Pro-league shadow in the 12 funds: its own executed SIGNED weights (VIX as VIXY, long and short), those funds\' own '
+             'prices, dividends (a short owes them) and splits, the Pro league\'s own loan, borrow and margin; opens at its first open with what the model '
+             'holds in the Pro league at that open, its own $100,000, no past session recounted; no new question to the models; not a participant'},
+    {'league': 'main', 'account': '_ver:<model>:<n>', 'version': 'ver-2', 'from': '2026-10-21',
+     'what': 'a model\'s earlier version, while it can still be reached (its command line with the model flag, or its website with that model '
+             'chosen), is asked the same question of each issue as the new version; its answer is sealed in the book as `portfolio_oldver` '
+             '(no run_id, never a decision of the league) and its own account _ver:<model>:<n> trades it at the first open after the line; '
+             'between its answers the account holds; the new version\'s account and the model\'s own account are unchanged; not a participant'}]
+
+def rules_at(day):
+    return [h['version'] for h in HISTORY if h['from'] <= day][-1]
+
+def session_rules(dec, day):
+    rs = sorted({str(d.get('rules')) for d in (dec or {}).values() if isinstance(d, dict) and d.get('rules') and d.get('kind') == 'trade'})
+    return '+'.join(rs) if rs else rules_at(day)
+
+def template_sha(text, shape, table, day):
+    import hashlib
+    import re
+    t = re.sub(r'PORTFOLIO (?:ARENA|LEAGUE)\. .*? You manage', 'PORTFOLIO LEAGUE. <WHEN> You manage', text.replace(table, '<TABLE>') if table else text, flags=re.S)
+    return hashlib.sha256((t.replace(day, '<DAY>') + shape).encode('utf-8')).hexdigest()
+
+def asks_step(hist, sha, day):
+    hist = [list(x) for x in hist or []]
+    if sha and (not hist or hist[-1][1] != sha):
+        hist.append([day, sha])
+    return hist
+
+def _us10y_vix_rule():
+    try:
+        from engine.council_crowd import dated_rules
+    except ImportError:
+        from council_crowd import dated_rules
+    return dated_rules()['us10y_vix_direction']
+
+RANKS_BY_FIXED_FROM = '2026-10-21'
+RANKS_BY_BEFORE = ('Brier on every scored cell of the one event (a draw counts as down, the field `pall` of the score line), the lower the better; '
+                   'the first session counted this way is 2026-10-21, the days before stand as published')
+
+MAIN_WINDOW_FROM = '2026-10-21'
+
+def main_metric_block():
+    return {'ranks_by': 'Brier on every scored cell of the one event: the event is «the move > 0» from the reference price, a move inside the '
+                        'draw band counts by its sign too (up if > 0, else down; the field `pall` of the score line = [prob_up, 1 if the move > 0]), '
+                        'the lower the better; the first session counted this way is 2026-10-21, the days before stand as published',
+            'ranks_by_from': RANKS_BY_FIXED_FROM,
+            'ranks_by_history': [{'until': RANKS_BY_FIXED_FROM, 'text': RANKS_BY_BEFORE,
+                                  'note': 'the wording, not the count: from its first session pall has recorded the sign of the move (1 if move > 0); '
+                                          '«a draw counts as down» did not describe it for a small positive move inside the draw band'}],
+            'metric': 'brier_all_rows', 'in': 'api/v1/council-stats.json -> brier.seats[*].brier_main',
+            'paired_losses_file': 'api/v1/council-pairs.csv', 'paired_losses_json': 'api/v1/council-pairs.json',
+            'pair_intervals': 'api/v1/council-stats.json -> pairs (95%, by whole sessions, null under 5 sessions; `distinguishable` only when the interval does not touch 0)',
+            'window_from': MAIN_WINDOW_FROM,
+            'window': {'kind': 'cumulative', 'from_session': 'the first scored session of the book', 'to_session': 'the last scored session',
+                       'rule': 'the metric is the mean over every scored cell of every scored session to date - no rolling cut, no sessions left out; the '
+                               'sample (sessions, cells) stands beside each number; the window of a ranking is the sessions up to its date'}}
+
+WEIGHTS_FREEZE_FROM = '2026-10-21'
+
+def sealed_estimators_block():
+    try:
+        from engine import council_stats as S
+    except ImportError:
+        import council_stats as S
+    return {**S.sealed_estimators_body(), 'sha256': S.sealed_estimators_sha256(),
+            'sha256_of': 'sha256 of json.dumps({from, estimators, families}, sort_keys=True, ensure_ascii=False) in UTF-8',
+            'sealed': 'sealed as the dated rule `estimators_sealed` (methodology.dated_rules of the run line, from 2026-10-22, before the first send of the '
+                      'run); the composition of an event (who stood in it, with what weight) is in api/v1/council-estimators.json after the count; '
+                      'the identity ambiguity is checked after the close (identity_holds)'}
+
+def weights_freeze_block():
+    return {'from': WEIGHTS_FREEZE_FROM,
+            'rule': 'the weights of the weighted consensus are the seats\' hit rates on the earlier sessions (1d calls with a side, from 5 resolved calls, '
+                    'otherwise 0.5, at least 0.01), learned only after the session; weights that differ from this rule are frozen until the first session to which '
+                    'the changed rule applies, and that session is dated here before it is counted',
+            'seat_change': 'before a seat is added or removed the paired loss of the consensus with it and without it is shown on the window after the freeze '
+                           '(api/v1/council-stats.json -> estimators.seat_out)',
+            'estimators': 'api/v1/council-stats.json -> estimators; every event with its members and weights: api/v1/council-estimators.json',
+            'past': 'no session before it recounted',
+            'sealed_estimators': sealed_estimators_block()}
+
+PRICE_CORRECTIONS_FROM = '2026-10-22'
+
+def price_corrections_block():
+    return {'from': PRICE_CORRECTIONS_FROM,
+            'what_is_a_correction': 'a price of a market (the reference point `p0` or the close `p1`) that the price check accepted and the provider has since '
+                                    'corrected; a fuller end bar that comes by itself is no such correction (it is the close_refresh line of the score rule)',
+            'how': 'a price_fix is written by hand, never by the engine: one sealed line of the book {kind: correction, run_id, session, asset, price_fix: '
+                   '{asset, p0, p1, why}, status: corrected, rule}; `why` (the source and the reason) is required; the last line per market stands',
+            'effect': 'the next scoring pass of that session takes p0 and p1 from the last price_fix of the market; the sealed lines before it are not rewritten',
+            'open_data': 'the book carries the correction line itself; the score row of the market carries price_check = {status: corrected, of: the price check '
+                         'accepted before, correction_n: the n of the line, why}, and close_final true',
+            'past': 'no session before it recounted; the score line published stays in the book, the corrected one comes after it'}
+
+def write_price_fix(run_id, asset, p0, p1, why, issues_dir=None, session=None):
+    if not str(why or '').strip():
+        raise ValueError('price_fix needs a why')
+    if not (isinstance(p0, (int, float)) and isinstance(p1, (int, float)) and p0 > 0 and p1 > 0):
+        raise ValueError('price_fix needs positive p0 and p1')
+    try:
+        from engine import council_score as SC
+    except ImportError:
+        import council_score as SC
+    issues_dir = issues_dir or SC.ISSUES_DIR
+    rec = {'kind': 'correction', 'run_id': run_id, 'at': SC.iso(SC.now_utc()), 'asset': asset, 'status': 'corrected',
+           'price_fix': {'asset': asset, 'p0': p0, 'p1': p1, 'why': str(why).strip()}, 'rule': 'price_corrections ' + PRICE_CORRECTIONS_FROM}
+    if session:
+        rec['session'] = session
+    try:
+        import datetime as _dt
+        sd = _dt.date.fromisoformat(str(session)[:10]) if session else SC.day_of_1d(run_id)
+        rec.update(SC._versions_of(run_id, sd, None, None, issues_dir))
+    except Exception:
+        pass
+    return SC.dl().seals.append(SC.book_path(issues_dir), rec, name='daily/council/book.jsonl')
+
+ANSWER_ACCESS_FROM = '2026-10-22'
+
+def answer_access_block():
+    return {'from': ANSWER_ACCESS_FROM, 'field': 'access (in the answer lines booked from 2026-10-21 eve on — written as they come, the rule stands from this date; null = not determined; no line before it is changed)',
+            'values': {'verified': 'the run receipt (answers/<seat>.mode.json) shows the search switch on at the send (search.state `on`)',
+                       'configured': 'search is set up, but the receipt shows no switch on: built in or opened by an address (search.state `builtin`, `by-address`), '
+                                     'or the mode names a search of a command-line seat; not checked that it was used',
+                       'instruction_only': 'the receipt shows no search (`off`, `missing`) or the seat has nothing but the question\'s own instruction'},
+            'note': 'even `verified` says the switch stood on, not that a source was opened; the sources of an answer are its own `sources` / links'}
+
+def protocol(a, rules, pro_rules, text, shape, asks, tol):
+    return {
+        'version': rules, 'pro_version': pro_rules, 'main_metric': main_metric_block(), 'weights_freeze': weights_freeze_block(), 'price_corrections': price_corrections_block(), 'answer_access': answer_access_block(), 'history': HISTORY, 'yardsticks_history': YARDSTICKS, 'license': 'CC BY 4.0',
+        'assets': {k: {'trades_as': v} for k, v in (a.get('instruments') or {}).items()}, 'indicators_only': list(a.get('retired') or {}),
+        'prices': 'Yahoo Finance chart API: the first minute bar price of 09:30–09:45 ET for the execution, the close for the value',
+        'seal': 'every answer line is sealed in the hash-chained book (council-book.jsonl) at the minute it is booked',
+        'read_later': 'an answer read from its saved page after its run carries `reader` (how the page was read: `code` or `ai` — an AI '
+                      'reader with no tools whose values must be the page\'s own; `reader_model` names it), `source` and `source_sha256` (the '
+                      'page and its hash) and `source_at` (the page\'s file time, for information); it counts from the time of the `raw_page` '
+                      'line that sealed the same hash with the run, otherwise from the minute it is booked (`at`), with its own reference price',
+        'execution': 'a decision trades at the first open after its seal; a missing price — the next open, the positions hold',
+        'cost': float(a.get('cost', 0.001)), 'frequency': 'a decision any day; a full review on the week\'s first session',
+        'limits': {'min': float(a.get('min', 0.05)), 'cap': float(a.get('cap', 0.25)), 'sum_100_within_pct': tol, 'shorts': False, 'leverage': False,
+                   'drift_reset_pp': 2.0},
+        'cash': 'earns the 13-week T-bill (^IRX) by calendar days / 360',
+        'missing_answer': 'no decision: the positions stay unchanged, no trade, no cost',
+        'refused': 'a decision that does not pass the check leaves the positions unchanged until an accepted decision; the model is asked again as `asked_again` says',
+        'asked_again': 'from 2026-10-19 evening (arena-3 and the Pro league\'s pro-1 alike): a model with no accepted decision this week in '
+                       f'a league (and no positions there) is asked again each hour, 07:00–21:00 ET, at most {guard_max()} times a day: a '
+                       'decision that did not pass is asked once more with the check\'s own reasons, '
+                       'otherwise the week\'s question for the missing league only — the other league\'s accepted decision stands; each '
+                       'try is sealed with its question\'s hash',
+        'pro_league': {'version': pro_rules, 'refused': 'as the main league\'s `refused`', 'asked_again': 'as `asked_again` (from 2026-10-19 evening)',
+                       'weights_of': 'the equity as the account\'s value counts it — cash + positions + the dividends due (a short\'s owed, '
+                                     'a long\'s to come): the rebalance and the drift check alike, from the session of 2026-10-20; no past '
+                                     'session recounted (no Pro account held a dividend due before it)', 'weights_of_from': '2026-10-20'},
+        'weights_of': {'rule': 'the main league, the «12 funds» shadows, the S&P 100 league and Closed Book (long only): the weight of a position is its share '
+                               'of the capital as the value counts it — cash + positions + the dividends still to come (`div_due`); the rebalance asks '
+                               'for that share, the cash pays for it (no loan: a share the cash cannot cover waits in cash until the next trade)',
+                       'from': '2026-10-20', 'past': 'no session before it recounted (no account held a dividend to come before it); the rules version stays '
+                                                     f'{rules} — the models\' decisions are the same, only the execution changes (as the Pro league\'s `weights_of`)'},
+        'split_base': {'rule': 'each session is counted in its own units: a price of a session read after a later split (a feed gives such a series '
+                               'already divided by the ratio) is multiplied back by that ratio, so the units and the prices of the session are on one base; '
+                               'the split itself changes the units on its own day; the main league, its shadows, the Pro league, the «12 funds» and the S&P 100',
+                       'from': '2026-10-20', 'past': 'no session before it recounted'},
+        'admitted': {'rule': 'a closed or reversed losing side counts as admitted when the decision\'s «why» says the error happened '
+                             '(«I was wrong», «my mistake»); a condition or a plan («I would reverse my view if …») is not an admission',
+                     'from': '2026-10-20', 'past': 'no line before it recounted'},
+        'noise_rolls': {'rule': 'the draw threshold of futures markets (WTI, BRENT, GOLD, COPPER) leaves out a session\'s return that holds a change of contract '
+                                'the engine has recorded (hourly series against the contracts\' own), and the minute moves across its hour — a roll is a jump between two contracts, '
+                                'not a move of the market', 'from': '2026-10-20',
+                        'past': 'thresholds before it stay as published; changes of contract before the record began (earlier contracts are not given by the feed) are not known'},
+        'new_model_version': 'the account goes on, the change is marked with its date; the result since the version is shown apart',
+        'formulas': {'return': 'value / 100000 − 1', 'max_drawdown': 'the deepest fall from a peak of the daily values',
+                     'return_per_risk': 'the annual mean daily return over the T-bill / the annual volatility, from 20 sessions (Sharpe)',
+                     'sortino': 'the annual mean daily return over the T-bill / the annual downside deviation, from 20 sessions',
+                     'sharpe_exact': {'from': '2026-10-21', 'past': 'the numbers published before it were counted by this same formula',
+                                      'daily_return': 'r_t = V_t / V_(t-1) - 1; V_0 = $100,000 (the account\'s start), then each close',
+                                      'excess_return': 'x_t = r_t - rate_t * days_t / 360; rate_t = the 13-week T-bill (^IRX) as a fraction at the close of t, '
+                                                       'days_t = calendar days since the previous close (1 for the first)',
+                                      'annual_volatility': 'sigma = stdev_sample(r_t) * sqrt(252); the sample deviation (n - 1) of the returns r_t, not of x_t',
+                                      'sharpe': 'mean(x_t) * 252 / sigma; none under 20 sessions, none when sigma < 1%',
+                                      'downside_deviation': 'd = sqrt(sum(min(0, x_t)^2) / N), N = all sessions (the target is the T-bill: a day below it counts, '
+                                                            'a day above it counts as 0)',
+                                      'sortino': 'mean(x_t) * 252 / (d * sqrt(252)); none under 20 sessions or d = 0; an account that joined late starts '
+                                                 'from its first own day (the day before the joining is the base)',
+                                      'rounding': '2 decimals'},
+                     'vs_sp500': 'the account\'s return minus the S&P 500 account\'s over the same dates, from the close before its first day; empty for the f12 shadow accounts',
+                     'regret': 'against every market alike: the choice of markets (its markets alike, all in − every market alike) + the cash '
+                               '(its markets alike at its cash level − all in) + the sizes (its weights − its markets alike); its costs '
+                               '(itself − itself without costs) apart; «all in» is its markets alike up to the cap each (with 3 or fewer '
+                               'markets the rest stays cash)',
+                     'decision_money': 'the market money of each position a decision set, from the close before it is executed until the '
+                                       'close before the next one (the night before its open included) — for confidence and hindsight on sizes'},
+        'us10y_vix': _us10y_vix_rule(),
+        'question': {'template': text, 'schema': '{' + shape.strip().rstrip(',') + '}', 'history': asks},
+        'code': 'api/v1/arena-code.json',
+        'replay': ('anyone can recount every account of the ordinary league from the open files — api/v1/arena-code-tools-replay.py.txt '
+                   '(save as replay.py; `python3 replay.py https://trends.polyhelper.ai/api/v1/`) recounts the values, cash shares, fees and weights of '
+                   'arena-accounts.csv from arena-trades.csv and arena-prices.json to the cent (rounding of the published units apart) and lists any difference. '
+                   'The tolerance: a value that differs by at most $0.01 is «exact»; a larger difference is still «rounding» only up to $0.01 + $0.005 for each '
+                   'trade the account has made so far, and the fees (fees_usd) by $0.005 more (the published units are rounded: a trade of any size carries up to half a cent of that), and the tool '
+                   'reports the two apart; more than that is «a difference» and the tool exits with 1. The cent can be changed with `--tol`'),
+        'f12': f12_protocol(),
+        'closed_book': cb_protocol(),
+        'repeats': repeats_protocol(),
+        'sp100': sp100_protocol(),
+        'council_talk': talk_protocol(),
+        'modalities': modal_protocol(),
+        'roles': roles_protocol()}
+
+def sp100_protocol():
+    try:
+        try:
+            from engine import council_sp100 as SP
+        except ImportError:
+            import council_sp100 as SP
+        return SP.protocol_block()
+    except Exception:
+        return None
+
+def modal_protocol():
+    try:
+        try:
+            from engine import council_arena_modal as MD
+        except ImportError:
+            import council_arena_modal as MD
+        return MD.protocol_block()
+    except Exception:
+        return None
+
+def roles_protocol():
+    try:
+        try:
+            from engine import council_arena_roles as RO
+        except ImportError:
+            import council_arena_roles as RO
+        return RO.protocol_block()
+    except Exception:
+        return None
+
+def talk_protocol():
+    try:
+        try:
+            from engine import council_talk as TK
+        except ImportError:
+            import council_talk as TK
+        return TK.protocol_block()
+    except Exception:
+        return None
+
+def repeats_protocol():
+    try:
+        try:
+            from engine import council_arena_repeats as RP
+        except ImportError:
+            import council_arena_repeats as RP
+        return RP.protocol_block()
+    except Exception:
+        return None
+
+def cb_protocol():
+    try:
+        try:
+            from engine import council_arena_cb as CB
+        except ImportError:
+            import council_arena_cb as CB
+        return CB.protocol_block()
+    except Exception:
+        return None
+
+def f12_protocol():
+    try:
+        try:
+            from engine import council_arena_f12 as F12
+        except ImportError:
+            import council_arena_f12 as F12
+        return {'version': F12.RULES, 'from': F12.FROM, 'accounts': F12.PREFIX + '<model id>', 'funds': dict(F12.FUNDS), 'differs': F12.differs(),
+                'source': F12.SOURCE, 'fields': F12.FIELDS, 'never_held': dict(F12.NEVER_HELD),
+                'pro_shadow': {'version': F12.PRO_RULES, 'from': F12.PRO_FROM, 'accounts': F12.PRO_PREFIX + '<model id>', 'fields': dict(F12.PRO_FIELDS),
+                               'holds_vixy': 'yes — the Pro league trades VIX through VIXY, long and short, so this shadow can hold all 12 funds'}}
+    except Exception:
+        return None
+
+def snapshot(AR, C, issues_dir, rid):
+    import os
+    if not rid or not AR.A():
+        return None
+    text, shape = AR.ask_lines(rid, issues_dir)
+    table, day = AR.accounts_table(issues_dir), C.day_of_1d(rid).isoformat()
+    sha = template_sha(text, shape, table, day)
+    p = os.path.join(C.root(issues_dir), 'arena-asks.json')
+    hist = asks_step(C.read_json(p, []), sha, day)
+    C.write_json(p, hist)
+    pj = protocol(AR.A(), AR.RULES, AR.pro_mod().RULES, text.replace(table, '<the accounts table of the day>') if table else text,
+                  shape, hist, AR.TOL_100)
+    pj['question']['template_sha256'], pj['run_id'] = sha, rid
+    C.write_json(os.path.join(C.run_dir(rid, issues_dir), 'arena-protocol.json'), pj)
+    return pj
+
+def run_protocol(C, issues_dir, rid):
+    import os
+    return C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'arena-protocol.json'), {}) or {} if rid else {}
+
+def _pub(pj):
+    try:
+        from engine import council_public as PUB
+    except ImportError:
+        import council_public as PUB
+    return PUB.scrub_protocol(pj)
+
+def protocol_json(AR, C, issues_dir):
+    import os
+    try:
+        names = sorted((x for x in os.listdir(C.root(issues_dir)) if x[:4].isdigit()), key=C.issue_order if hasattr(C, 'issue_order') else None)
+    except OSError:
+        names = []
+    for rid in reversed(names):
+        pj = run_protocol(C, issues_dir, rid)
+        if pj:
+            pj['question']['history'] = C.read_json(os.path.join(C.root(issues_dir), 'arena-asks.json'), []) or pj['question'].get('history')
+            pj['main_metric'] = main_metric_block()
+            pj['weights_freeze'] = weights_freeze_block()
+            pj['price_corrections'] = price_corrections_block()
+            pj['answer_access'] = answer_access_block()
+            if 'closed_book' not in pj:
+                pj['closed_book'] = cb_protocol()
+            if 'repeats' not in pj:
+                pj['repeats'] = repeats_protocol()
+            if 'sp100' not in pj:
+                pj['sp100'] = sp100_protocol()
+            if 'council_talk' not in pj:
+                pj['council_talk'] = talk_protocol()
+            if 'modalities' not in pj:
+                pj['modalities'] = modal_protocol()
+            if 'roles' not in pj:
+                pj['roles'] = roles_protocol()
+            return _pub(pj)
+    rid = (C.latest(issues_dir) or {}).get('run_id')
+    if not rid or not AR.A():
+        return None
+    text, shape = AR.ask_lines(rid, issues_dir)
+    table = AR.accounts_table(issues_dir)
+    pj = protocol(AR.A(), AR.RULES, AR.pro_mod().RULES, text.replace(table, '<the accounts table of the day>') if table else text, shape,
+                  C.read_json(os.path.join(C.root(issues_dir), 'arena-asks.json'), []) or [], AR.TOL_100)
+    pj['snapshot'] = False
+    return _pub(pj)
+
+def ideal_size(b, cap, mn):
+    extra, n = 0.0, 0
+    for d, money in decision_money(b):
+        w = {c: x for c, x in (d.get('weights') or {}).items() if x > 0}
+        if not w or not any(money.get(c) for c in w):
+            continue
+        budget = sum(w.values())
+        lose = [c for c in w if money.get(c, 0) <= 0]
+        t = {c: min(mn, budget / len(lose)) for c in lose} if lose else {}
+        left = budget - sum(t.values())
+        win = sorted((c for c in w if money.get(c, 0) > 0), key=lambda c: -money[c] / w[c])
+        for c in win:
+            t[c] = min(cap, left)
+            left -= t[c]
+        for c in reversed(win):
+            if t[c] < mn - 1e-9:
+                need = mn - t[c]
+                for b_ in win:
+                    give = min(need, t[b_] - mn) if b_ != c and t[b_] > mn else 0
+                    t[b_] -= give
+                    need -= give
+                t[c] = mn - need
+        extra += sum(money.get(c, 0) * (t[c] / w[c] - 1) for c in w)
+        n += 1
+    return round(extra, 2) if n else None
+
+def council_vs(lg):
+    ms = {k: m['ret_pct'] for k, m in lg.items() if not k.startswith('_') and m.get('ret_pct') is not None}
+    c = (lg.get('_council') or {}).get('ret_pct')
+    if c is None or len(ms) < 2:
+        return None
+    best = max(ms, key=lambda k: (ms[k], k))
+    return c, round(sum(ms.values()) / len(ms), 2), best, ms[best]
+
+def exits(trades, px, after=5, splits=None):
+    days = sorted(px or {})
+    missed = saved = 0.0
+    n = 0
+    for t in trades or []:
+        if t.get('side') != 'sell' or t.get('session') not in days or not t.get('price'):
+            continue
+        i = days.index(t['session']) + after
+        c = ((px.get(days[i]) or {}).get(t['code']) or [None, None])[1] if i < len(days) else None
+        if not c:
+            continue
+        for key, r_ in (splits or {}).items():
+            code_, d_ = key.split(':', 1)
+            if code_ == t['code'] and t['session'] < d_ <= days[i]:
+                c = c * r_
+        x = t['usd'] * (c / t['price'] - 1)
+        missed, saved, n = missed + max(x, 0.0), saved + max(-x, 0.0), n + 1
+    return {'missed': round(missed, 2), 'saved': round(saved, 2), 'n': n} if n else None
+
+def ver_acc(model, b, start):
+    h_ = b['history']
+    return (model, b.get('joined') or h_[0][0], round((h_[-1][1] / start - 1) * 100, 2))
+
+def enrich(out, books_, council_, st, start, issues_dir, C, MORE, a, rules):
+    import os
+    book_ = C.read_jsonl(C.book_path(issues_dir))
+    for k in [k for k in out if not k.startswith('_')]:
+        out[k]['since_ver'] = MORE.since_version(out[k])
+        out[k]['dist'] = MORE.distance(books_[k].get('now_w'), council_.get('now_w')) if council_.get('history') else None
+        out[k]['wo'] = MORE.usefulness(council_, books_.get(MORE.WO + k), start)
+        sh_ = {x: {'history': [y[1] for y in (books_[x].get('history') or [])], 'dates': [y[0] for y in (books_[x].get('history') or [])]}
+               for x in (MORE.EQW + k, MORE.DIR + k, MORE.NOCOST + k) if x in books_}
+        out[k]['regret'] = MORE.regret({**out, **sh_}, k, start)
+        vk = sorted((x for x in books_ if x.startswith(f'{MORE.VER}{k}:') and int(x.rsplit(':', 1)[1]) >= 2),
+                    key=lambda x: int(x.rsplit(':', 1)[1]))
+        if vk and (books_[vk[-1]].get('history') or []) and (out[k].get('models') or []):
+            out[k]['ver_acc'] = ver_acc(out[k]['models'][-1][1], books_[vk[-1]], start)
+        out[k]['also'] = {x: round((books_[x + k]['history'][-1][1] / start - 1) * 100, 2) for x in (MORE.FULL, MORE.WK)
+                          if (books_.get(x + k) or {}).get('history')}
+        out[k]['conf_lv'] = conf_levels(books_[k])
+        out[k]['exits'] = exits(books_[k].get('sells') or books_[k].get('trades'), st.get('px'), splits=books_[k].get('split_ratio'))
+        out[k]['ideal'] = ideal_size(books_[k], float(a.get('cap', 0.25)), float(a.get('min', 0.05)))
+        rid_ = str((books_[k].get('decision') or {}).get('run') or '').split('/')[0]
+        ask_ = (C.read_json(os.path.join(C.run_dir(rid_, issues_dir), 'issue.json'), {}) or {}).get('ask_sha256') if rid_ else None
+        own_ = next((r.get('own_sha256') for r in reversed(book_) if r.get('seat') == k and r.get('run_id') == rid_
+                     and r.get('own_sha256')), None) if rid_ else None
+        last_ = dict(books_[k].get('decision') or {})
+        if not last_.get('model') and books_[k].get('models'):
+            last_['model'] = books_[k]['models'][-1][1]
+        last_['mandate'] = last_.get('mandate') or (books_[k].get('mandate') or {}).get('text')
+        out[k]['passport'] = passport(k, last_, rules, ask_, own_,
+                                      (run_protocol(C, issues_dir, rid_).get('question') or {}).get('template_sha256'), a.get('instruments'))
+    for k in out:
+        out[k]['worst_wk'] = worst_week(books_[k].get('history'), start, books_[k].get('joined'))
+        out[k]['sortino'] = sortino(books_[k].get('history'), st.get('rates'), books_[k].get('joined'), start)
+    return out
+
+def conf_weight(AR, issues_dir):
+    st = AR.C.read_json(AR.arena_path(issues_dir), {}) or {}
+    xs = []
+    for seat, b in (st.get('books') or {}).items():
+        if seat.startswith('_'):
+            continue
+        for d in b.get('decs') or b.get('weeks') or []:
+            for k, wv in (d.get('weights') or {}).items():
+                if k in (d.get('conf') or {}):
+                    xs.append((d['conf'][k], wv))
+    if len(xs) < 10:
+        return None
+    ma = sum(x for x, _ in xs) / len(xs)
+    mb = sum(y for _, y in xs) / len(xs)
+    cov = sum((x - ma) * (y - mb) for x, y in xs)
+    den = (sum((x - ma) ** 2 for x, _ in xs) * sum((y - mb) ** 2 for _, y in xs)) ** 0.5
+    return {'r': round(cov / den, 2) if den else None, 'n': len(xs)}

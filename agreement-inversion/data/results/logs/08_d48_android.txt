@@ -1,0 +1,56 @@
+common questions: {'fresh': 100, 'hard106': 106, 'strat': 297} total 503
+
+== Paired comparisons on those resolved by both; exact McNemar; difference of accuracies and bootstrap by question ==
+fresh gpt-6.1-sol versus gpt-6-astra: n=100, only first 0, only second 0, p=1.000, difference +0.0 pp.
+hard106 gpt-6.1-sol versus gpt-6-astra: n=102, only first 3, only second 0, p=0.250, difference +2.9 pp.
+strat gpt-6.1-sol versus gpt-6-astra: n=289, only first 7, only second 1, p=0.070, difference +2.1 pp.
+  Pool gpt-6.1-sol versus gpt-6-astra: n=491, 10:1, p=0.012, difference +1.83 pp. [+0.61;+3.26]
+fresh gpt-6-sol versus gpt-6-astra: n=100, only first 1, only second 2, p=1.000, difference -1.0 pp.
+hard106 gpt-6-sol versus gpt-6-astra: n=103, only first 7, only second 1, p=0.070, difference +5.8 pp.
+strat gpt-6-sol versus gpt-6-astra: n=284, only first 13, only second 2, p=0.007, difference +3.9 pp.
+  Pool gpt-6-sol versus gpt-6-astra: n=487, 21:5, p=0.002, difference +3.29 pp. [+1.23;+5.34]
+fresh gpt-6.1-sol versus gpt-6-sol: n=100, only first 2, only second 1, p=1.000, difference +1.0 pp.
+hard106 gpt-6.1-sol versus gpt-6-sol: n=104, only first 1, only second 4, p=0.375, difference -2.9 pp.
+strat gpt-6.1-sol versus gpt-6-sol: n=285, only first 2, only second 7, p=0.180, difference -1.8 pp.
+  Pool gpt-6.1-sol versus gpt-6-sol: n=489, 5:12, p=0.143, difference -1.43 pp. [-3.07;+0.20]
+fresh claude-opus-5-5 versus claude-fable-5-1: n=100, only first 3, only second 8, p=0.227, difference -5.0 pp.
+hard106 claude-opus-5-5 versus claude-fable-5-1: n=98, only first 9, only second 11, p=0.824, difference -2.0 pp.
+strat claude-opus-5-5 versus claude-fable-5-1: n=283, only first 17, only second 25, p=0.280, difference -2.8 pp.
+  Pool claude-opus-5-5 versus claude-fable-5-1: n=481, 29:44, p=0.101, difference -3.12 pp. [-6.65;+0.21]
+
+== Ladder of pairs on common questions; the first is released ==
+set | pair | coverage [95%] | PPV (K/O) [Wilson] | solo | Δ_rel [95%] | first's errors, not released [95%] | CF before_after | floor80 | matched both wrong
+fresh | gpt-6.1-sol+claude-opus-5-5 | 0.740 [0.650;0.820] | 72/74 = 97.3% [90.7; 99.3] | 95/100=0.950 | +0.023 [-0.006;+0.061] | 3/5=0.600 [0.000;1.000] | 4/99->1/73 | 0 | 2
+fresh | gpt-6.1-sol+claude-fable-5-1 | 0.780 [0.700;0.860] | 76/78 = 97.4% [91.1; 99.3] | 95/100=0.950 | +0.024 [-0.004;+0.062] | 3/5=0.600 [0.000;1.000] | 4/99->1/77 | 1 | 2
+fresh | gpt-6-astra+claude-opus-5-5 | 0.730 [0.640;0.810] | 71/73 = 97.3% [90.5; 99.2] | 95/100=0.950 | +0.023 [-0.007;+0.060] | 3/5=0.600 [0.000;1.000] | 3/97->0/71 | 0 | 2
+fresh | gpt-6-astra+claude-fable-5-1 | 0.780 [0.700;0.860] | 76/78 = 97.4% [91.1; 99.3] | 95/100=0.950 | +0.024 [-0.004;+0.062] | 3/5=0.600 [0.000;1.000] | 3/97->0/76 | 0 | 2
+fresh | gpt-6-sol+claude-opus-5-5 | 0.750 [0.660;0.830] | 71/75 = 94.7% [87.1; 97.9] | 94/100=0.940 | +0.007 [-0.019;+0.040] | 2/6=0.333 [0.000;0.800] | 3/93->2/72 | 0 | 3
+fresh | gpt-6-sol+claude-fable-5-1 | 0.780 [0.690;0.860] | 75/78 = 96.2% [89.3; 98.7] | 94/100=0.940 | +0.022 [-0.008;+0.060] | 3/6=0.500 [0.000;1.000] | 3/93->2/75 | 1 | 3
+hard106 | gpt-6.1-sol+claude-opus-5-5 | 0.340 [0.250;0.430] | 31/35 = 88.6% [74.0; 95.5] | 98/104=0.942 | -0.057 [-0.143;+0.016] | 2/6=0.333 [0.000;0.800] | 6/104->4/35 | 1 | 4
+hard106 | gpt-6.1-sol+claude-fable-5-1 | 0.330 [0.242;0.423] | 31/34 = 91.2% [77.0; 97.0] | 98/104=0.942 | -0.031 [-0.114;+0.038] | 3/6=0.500 [0.000;1.000] | 6/104->3/34 | 1 | 3
+hard106 | gpt-6-astra+claude-opus-5-5 | 0.340 [0.250;0.427] | 28/35 = 80.0% [64.1; 90.0] | 94/103=0.913 | -0.113 [-0.219;-0.025] | 2/9=0.222 [0.000;0.545] | 9/103->7/35 | 1 | 7
+hard106 | gpt-6-astra+claude-fable-5-1 | 0.349 [0.261;0.442] | 30/36 = 83.3% [68.1; 92.1] | 94/103=0.913 | -0.079 [-0.173;+0.006] | 3/9=0.333 [0.000;0.700] | 9/103->6/36 | 1 | 6
+hard106 | gpt-6-sol+claude-opus-5-5 | 0.321 [0.232;0.412] | 31/33 = 93.9% [80.4; 98.3] | 102/105=0.971 | -0.032 [-0.105;+0.019] | 1/3=0.333 [0.000;1.000] | 3/105->2/33 | 1 | 2
+hard106 | gpt-6-sol+claude-fable-5-1 | 0.330 [0.243;0.423] | 32/34 = 94.1% [80.9; 98.4] | 102/105=0.971 | -0.030 [-0.097;+0.019] | 1/3=0.333 [0.000;1.000] | 3/105->2/34 | 0 | 2
+strat | gpt-6.1-sol+claude-opus-5-5 | 0.643 [0.590;0.699] | 182/189 = 96.3% [92.6; 98.2] | 273/291=0.938 | +0.025 [+0.002;+0.051] | 11/18=0.611 [0.375;0.840] | 18/291->7/189 | 4 | 7
+strat | gpt-6.1-sol+claude-fable-5-1 | 0.650 [0.596;0.703] | 187/191 = 97.9% [94.7; 99.2] | 273/291=0.938 | +0.041 [+0.017;+0.067] | 14/18=0.778 [0.562;0.950] | 18/291->4/191 | 4 | 4
+strat | gpt-6-astra+claude-opus-5-5 | 0.620 [0.566;0.675] | 176/182 = 96.7% [93.0; 98.5] | 266/290=0.917 | +0.050 [+0.022;+0.081] | 18/24=0.750 [0.565;0.917] | 24/290->6/182 | 3 | 6
+strat | gpt-6-astra+claude-fable-5-1 | 0.653 [0.601;0.706] | 185/191 = 96.9% [93.3; 98.6] | 266/290=0.917 | +0.051 [+0.025;+0.082] | 18/24=0.750 [0.565;0.913] | 24/290->6/191 | 5 | 6
+strat | gpt-6-sol+claude-opus-5-5 | 0.677 [0.624;0.731] | 189/197 = 95.9% [92.2; 97.9] | 275/285=0.965 | -0.006 [-0.018;+0.008] | 2/10=0.200 [0.000;0.500] | 10/284->8/197 | 4 | 8
+strat | gpt-6-sol+claude-fable-5-1 | 0.684 [0.631;0.736] | 194/198 = 98.0% [94.9; 99.2] | 275/285=0.965 | +0.015 [-0.001;+0.034] | 6/10=0.600 [0.250;0.909] | 10/284->4/197 | 4 | 4
+fresh | kimi-k3+gemini-3.8-flash | 0.720 [0.630;0.810] | 69/72 = 95.8% [88.5; 98.6] | 74/100=0.740 | +0.218 [+0.141;+0.300] | 23/26=0.885 [0.742;1.000] | 5/52->2/46 | 2 | 3
+fresh | gemini-3.8-flash+kimi-k3 | 0.720 [0.630;0.810] | 69/72 = 95.8% [88.5; 98.6] | 82/100=0.820 | +0.138 [+0.074;+0.210] | 15/18=0.833 [0.640;1.000] | 14/93->2/71 | 2 | 3
+all 3 | gpt-6.1-sol+claude-opus-5-5 | 0.598 [0.557;0.640] | 285/298 = 95.6% [92.7; 97.4] | 466/495=0.941 | +0.015 [-0.002;+0.034] | 16/29=0.552 [0.357;0.733] | 28/494->12/297 | 5 | 13
+all 3 | gpt-6.1-sol+claude-fable-5-1 | 0.608 [0.567;0.650] | 294/303 = 97.0% [94.5; 98.4] | 466/495=0.941 | +0.029 [+0.011;+0.048] | 20/29=0.690 [0.516;0.857] | 28/494->8/302 | 6 | 9
+all 3 | gpt-6-astra+claude-opus-5-5 | 0.583 [0.541;0.624] | 275/290 = 94.8% [91.6; 96.8] | 455/493=0.923 | +0.025 [+0.005;+0.048] | 23/38=0.605 [0.441;0.760] | 36/490->13/288 | 4 | 15
+all 3 | gpt-6-astra+claude-fable-5-1 | 0.614 [0.573;0.656] | 291/305 = 95.4% [92.4; 97.2] | 455/493=0.923 | +0.031 [+0.011;+0.052] | 24/38=0.632 [0.474;0.784] | 36/490->12/303 | 6 | 14
+all 3 | gpt-6-sol+claude-opus-5-5 | 0.616 [0.575;0.658] | 291/305 = 95.4% [92.4; 97.2] | 471/490=0.961 | -0.007 [-0.019;+0.006] | 5/19=0.263 [0.077;0.474] | 16/482->12/302 | 5 | 13
+all 3 | gpt-6-sol+claude-fable-5-1 | 0.628 [0.586;0.670] | 301/310 = 97.1% [94.6; 98.5] | 471/490=0.961 | +0.010 [-0.003;+0.024] | 10/19=0.526 [0.304;0.750] | 16/482->8/306 | 5 | 9
+
+Android: lift open/closed 5.37, 95% [2.86;21.36]; coverage 0.720; accuracy Kimi 0.740
+Android, releases Gemini: 69/72 = 95.8% [88.5; 98.6]; accuracy Gemini 0.820
+Android minus 6.1-sol+Opus: PPV -1.5 pp. [-6.3;+2.8]; coverage -2.0 pp. [-10.0;+6.0]
+Android minus 6.1-sol+Fable: PPV -1.6 pp. [-6.5;+2.5]; coverage -6.0 pp. [-14.0;+2.0]
+formula for Android (a=0.74,0.82): coverage 0.665, PPV 0.951
+
+Done. Arms Kimi CLI and agy: tools in these clients were not disabled (android_runner.py), the ban is only in the prompt.

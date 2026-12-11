@@ -1,0 +1,80 @@
+A1. Links in the answer text (by wave files). The prompt does not ask for links; a link with a real identifier does not occur without a source or is hallucinated.
+  aug-flag11 claude-fable-5: links 0/1500; median answer length 12
+  aug-flag11 gpt-5.6-sol: links 0/1500; median answer length 12
+  aug-fresh claude-fable-5: links 0/100; median answer length 4
+  aug-fresh gpt-5.6-sol: links 0/100; median answer length 4
+  oct-fresh claude-fable-5-1: links 0/100; median answer length 4
+  oct-fresh claude-opus-5-5: links 0/100; median answer length 14
+  oct-fresh gpt-6-astra: links 1/100; median answer length 4
+  oct-fresh gpt-6-sol: links 0/100; median answer length 4
+  oct-fresh gpt-6.1-sol: links 0/100; median answer length 4
+  oct-hard106 claude-fable-5-1: links 0/106; median answer length 14
+  oct-hard106 claude-opus-5-5: links 0/106; median answer length 14
+  oct-hard106 gpt-6-astra: links 5/106; median answer length 14
+  oct-hard106 gpt-6-sol: links 0/106; median answer length 12
+  oct-hard106 gpt-6.1-sol: links 1/106; median answer length 13
+  oct-strat claude-fable-5-1: links 0/297; median answer length 13
+  oct-strat claude-opus-5-5: links 0/300; median answer length 15
+  oct-strat gpt-6-astra: links 12/300; median answer length 13
+  oct-strat gpt-6-sol: links 0/300; median answer length 12
+  oct-strat gpt-6.1-sol: links 2/300; median answer length 13
+
+A2. The same gpt-5.6-sol on the same 100 questions: Codex CLI (wave, effort medium) versus API (t=0,7, effort none); for comparison, other models of the same arm
+  deepseek-v4-pro        wave 44/98=0.449, echo 0.255 | arm t=0,7 130/283=0.459, echo 0.286 | difference -0.010
+  ernie-4.5-vl-424b      wave 30/100=0.300, echo 0.230 | arm t=0,7 87/299=0.291, echo 0.197 | difference +0.009
+  gemini-3.1-pro         wave 49/82=0.598, echo 0.402 | arm t=0,7 189/300=0.630, echo 0.413 | difference -0.032
+  glm-5.2                wave 27/99=0.273, echo 0.121 | arm t=0,7 70/299=0.234, echo 0.124 | difference +0.039
+  gpt-5.6-sol            wave 92/100=0.920, echo 0.640 | arm t=0,7 139/300=0.463, echo 0.260 | difference +0.457
+  grok-4.5               wave 59/100=0.590, echo 0.410 | arm t=0,7 165/300=0.550, echo 0.363 | difference +0.040
+  kimi-k3                wave 44/100=0.440, echo 0.270 | arm t=0,7 137/300=0.457, echo 0.297 | difference -0.017
+  mistral-medium-3.5     wave 21/100=0.210, echo 0.110 | arm t=0,7 56/300=0.187, echo 0.117 | difference +0.023
+  qwen-max               wave 12/100=0.120, echo 0.080 | arm t=0,7 32/300=0.107, echo 0.070 | difference +0.013
+
+A3. Within the wave gpt-5.6-sol: Codex CLI 1392/1457=0.955; api-fallback 11/14=0.786 (entry total; questions selected by the failure CLI, not at random)
+A4. Call tokens Codex CLI in august: median 4829, share > 6000: 0.364, > 9000: 0.234, > 15000: 0.094. Extra tokens may be reasoning or search; the event file was not saved, so they cannot be told apart.
+A5. Wave manifest: for Claude recorded web_search_requests=0, for Mistral tools_available=[]. Is there a record of search being disabled for Codex?
+   (the wave manifest is not part of this package; the original run found no manifest line stating that search was disabled for the Codex arm)
+
+B1. Sensitivity: grading the first part of the answer (without parentheses and tail) versus the full answer. The first model is the release.
+aug-flag gpt-5.6-sol+claude-fable-5: main open 1028/1500, 997/1016=0.981, solo 1403/1471=0.954 | sensitivity open 1033/1500, 997/1019=0.978, solo 1400/1469=0.953
+oct-fresh gpt-6.1-sol+claude-opus-5-5: main open 74/100, 72/74=0.973, solo 95/100=0.950 | sensitivity open 74/100, 72/74=0.973, solo 95/100=0.950
+oct-fresh gpt-6.1-sol+claude-fable-5-1: main open 78/100, 76/78=0.974, solo 95/100=0.950 | sensitivity open 78/100, 76/78=0.974, solo 95/100=0.950
+oct-hard106 gpt-6.1-sol+claude-opus-5-5: main open 36/106, 31/35=0.886, solo 98/104=0.942 | sensitivity open 36/106, 30/34=0.882, solo 99/104=0.952
+oct-hard106 gpt-6.1-sol+claude-fable-5-1: main open 35/106, 31/34=0.912, solo 98/104=0.942 | sensitivity open 37/106, 31/35=0.886, solo 99/104=0.952
+oct-hard106 gpt-6-astra+claude-opus-5-5: main open 36/106, 28/35=0.800, solo 94/103=0.913 | sensitivity open 37/106, 32/36=0.889, solo 97/103=0.942
+oct-hard106 gpt-6-sol+claude-opus-5-5: main open 34/106, 31/33=0.939, solo 102/105=0.971 | sensitivity open 35/106, 31/33=0.939, solo 101/104=0.971
+oct-strat gpt-6.1-sol+claude-opus-5-5: main open 192/300, 183/190=0.963, solo 276/294=0.939 | sensitivity open 199/300, 189/195=0.969, solo 278/291=0.955
+oct-strat gpt-6.1-sol+claude-fable-5-1: main open 193/297, 187/191=0.979, solo 273/291=0.938 | sensitivity open 204/297, 198/201=0.985, solo 275/288=0.955
+oct-strat gpt-6-astra+claude-opus-5-5: main open 185/300, 177/183=0.967, solo 269/293=0.918 | sensitivity open 193/300, 184/190=0.968, solo 271/291=0.931
+
+B2. How many grades changed: wrong -> correct, by model
+  aug-flag claude-fable-5: wrong->correct 15, unresolved->correct 4, correct->wrong 6; of 1500
+  aug-flag deepseek-v4-pro: wrong->correct 0, unresolved->correct 0, correct->wrong 2; of 1500
+  aug-flag gemini-3.1-pro: wrong->correct 1, unresolved->correct 0, correct->wrong 1; of 592
+  aug-flag glm-5.2: wrong->correct 1, unresolved->correct 0, correct->wrong 1; of 1494
+  aug-flag gpt-5.6-sol: wrong->correct 5, unresolved->correct 0, correct->wrong 6; of 1500
+  aug-flag grok-4.5: wrong->correct 3, unresolved->correct 2, correct->wrong 0; of 1500
+  aug-flag kimi-k3: wrong->correct 3, unresolved->correct 1, correct->wrong 2; of 1500
+  aug-flag mistral-medium-3.5: wrong->correct 2, unresolved->correct 0, correct->wrong 0; of 1500
+  aug-flag qwen-max: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 1500
+  oct-fresh claude-fable-5-1: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 100
+  oct-fresh claude-opus-5-5: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 100
+  oct-fresh gemini-3.8-flash: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 100
+  oct-fresh gpt-6-astra: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 100
+  oct-fresh gpt-6-sol: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 100
+  oct-fresh gpt-6.1-sol: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 100
+  oct-fresh kimi-k3: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 100
+  oct-hard106 claude-fable-5-1: wrong->correct 3, unresolved->correct 0, correct->wrong 0; of 106
+  oct-hard106 claude-opus-5-5: wrong->correct 3, unresolved->correct 0, correct->wrong 1; of 106
+  oct-hard106 gpt-6-astra: wrong->correct 3, unresolved->correct 0, correct->wrong 0; of 106
+  oct-hard106 gpt-6-sol: wrong->correct 0, unresolved->correct 0, correct->wrong 0; of 106
+  oct-hard106 gpt-6.1-sol: wrong->correct 1, unresolved->correct 1, correct->wrong 0; of 106
+  oct-strat claude-fable-5-1: wrong->correct 7, unresolved->correct 2, correct->wrong 0; of 297
+  oct-strat claude-opus-5-5: wrong->correct 4, unresolved->correct 0, correct->wrong 0; of 300
+  oct-strat gpt-6-astra: wrong->correct 5, unresolved->correct 0, correct->wrong 1; of 300
+  oct-strat gpt-6-sol: wrong->correct 0, unresolved->correct 1, correct->wrong 2; of 300
+  oct-strat gpt-6.1-sol: wrong->correct 3, unresolved->correct 0, correct->wrong 0; of 300
+  july-mid claude-haiku-4-5: wrong->correct 1, unresolved->correct 0, correct->wrong 1; of 1500
+  july-mid gpt-5-mini: wrong->correct 9, unresolved->correct 2, correct->wrong 6; of 1500
+
+Done.

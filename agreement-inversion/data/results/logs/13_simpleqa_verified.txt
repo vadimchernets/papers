@@ -1,0 +1,8 @@
+In Verified questions in total 1000. Of our 106: by index 28, index and text matched 24, by text 24
+Of the remaining, the gold answer matched verbatim: 21/24
+  different gold 1232: our '219' / Verified '219 (acceptable range: anything between 216 and 222)'
+  different gold 3207: our '638' / Verified '638 (acceptable range: anything between 631 and 645)'
+  different gold 3495: our '827 seats' / Verified '827 seats (acceptable range: anything between 818 and 836 seats)'
+august, without GPT: all 106 189/1377=13.7% | in Verified 53/300=17.7% | outside Verified 136/1077=12.6%
+august, all pairs: all 106 413/1643=25.1% | in Verified 115/362=31.8% | outside Verified 298/1281=23.3%
+july, all pairs: all 106 7/1432=0.5% | in Verified 7/314=2.2% | outside Verified 0/1118=0.0%

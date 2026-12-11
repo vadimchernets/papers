@@ -1,0 +1,8 @@
+july, all pairs, whole SimpleQA | pairs 36 | both wrong, not refusal 20565 | matched 2883/20565 = 14.0% | null mean 0.1%, 95-th percentile 0.2% | ratio 110.8 | permutations 40
+july, all pairs, 106 | pairs 36 | both wrong, not refusal 2741 | matched 705/2741 = 25.7% | null mean 0.4%, 95-th percentile 0.6% | ratio 59.4 | permutations 40
+august, without GPT, whole SimpleQA | pairs 45 | both wrong, not refusal 18479 | matched 2842/18479 = 15.4% | null mean 0.1%, 95-th percentile 0.2% | ratio 119.9 | permutations 40
+august, without GPT, 106 | pairs 45 | both wrong, not refusal 2556 | matched 582/2556 = 22.8% | null mean 0.5%, 95-th percentile 0.8% | ratio 43.9 | permutations 40
+august, all pairs, whole SimpleQA | pairs 55 | both wrong, not refusal 18967 | matched 2973/18967 = 15.7% | null mean 0.1%, 95-th percentile 0.2% | ratio 120.2 | permutations 40
+august, fresh | pairs 6 | both wrong, not refusal 173 | matched 25/173 = 14.5% | null mean 0.8%, 95-th percentile 1.7% | ratio 17.2 | permutations 40
+october, fresh | pairs 11 | both wrong, not refusal 98 | matched 32/98 = 32.7% | null mean 3.8%, 95-th percentile 7.1% | ratio 8.6 | permutations 40
+Done.

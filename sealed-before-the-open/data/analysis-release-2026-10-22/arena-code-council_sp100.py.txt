@@ -1,0 +1,574 @@
+from __future__ import annotations
+
+import csv
+import datetime
+import fcntl
+import hashlib
+import io
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+
+try:
+    from engine import council as C
+    from engine import council_arena as AR
+except ImportError:
+    import council as C
+    import council_arena as AR
+
+RULES = 'sp100-1'
+FROM_RULES = '2026-10-19'
+SETTINGS = os.path.join(C.ENGINE_DIR, 'council-sp100.json')
+DEFAULTS = {'enabled': False, 'max_names': 10, 'bars_ttl_s': 900, 'events_ttl_s': 86400, 'pause_s': 0.15, 'retries': 3,
+            'batch': 20, 'comp_ttl_s': 86400, 'cool_s': 8, 'max_fail': 3}
+OEF_URL = 'https://www.ishares.com/us/products/239723/ishares-sp-100-etf/1467271812596.ajax?fileType=csv&fileName=OEF_holdings&dataType=fund'
+WIKI_URL = 'https://en.wikipedia.org/w/api.php?action=parse&page=S%26P_100&prop=wikitext&format=json&formatversion=2'
+SOURCE = ('Stocks (S&P 100), once a day after the close; the composition is the iShares S&P 100 ETF (OEF) holdings, '
+          'the reserve is the index table on Wikipedia (it cites the iShares date)')
+PROTOCOL = {
+    'rules': RULES, 'status': 'v1', 'drafted': FROM_RULES,
+    'history': [{'version': 'sp100-0', 'date': '2026-10-19', 'what': 'the data part: the dated composition, prices and events, the count at the open; test weights only'},
+                {'version': RULES, 'date': FROM_RULES, 'what': 'the league\'s own question to the models once a day after the close; the answer checked '
+                 '(tickers of the snapshot only, at most 10 names, positions + cash = 100, a refusal says its code); executed at the next open'}],
+    'universe': 'S&P 100 as of the dated composition snapshot (daily/council/sp100/composition-<date>.json, sha256 kept); the snapshot in force is named '
+                'in `composition_now` (its real source)',
+    'question': 'once a day after the close (close + 30 min), outside the hour windows :41–:54 and :54–:10 and the issues\' mornings, to the seats with a '
+                'live answer in the issue (a seat without an answer keeps its positions); the list of the snapshot with its date and the last prices, the seat\'s own '
+                'account; ≤10 names, weights as shares of the account, the rest cash; one more ask with the check\'s own code for an answer that did not pass',
+    'answer': {'shape': '{"sp100": {"hold": bool, "cash_pct": 0-100, "positions": [{"ticker", "weight_pct"}], "why", "risk", "revise_if"}}',
+               'check': 'tickers of the snapshot only; at most 10 names; each weight > 0; a ticker once; the weights sum to at most 100; '
+                        'positions + cash_pct = 100 (±1) when cash is given; a decision that breaks a rule is refused with its code and the positions hold — '
+                        'never repaired into another decision',
+               'codes': ['not_object', 'positions_not_list', 'position_not_object', 'unknown:<T>', 'bad_weight:<T>', 'twice:<T>', 'too_many:<n>',
+                         'sum_above_100:<x>', 'cash_mismatch:<x>']},
+    'execution': 'the decision after the close; executed at the first minute of 09:30–09:45 ET of the next session; no price in the window = '
+                 'no trade (the next open), never the last close',
+    'cost': 'the league\'s (arena.cost of council.json) on the traded value; cash earns the 13-week T-bill as the league',
+    'corporate': 'splits (units × ratio) and dividends (ex-date right, cash after a lag) as the league (council_arena_corp)',
+    'composition': 'the list is fixed at its snapshot date; a change of the index is a new snapshot — the account keeps what it holds and '
+                   'sells it at the next rebalance (a name that left stays priced)',
+    'book': 'lines of their own kinds `sp100_decision` (every answer, accepted or refused) and `arena_sp100` (a session\'s values); never rows of the '
+            'main league, the guardian\'s `decided()` or `decision_rows`',
+    'open_data': ['arena-sp100-league.json', 'arena-sp100-accounts.csv', 'arena-sp100-trades.csv', 'arena-sp100-decisions.csv'],
+    'switch': 'engine/council-sp100.json (`enabled`; never council.json)',
+}
+
+def settings():
+    s = dict(DEFAULTS)
+    s.update(C.read_json(SETTINGS, {}) or {})
+    return s
+
+def enabled():
+    return bool(settings().get('enabled'))
+
+def sdir(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'sp100')
+
+def path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'arena-sp100.json')
+
+def ysym(code):
+    return code.replace('.', '-')
+
+def _http(url, accept='*/*', timeout=30):
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': accept})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+def parse_oef(raw):
+    text = raw.decode('utf-8-sig', errors='replace')
+    if text.lstrip().startswith('<') or 'Ticker' not in text:
+        raise ValueError('not the holdings file')
+    rows = list(csv.reader(io.StringIO(text)))
+    hi = next((i for i, r in enumerate(rows) if r and r[0].strip() == 'Ticker'), None)
+    if hi is None:
+        raise ValueError('no header')
+    asof = None
+    for r in rows[:hi]:
+        m = re.search(r'as of\D*([A-Z][a-z]{2})\s+(\d{1,2}),\s*(\d{4})', ','.join(r))
+        if m:
+            asof = datetime.datetime.strptime(f'{m.group(1)} {m.group(2)} {m.group(3)}', '%b %d %Y').date().isoformat()
+    head = [h.strip() for h in rows[hi]]
+    out = []
+    for r in rows[hi + 1:]:
+        if len(r) < len(head):
+            continue
+        d = dict(zip(head, r))
+        if (d.get('Asset Class') or '').strip() != 'Equity':
+            continue
+        code = (d.get('Ticker') or '').strip().upper()
+        if not re.fullmatch(r'[A-Z]{1,5}([.\-][A-Z])?', code):
+            continue
+        try:
+            w = float((d.get('Weight (%)') or '0').replace(',', ''))
+        except ValueError:
+            w = None
+        out.append({'code': code.replace('-', '.'), 'name': (d.get('Name') or '').strip(), 'sector': (d.get('Sector') or '').strip(), 'weight_pct': w})
+    if len({x['code'] for x in out}) < 90:
+        raise ValueError(f'only {len(out)} equities: not the S&P 100')
+    return asof, out
+
+def parse_wiki(raw):
+    t = json.loads(raw.decode('utf-8'))['parse']['wikitext']
+    i = t.find('== Components ==')
+    if i < 0:
+        raise ValueError('no components')
+    sec = t[i:]
+    m = re.search(r'\{\{as of\|(\d{4})\|(\d{1,2})\|(\d{1,2})', sec)
+    asof = f'{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}' if m else None
+    out = []
+    for cell in re.split(r'\n\|-\n', sec)[1:]:
+        parts = [re.sub(r'<!--.*?-->', '', p, flags=re.S).strip() for p in re.split(r'\n\|', '\n' + cell.lstrip('\n'))]
+        parts = [p for p in parts if p]
+        if len(parts) < 3 or not re.fullmatch(r'[A-Z]{1,5}(\.[A-Z])?', parts[0]):
+            continue
+        name = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r'\1', parts[1])
+        out.append({'code': parts[0], 'name': name, 'sector': parts[2].split('\n')[0], 'weight_pct': None})
+    if len({x['code'] for x in out}) < 90:
+        raise ValueError(f'only {len(out)} names: not the S&P 100')
+    return asof, out
+
+def snapshot_composition(issues_dir=C.ISSUES_DIR, fetch=None):
+    fetch = fetch or _http
+    d = sdir(issues_dir)
+    os.makedirs(d, exist_ok=True)
+    errors = []
+    for kind, url, parse in (('ishares-oef', OEF_URL, parse_oef), ('wikipedia', WIKI_URL, parse_wiki)):
+        try:
+            raw = fetch(url)
+            asof, names = parse(raw)
+        except Exception as e:
+            errors.append(f'{kind}: {type(e).__name__}: {str(e)[:120]}')
+            continue
+        sha = hashlib.sha256(raw).hexdigest()
+        today = C.now_utc().astimezone(C.zone()).date().isoformat()
+        day = asof or today
+        ext = 'csv' if kind == 'ishares-oef' else 'json'
+        raw_name = f'source-{kind}-{day}-{sha[:12]}.{ext}'
+        with open(os.path.join(d, raw_name), 'wb') as f:
+            f.write(raw)
+        comp = {'version': 1, 'rules': RULES, 'asof': day, 'asof_known': bool(asof), 'fetched': C.iso(C.now_utc()), 'source': kind, 'url': url,
+                'sha256': sha, 'raw_file': raw_name, 'n': len(names), 'names': sorted(names, key=lambda x: x['code']),
+                'earlier_errors': errors}
+        C.write_json(os.path.join(d, f'composition-{day}.json'), comp)
+        return comp
+    raise RuntimeError('no composition source answered: ' + '; '.join(errors))
+
+def composition(issues_dir=C.ISSUES_DIR, fetch=None, refresh=False):
+    d = sdir(issues_dir)
+    files = sorted(f for f in os.listdir(d) if re.fullmatch(r'composition-\d{4}-\d{2}-\d{2}\.json', f)) if os.path.isdir(d) else []
+    if files and not refresh:
+        return C.read_json(os.path.join(d, files[-1]))
+    try:
+        return snapshot_composition(issues_dir, fetch)
+    except RuntimeError:
+        if files:
+            return C.read_json(os.path.join(d, files[-1]))
+        raise
+
+def verify_snapshot(comp, issues_dir=C.ISSUES_DIR):
+    try:
+        with open(os.path.join(sdir(issues_dir), comp['raw_file']), 'rb') as f:
+            return hashlib.sha256(f.read()).hexdigest() == comp['sha256']
+    except OSError:
+        return False
+
+def universe(comp):
+    return {x['code']: ysym(x['code']) for x in comp['names']}
+
+def _cache_get(issues_dir, name, ttl):
+    p = os.path.join(sdir(issues_dir), 'cache', name)
+    try:
+        if time.time() - os.path.getmtime(p) <= ttl:
+            return C.read_json(p)
+    except OSError:
+        pass
+    return None
+
+def _cache_put(issues_dir, name, obj):
+    C.write_json(os.path.join(sdir(issues_dir), 'cache', name), obj)
+
+def _retry(f, s):
+    last = None
+    for i in range(int(s['retries'])):
+        try:
+            return f()
+        except Exception as e:
+            last = e
+            time.sleep(1.5 * (i + 1))
+    raise last
+
+class Throttled(Exception):
+    pass
+
+def make_bars_of(issues_dir=C.ISSUES_DIR, raw=None, sleep=time.sleep):
+    s = settings()
+    raw = raw or C.bars
+    memo, failed, run = {}, set(), {'bad': 0}
+
+    def bars_of(sym):
+        if sym in memo:
+            return memo[sym]
+        if sym in failed or run['bad'] >= int(s['max_fail']):
+            failed.add(sym)
+            raise Throttled(sym)
+        name = f'bars-{sym}.json'
+        c = _cache_get(issues_dir, name, s['bars_ttl_s'])
+        if c is None:
+            sleep(s['pause_s'])
+            try:
+                c = [list(x) for x in _retry(lambda: raw(sym), s)]
+                run['bad'] = 0
+            except Exception as e:
+                c = _cache_get(issues_dir, name, float('inf'))
+                if c is None:
+                    run['bad'] += 1
+                    failed.add(sym)
+                    sleep(s['cool_s'])
+                    raise Throttled(f'{sym}: {type(e).__name__}') from e
+                C.log(f'sp100: {sym}: Yahoo отказал, взят старый кэш', issues_dir)
+            else:
+                _cache_put(issues_dir, name, c)
+        memo[sym] = [(t, p) for t, p in c]
+        return memo[sym]
+    bars_of.failed = failed
+    return bars_of
+
+def hourly_guard(bars_of):
+    def hourly_of(sym, t_open, t_close):
+        if sym in (getattr(bars_of, 'failed', None) or ()):
+            raise Throttled(sym)
+        return AR.hourly_open(sym, t_open, t_close)
+    return hourly_of
+
+def _since_last_open(now=None):
+    z = C.zone()
+    n = (now or C.now_utc()).astimezone(z)
+    o = n.replace(hour=9, minute=30, second=0, microsecond=0)
+    if n < o:
+        o -= datetime.timedelta(days=1)
+    return max(0.0, (n - o).total_seconds())
+
+def make_events_of(issues_dir=C.ISSUES_DIR, raw=None, sleep=time.sleep):
+    s = settings()
+    raw = raw or AR.corp_events
+    memo = {}
+
+    def events_of(sym):
+        if sym in memo:
+            return memo[sym]
+        name = f'events-{sym}.json'
+        c = _cache_get(issues_dir, name, min(float(s['events_ttl_s']), _since_last_open()))
+        if c is None:
+            sleep(s['pause_s'])
+            e = _retry(lambda: raw(sym), s)
+            c = {'div': [list(x) for x in e['div']], 'split': [list(x) for x in e['split']]}
+            _cache_put(issues_dir, name, c)
+        memo[sym] = {'div': [tuple(x) for x in c['div']], 'split': [tuple(x) for x in c['split']]}
+        return memo[sym]
+    return events_of
+
+def daily_marks(symbols, issues_dir=C.ISSUES_DIR, batch=None, raw=None):
+    s = settings()
+    batch = batch or int(s['batch'])
+    raw = raw or C.yahoo_batch
+    out, need = {}, []
+    for sym in symbols:
+        c = _cache_get(issues_dir, f'daily-{sym}.json', s['bars_ttl_s'])
+        if c is not None:
+            out[sym] = c
+        else:
+            need.append(sym)
+    for i in range(0, len(need), batch):
+        chunk = need[i:i + batch]
+        try:
+            res = _retry(lambda: raw(chunk, '3mo', '1d'), s)
+        except Exception:
+            res = {}
+            for sym in chunk:
+                old = _cache_get(issues_dir, f'daily-{sym}.json', float('inf'))
+                if old is not None:
+                    out[sym] = old
+            time.sleep(s['cool_s'])
+            continue
+        for sym in chunk:
+            if res.get(sym):
+                out[sym] = C.from_chart(res[sym], True)
+                _cache_put(issues_dir, f'daily-{sym}.json', out[sym])
+        time.sleep(s['pause_s'])
+    return out
+
+def clean_weights(w, codes, max_names=10):
+    w = {k: float(v) for k, v in (w or {}).items() if k in codes and isinstance(v, (int, float)) and v > 0}
+    w = dict(sorted(w.items(), key=lambda kv: -kv[1])[:max_names])
+    tot = sum(w.values())
+    if tot > 1:
+        w = {k: v / tot for k, v in w.items()}
+    return {k: round(v, 6) for k, v in w.items()}
+
+def test_weights(seat, session, codes, n=10):
+    ranked = sorted(codes, key=lambda c: hashlib.sha256(f'{seat}|{session}|{c}'.encode()).hexdigest())[:n]
+    return {c: round(1 / n, 6) for c in ranked}
+
+def set_mark(st, seat, session, kind):
+    ds = [x for x in st.setdefault('decisions', {}).setdefault(seat, []) if x['session'] != session]
+    ds.append({'session': session, 'weights': None, 'kind': kind})
+    st['decisions'][seat] = sorted(ds, key=lambda x: x['session'])
+
+def set_decision(st, seat, session, weights, codes, max_names=10):
+    w = clean_weights(weights, codes, max_names)
+    ds = [x for x in st.setdefault('decisions', {}).setdefault(seat, []) if x['session'] != session]
+    ds.append({'session': session, 'weights': w})
+    st['decisions'][seat] = sorted(ds, key=lambda x: x['session'])
+    return w
+
+def session(sd, st, issues_dir, bars_of, events_of, codes_syms, now=None):
+    a = AR.A()
+    d = sd.isoformat()
+    start, cost = float(a.get('start_usd', 100000)), float(a.get('cost', 0.001))
+    nxt = C.next_session(d)
+    now = now if now is not None else C.now_utc().timestamp()
+    past_next = now >= datetime.datetime(nxt.year, nxt.month, nxt.day, 9, 30, tzinfo=C.zone()).timestamp()
+    books = st.setdefault('books', {})
+    seats = sorted(set(books) | set(st.get('decisions') or {}))
+    tg, newer = {}, set()
+    for seat in seats:
+        decs = [x for x in (st.get('decisions') or {}).get(seat, []) if x['session'] <= d]
+        mine = [x for x in decs if x['session'] == d]
+        today = mine[-1]['weights'] if mine else None
+        if mine:
+            newer.add(seat)
+        elif (books.get(seat) or {}).get('pending'):
+            today = books[seat]['pending']['weights']
+        tg[seat] = today
+    held = {c for b in books.values() for c, u in (b.get('units') or {}).items() if u}
+    need = held | {c for w in tg.values() if w for c in w}
+    px_all = AR.prices_of(sd, bars_of, hourly_guard(bars_of), syms={c: codes_syms[c] for c in sorted(need) if c in codes_syms},
+                         events_of=events_of)
+    px = {c: px_all[c] for c in need if c in px_all}
+    no_exec = sorted(c for c in need if px.get(c, {}).get('exec') is None)
+    no_close = sorted(c for c in need if px.get(c, {}).get('close') is None)
+    if (no_close or (any(w is not None for w in tg.values()) and no_exec)) and not past_next:
+        return None
+    if not past_next and not AR.events_ready({'books': books}, {'instruments': codes_syms}, events_of):
+        return None
+    rate = (C.read_json(AR.arena_path(issues_dir), {}) or {}).get('rates', {}).get(d)
+    if rate is None:
+        rate = C.council_portfolio().t_bill(sd, bars_of, int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp()))
+    journal = []
+    for seat in seats:
+        b = books.get(seat) or dict(AR.fresh_book(start, sd), joined=d, rules=RULES)
+        v0, fees0, cash0 = b.get('value', start), b.get('fees', 0), b['cash']
+        due0 = sum(x['usd'] for x in b.get('div_due') or [])
+        interest = div_new = 0.0
+        if b.get('session'):
+            days = (sd - datetime.date.fromisoformat(b['session'])).days
+            if b['cash'] > 0:
+                b['cash'] += b['cash'] * rate * days / 360
+            interest = b['cash'] - cash0
+            paid0 = b.get('dividends', 0)
+            b = AR.corp_step(b, sd, datetime.date.fromisoformat(b['session']), events_of, codes_syms)
+            div_new = sum(x['usd'] for x in b.get('div_due') or []) + (b.get('dividends', 0) - paid0) - due0
+        w = tg.get(seat)
+        if seat in newer:
+            b.pop('pending', None)
+        if w is not None:
+            if (set(w) | {c for c, u in (b.get('units') or {}).items() if u}) & set(no_exec):
+                b['pending'] = {'weights': dict(w), 'since': (b.get('pending') or {}).get('since') or d}
+            else:
+                b.pop('pending', None)
+                b, turn = AR.rebalance(b, w, px, cost, d)
+                b['turnover'] = round(b.get('turnover', 0) + turn, 4)
+                b['rebalances'] = b.get('rebalances', 0) + 1
+                b['weights'] = dict(w)
+                trades = [dict(t, session=d, system=RULES) for t in b.pop('_trades', None) or []]
+                if trades:
+                    b['trades'] = (list(b.get('trades') or []) + trades)[-100:]
+                    journal += [dict(t, seat=seat) for t in trades]
+                b['last'] = {'session': d, 'kind': 'trade' if trades else 'no_change', 'n': len(trades)}
+        b.pop('_trades', None)
+        b, v, stale = AR.mark(b, px)
+        hw = {c: u * (b['last_px'].get(c) or 0) / v for c, u in (b.get('units') or {}).items()} if v else {}
+        b['value'] = round(v, 2)
+        costs = -(b.get('fees', 0) - fees0)
+        b['attr'] = {'session': d, 'total': round(v - v0, 2), 'costs': round(costs, 2), 'interest': round(interest, 2),
+                     'dividends': round(div_new, 2), 'market': round((v - v0) - costs - interest - div_new, 2)}
+        b['now_w'] = {c: round(x, 4) for c, x in hw.items()}
+        b['session'] = d
+        b['history'] = list(b.get('history') or []) + [[d, round(v, 2), round(b['cash'] / v, 4) if v else 1.0]]
+        if stale:
+            b['stale'] = stale
+        else:
+            b.pop('stale', None)
+        books[seat] = b
+    st.setdefault('sessions', []).append(d)
+    st.setdefault('rates', {})[d] = rate
+    st.setdefault('px', {})[d] = {c: [v['exec'], v['close']] for c, v in px.items()}
+    if journal:
+        st['journal'] = list(st.get('journal') or []) + journal
+    return {k: b['value'] for k, b in books.items() if b.get('session') == d}
+
+def catch_up(issues_dir=C.ISSUES_DIR, bars_of=None, events_of=None, comp=None, test_mode=False, now=None):
+    s = settings()
+    if not s.get('enabled') or not AR.A():
+        return None
+    comp = comp or composition(issues_dir)
+    cs = universe(comp)
+    bars_of = bars_of or make_bars_of(issues_dir)
+    events_of = events_of or make_events_of(issues_dir)
+    now = now if now is not None else C.now_utc().timestamp()
+    os.makedirs(C.root(issues_dir), exist_ok=True)
+    out = None
+    with open(path(issues_dir) + '.lock', 'a') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        st = C.read_json(path(issues_dir), {}) or {}
+        today = datetime.datetime.fromtimestamp(now, tz=C.zone()).date()
+        st.setdefault('from', (st.get('sessions') or [None])[0] or (s.get('from') or today.isoformat()))
+        st.update({'rules': RULES, 'composition': {k: comp[k] for k in ('asof', 'source', 'sha256', 'n', 'raw_file')},
+                   'universe': cs, 'protocol': dict(PROTOCOL, composition_now=composition_now(issues_dir, comp))})
+        d = datetime.date.fromisoformat(st['from'])
+        while d <= today:
+            hh, mm = C.session_close(d)
+            over = datetime.datetime(d.year, d.month, d.day, hh, mm, tzinfo=C.zone()).timestamp() + 30 * 60 <= now
+            if C.is_session(d) and over and d.isoformat() not in set(st.get('sessions') or []):
+                if test_mode:
+                    set_decision(st, '_test', d.isoformat(), test_weights('_test', d.isoformat(), list(cs), int(s['max_names'])), set(cs), int(s['max_names']))
+                r = session(d, st, issues_dir, bars_of, events_of, cs, now)
+                if r is None:
+                    break
+                out = r
+                C.write_json(path(issues_dir), st)
+                seal_session(d.isoformat(), r, st, issues_dir)
+            d += datetime.timedelta(days=1)
+        C.write_json(path(issues_dir), st)
+    return out
+
+def seal_session(d, values, st, issues_dir=C.ISSUES_DIR):
+    try:
+        trades = [t for t in st.get('journal') or [] if t.get('session') == d]
+        C.dl().seals.append(C.book_path(issues_dir), {'kind': 'arena_sp100', 'session': d, 'at': C.iso(C.now_utc()), 'rules': RULES,
+                                                      't_bill': (st.get('rates') or {}).get(d), 'values': values,
+                                                      **({'trades': trades} if trades else {})},
+                            same=lambda r: r.get('kind') == 'arena_sp100' and r.get('session') == d, name='daily/council/book.jsonl')
+        return True
+    except Exception as e:
+        C.log(f'sp100: строка книги {d}: {type(e).__name__}: {e}', issues_dir)
+        return False
+
+def record_mark(seat, session_d, kind, issues_dir=C.ISSUES_DIR):
+    os.makedirs(C.root(issues_dir), exist_ok=True)
+    with open(path(issues_dir) + '.lock', 'a') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        st = C.read_json(path(issues_dir), {}) or {}
+        st.setdefault('from', (st.get('sessions') or [None])[0] or session_d)
+        set_mark(st, seat, session_d, kind)
+        C.write_json(path(issues_dir), st)
+
+def record_decision(seat, session_d, weights, issues_dir=C.ISSUES_DIR, comp=None):
+    comp = comp or composition(issues_dir)
+    cs = universe(comp)
+    s = settings()
+    os.makedirs(C.root(issues_dir), exist_ok=True)
+    with open(path(issues_dir) + '.lock', 'a') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        st = C.read_json(path(issues_dir), {}) or {}
+        st.setdefault('from', (st.get('sessions') or [None])[0] or session_d)
+        w = set_decision(st, seat, session_d, weights, set(cs), int(s['max_names']))
+        C.write_json(path(issues_dir), st)
+    return w
+
+def decision_lines(issues_dir=C.ISSUES_DIR):
+    return [r for r in C.read_jsonl(C.book_path(issues_dir)) if r.get('kind') == 'sp100_decision']
+
+def league(issues_dir=C.ISSUES_DIR):
+    st = C.read_json(path(issues_dir), {}) or {}
+    start = float((AR.A() or {}).get('start_usd', 100000))
+    last = {}
+    for r in decision_lines(issues_dir):
+        last[r['seat']] = r
+    rows = []
+    for seat, b in sorted((st.get('books') or {}).items()):
+        if seat.startswith('_'):
+            continue
+        v = b.get('value', start)
+        ld = last.get(seat) or {}
+        rows.append({'account': seat, 'value_usd': v, 'return_pct': round((v / start - 1) * 100, 3), 'cash_share': (b.get('history') or [[0, 0, 1]])[-1][2],
+                     'positions': len([1 for u in (b.get('units') or {}).values() if u]), 'weights': b.get('now_w') or {},
+                     'rebalances': b.get('rebalances', 0), 'turnover': b.get('turnover', 0), 'fees_usd': round(b.get('fees', 0), 2),
+                     'dividends_usd': round(b.get('dividends', 0), 2), 'session': b.get('session'), 'joined': b.get('joined'),
+                     'last_decision': {'session': ld.get('session'), 'decision': ld.get('decision'), 'why': ld.get('why')} if ld else None})
+    return {'version': 1, 'kind': 'arena-sp100-league', 'rules': RULES, 'enabled': enabled(), 'from': st.get('from'), 'sessions': len(st.get('sessions') or []),
+            'composition': st.get('composition'), 'start_usd': start, 'accounts': sorted(rows, key=lambda x: -x['value_usd'])}
+
+def accounts_csv(issues_dir=C.ISSUES_DIR):
+    st = C.read_json(path(issues_dir), {}) or {}
+    rows = ['session,account,value_usd,cash_share,rules']
+    for seat, b in sorted((st.get('books') or {}).items()):
+        for d, v, cash in b.get('history') or []:
+            rows.append(f'{d},{seat},{v},{cash},{RULES}')
+    return '\n'.join(rows) + '\n'
+
+def trades_csv(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    st = C.read_json(path(issues_dir), {}) or {}
+    f = io.StringIO()
+    w = csv.writer(f, lineterminator='\n')
+    w.writerow(['session', 'account', 'side', 'ticker', 'units', 'price_usd', 'amount_usd', 'cost_usd', 'system'])
+    for t in st.get('journal') or []:
+        w.writerow([t['session'], t.get('seat'), t['side'], t['code'], t['units'], t.get('price'), t['usd'], t.get('fee', ''), t.get('system') or ''])
+    return f.getvalue()
+
+def decisions_csv(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    f = io.StringIO()
+    w = csv.writer(f, lineterminator='\n')
+    w.writerow(['session', 'account', 'attempt', 'model', 'mode', 'sealed_at', 'decision', 'ok', 'reasons', 'weights_json', 'cash', 'composition_asof',
+                'composition_sha256', 'ask_sha256', 'rules', 'book_n', 'book_seal'])
+    for r in decision_lines(issues_dir):
+        w.writerow([r.get('session'), r.get('seat'), r.get('attempt'), r.get('model') or '', r.get('mode') or '', r.get('at'), r.get('decision'),
+                    r.get('ok'), ';'.join(r.get('why') or []), json.dumps(r.get('weights') or {}, sort_keys=True), r.get('cash'),
+                    r.get('composition_asof'), r.get('composition_sha256'), r.get('ask_sha256'), r.get('rules'), r.get('n'), r.get('seal')])
+    return f.getvalue()
+
+FILES = {'arena-sp100-league.json': 'the S&P 100 league: each account\'s value, return, cash share, positions, turnover, fees and its last decision',
+         'arena-sp100-accounts.csv': 'session, account, value_usd, cash_share, rules (the S&P 100 accounts)',
+         'arena-sp100-trades.csv': 'session, account, side, ticker, units, price_usd, amount_usd, cost_usd, system',
+         'arena-sp100-decisions.csv': 'session (the open it trades at), account, attempt, model, mode, sealed_at, decision (trade / hold / refused), ok, '
+                                      'reasons (the check\'s codes), weights_json, cash, composition_asof, composition_sha256, ask_sha256, rules, book_n, book_seal'}
+
+def open_files(out_dir, issues_dir=C.ISSUES_DIR):
+    if not enabled() and not os.path.exists(path(issues_dir)):
+        return []
+    os.makedirs(out_dir, exist_ok=True)
+    put = {'arena-sp100-league.json': json.dumps(league(issues_dir), ensure_ascii=False, indent=1, allow_nan=False, default=str),
+           'arena-sp100-accounts.csv': accounts_csv(issues_dir), 'arena-sp100-trades.csv': trades_csv(issues_dir),
+           'arena-sp100-decisions.csv': decisions_csv(issues_dir)}
+    for f, body in put.items():
+        with open(os.path.join(out_dir, f), 'w', encoding='utf-8') as fh:
+            fh.write(body)
+    return sorted(put)
+
+def composition_now(issues_dir=C.ISSUES_DIR, comp=None):
+    if comp is None:
+        d = sdir(issues_dir)
+        files = sorted(f for f in os.listdir(d) if re.fullmatch(r'composition-\d{4}-\d{2}-\d{2}\.json', f)) if os.path.isdir(d) else []
+        comp = C.read_json(os.path.join(d, files[-1])) if files else None
+    if not comp:
+        return None
+    src = comp.get('source')
+    note = ('the holdings CSV of iShares S&P 100 ETF (OEF), received' if src == 'ishares-oef' else
+            'Wikipedia table of the index (secondary source); its date is the page\'s own "as of" template')
+    return {'source': src, 'source_note': note, 'asof': comp.get('asof'), 'asof_known': comp.get('asof_known'), 'n': comp.get('n'),
+            'sha256': comp.get('sha256'), 'raw_file': comp.get('raw_file'), 'url': comp.get('url')}
+
+def protocol_block(issues_dir=C.ISSUES_DIR):
+    try:
+        now = composition_now(issues_dir)
+    except Exception:
+        now = None
+    return dict(PROTOCOL, switch_on=enabled(), composition_now=now)

@@ -1,0 +1,23 @@
+{
+ "baseline_constant_kappa": {
+  "eta": 0.9890717577353522,
+  "h106_multiplier": 1.9339295805593375,
+  "kappa": 0.1134174740534169,
+  "rho_r1": 0.88
+ },
+ "baseline_error_independence": {
+  "eta": 0.9890717577353522,
+  "h106_multiplier": 3.1938036877302958,
+  "kappa_k0": -2.78,
+  "kappa_k1": 3.08,
+  "rho_r1": 0.0
+ },
+ "eta": 0.9890717577353522,
+ "h106_multiplier": 3.1938036877302958,
+ "kappa_cap": 1.0,
+ "kappa_k0": -2.78,
+ "kappa_k1": 3.08,
+ "n_pair_cells": 335,
+ "note": "kappa = min(1, m * logistic(k0 + k1*g)), m = h106_multiplier on h106 else 1; W = min(exp(r1 g^2)(1-a_i)(1-a_j), 1-max(a_i,a_j)); C = max(a_i+a_j-1+W, 0)",
+ "rho_r1": 0.88
+}

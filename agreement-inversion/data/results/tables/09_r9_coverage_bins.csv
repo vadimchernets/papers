@@ -1,0 +1,11 @@
+bin,group,pairs,recall,fw
+0-0.1,"mid, july, SimpleQA",2,0.94854,0.05303
+0.1-0.2,"mid, july, SimpleQA",19,0.91637,0.08637
+0.1-0.2,"flagship, august, SimpleQA",11,0.90658,0.09908
+0.2-0.3,"mid, july, SimpleQA",8,0.89623,0.12573
+0.2-0.3,"flagship, august, SimpleQA",17,0.88882,0.1252
+0.3-0.4,"mid, july, SimpleQA",6,0.89676,0.12654
+0.3-0.4,"flagship, august, SimpleQA",7,0.87231,0.14664
+0.4-0.6,"mid, july, SimpleQA",1,0.86717,0.17021
+0.4-0.6,"flagship, august, SimpleQA",14,0.84281,0.18787
+0.6-0.8,"flagship, august, SimpleQA",6,0.78011,0.31132

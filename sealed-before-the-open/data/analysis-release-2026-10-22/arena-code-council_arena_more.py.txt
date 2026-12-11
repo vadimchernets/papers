@@ -1,0 +1,557 @@
+from __future__ import annotations
+
+WO = '_wo:'
+EXTRA = ('_hold_all', '_team_us', '_team_cn', '_crowd3', '_crowd_rest')
+CROWD = 3
+EQW, DIR, NOCOST = '_eqw:', '_dir:', '_nc:'
+FULL, WK = '_full:', '_wk:'
+VER = '_ver:'
+TALK = ('_council_talk', '_talk_keep:', '_talk_heed:', '_talk_court:')
+MOD2 = '_mod2:'
+ROLE = '_role:'
+OWN_LINES = TALK + (MOD2, ROLE)
+SHADOW = (WO, EQW, DIR, NOCOST, FULL, WK, VER) + TALK + (MOD2, ROLE)
+ENSEMBLE = ('_council_maj', '_council_conf', '_council_dis')
+
+def new_book(seat, cash_before, start, sd, fresh):
+    if seat.startswith((VER,) + OWN_LINES):
+        return dict(fresh, cash=start, value=start, start=sd.isoformat(), weights={}, weeks=[], trades=[], acts=[], joined=sd.isoformat(),
+                    last=None, decision=None)
+    if cash_before:
+        return dict(cash_before, weights={}, weeks=[], rebalances=0, turnover=0.0, trades=[], acts=[], joined=sd.isoformat(),
+                    last=None, decision=None)
+    return fresh
+
+def pool_names(run_issue, known):
+    import json
+    import os
+    import re
+    out = {k: (v or {}).get('name') or k for k, v in ((run_issue or {}).get('metas') or {}).items()}
+    try:
+        seats = (json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seats.json'), encoding='utf-8')) or {}).get('seats') or {}
+    except (OSError, ValueError):
+        seats = {}
+    for side in ((run_issue or {}).get('roster') or {}).values():
+        for k in side or []:
+            if k in out or (known.get(k) and known[k] != k):
+                continue
+            n = str((seats.get(k) or {}).get('name') or k)
+            n = re.sub(r'\s*\([^)]*[а-яё][^)]*\)', '', n, flags=re.I).strip()
+            out[k] = n or k
+    return out
+
+def model_name(m):
+    return str(m or '').split(' · ')[0].strip().lower()
+
+def more_targets(out, books, run_issue, codes, a, held_w, first, council_weights, conf=None):
+    t = {'_hold_all': 'hold' if (books.get('_hold_all') or {}).get('units') else {k: round(1 / len(codes), 6) for k in codes}}
+    t.update(shadows(out, a))
+    t.update(weekly(out, books, held_w, first))
+    wo_keys = {k for k in books if k.startswith(WO)}
+    up, down = crowd(out, books, codes)
+    cap = float(a.get('cap', 0.25))
+    for book, band in (('_crowd3', lambda n: n >= CROWD), ('_crowd_rest', lambda n: 0 < n < CROWD)):
+        held = set((books.get(book) or {}).get('weights') or {})
+        pick = sorted((held - {c for c in codes if band(down[c])}) | {c for c in codes if band(up[c])})
+        t[book] = ({c: round(min(1 / len(pick), cap), 6) for c in pick} if pick else {}) \
+            if any(band(up[c]) or band(down[c]) for c in codes) else None
+
+    if not first:
+        t.update({k: None for k in EXTRA[1:3]})
+        t.update({k: None for k in wo_keys})
+        t.update({k: None for k in ENSEMBLE})
+        return t
+    models = {k: (w if isinstance(w, dict) else held_w(k)) for k, w in out.items()
+              if not k.startswith('_') and (w is not None or (books.get(k) or {}).get('value') is not None)}
+    metas = (run_issue or {}).get('metas') or {}
+    roster = {x: side_ for side_, v in ((run_issue or {}).get('roster') or {}).items() for x in (v or [])}
+    side = {k: (metas.get(k) or {}).get('side') or roster.get(k) or (books.get(k) or {}).get('side') for k in models}
+
+    for team, s_ in (('_team_us', 'US'), ('_team_cn', 'CN')):
+        ws = [w for k, w in models.items() if side.get(k) == s_
+              and (isinstance(out.get(k), dict) or (books.get(k) or {}).get('decided'))]
+        t[team] = council_weights(ws, a) if ws else None
+    for k in models:
+        rest = [w for j, w in models.items() if j != k]
+        t[WO + k] = council_weights(rest, a) if rest else {}
+    t.update({k: None for k in wo_keys if k[len(WO):] not in models})
+    t.update(ensembles(models, conf or {}, books, a, council_weights))
+    return t
+
+def shadows(out, a):
+    cap, t = float(a.get('cap', 0.25)), {}
+    for k, w in out.items():
+        if k.startswith('_'):
+            continue
+        if not isinstance(w, dict):
+            t.update({p + k: w for p in (EQW, DIR, NOCOST, FULL)})
+            continue
+        pick = [c for c, x in w.items() if x > 0]
+        inv = sum(w.values())
+        t[EQW + k] = {c: round(min(inv / len(pick), cap), 6) for c in pick} if pick else {}
+        t[DIR + k] = {c: round(min(1 / len(pick), cap), 6) for c in pick} if pick else {}
+        t[NOCOST + k] = dict(w)
+        t[FULL + k] = {c: round(x / inv, 6) for c, x in w.items() if x > 0} if inv > 0 else {}
+    return t
+
+def weekly(out, books, held_w, first):
+    t = {}
+    for k, w in out.items():
+        if k.startswith('_'):
+            continue
+        if not first:
+            t[WK + k] = None
+        elif isinstance(w, dict):
+            t[WK + k] = dict(w)
+        else:
+            t[WK + k] = held_w(k) if (books.get(k) or {}).get('units') else None
+    return t
+
+def ensembles(models, conf, books, a, council_weights):
+    if not models:
+        return {k: {} for k in ENSEMBLE}
+    codes = list(a.get('instruments') or {})
+    cap, n = float(a.get('cap', 0.25)), len(models)
+    maj = [c for c in codes if sum(1 for w in models.values() if w.get(c, 0) > 0) * 2 > n]
+    by_conf = [{c: x * (conf.get(k) or ((books.get(k) or {}).get('weeks') or [{}])[-1].get('conf') or {}).get(c, 50) / 100
+                for c, x in w.items()} for k, w in models.items()]
+    dis = {}
+    for c in codes:
+        xs = [w.get(c, 0) for w in models.values()]
+        m = sum(xs) / n
+        sd = (sum((x - m) ** 2 for x in xs) / n) ** 0.5
+        dis[c] = m * max(0.0, 1 - sd / cap)
+    return {'_council_maj': {c: round(min(1 / len(maj), cap), 6) for c in maj} if maj else {},
+            '_council_conf': council_weights(by_conf, a), '_council_dis': council_weights([dis], a)}
+
+def regret(lg, k, start=100000.0):
+    own, eq = lg.get(k), lg.get('_equal')
+    sh = {p: lg.get(p + k) for p in (EQW, DIR, NOCOST)}
+    ms = {'own': own, 'eq': eq, 'eqw': sh[EQW], 'dir': sh[DIR], 'nc': sh[NOCOST]}
+    if any(not m or not m.get('history') for m in ms.values()):
+        return None
+    j = (own or {}).get('joined')
+
+    def dates(m):
+        return m.get('dates') or (own.get('dates') or [])[-len(m.get('history') or []):]
+
+    def ret(m):
+        h = dict(zip(dates(m), m.get('history') or []))
+        if not h:
+            return None
+        pre = [d for d in sorted(h) if j and d < j]
+        base = h[pre[-1]] if pre else start
+        end = max(h)
+        return (h[end] / base - 1) * 100 if base else None
+    r = {x: ret(m) for x, m in ms.items()}
+    if None in r.values() or len({max(dates(m) or ['']) for m in ms.values()}) > 1:
+        return None
+    return {'direction': round(r['dir'] - r['eq'], 2), 'cash': round(r['eqw'] - r['dir'], 2), 'size': round(r['own'] - r['eqw'], 2),
+            'total': round(r['own'] - r['eq'], 2), 'costs': round(r['own'] - r['nc'], 2)}
+
+def crowd_dec(dec, out, books, codes):
+    up, down = crowd(out, books, codes)
+    if any(up.values()) or any(down.values()):
+        n = sum(1 for k, w in out.items() if not k.startswith('_') and (dec.get(k) or {}).get('kind') in ('trade', 'hold', 'no_change'))
+
+        agree = {c: [up[c], down[c], n] for c in codes if up[c] or down[c]}
+        dec = dict(dec, _crowd3={'ok': True, 'kind': 'trade', 'why': [], 'agree': agree}, _crowd_rest={'ok': True, 'kind': 'trade', 'why': [], 'agree': agree})
+    return dec
+
+def crowd(out, books, codes, step=0.01):
+    up, down = {c: 0 for c in codes}, {c: 0 for c in codes}
+    for k, w in out.items():
+        if k.startswith('_') or not isinstance(w, dict):
+            continue
+        was = (books.get(k) or {}).get('weights') or {}
+        for c in codes:
+            d = w.get(c, 0) - was.get(c, 0)
+            if d >= step - 1e-9:
+                up[c] += 1
+            elif d <= -step + 1e-9:
+                down[c] += 1
+    return up, down
+
+def iso_et(t, tz):
+    import datetime
+    return datetime.datetime.fromtimestamp(t, tz=tz).strftime('%Y-%m-%d %H:%M ET') if t else None
+
+def distance(w, council):
+    w, council = dict(w or {}), dict(council or {})
+    w['_cash'], council['_cash'] = max(0.0, 1 - sum(w.values())), max(0.0, 1 - sum(council.values()))
+    return round(50 * sum(abs(w.get(k, 0) - council.get(k, 0)) for k in set(w) | set(council)), 1)
+
+def regime(lg, keys=('_spy', '_equal')):
+    out = {k: lg[k]['ret_pct'] for k in keys if k in lg and lg[k].get('ret_pct') is not None}
+    out['corr'] = field_corr(lg)
+    return out
+
+def field_corr(lg, min_n=5):
+    def rets(m):
+        ds, vs = m.get('dates') or [], m.get('history') or []
+        return {ds[i]: vs[i] / vs[i - 1] - 1 for i in range(1, len(ds)) if vs[i - 1] and (not m.get('joined') or ds[i] >= m['joined'])}
+    spx = rets(lg.get('_spy') or {})
+    rs = [rets(m) for k, m in lg.items() if not k.startswith('_')]
+    days = sorted(d for d in spx if sum(1 for r in rs if d in r))
+    if len(days) < min_n:
+        return None
+    f = [sum(r[d] for r in rs if d in r) / sum(1 for r in rs if d in r) for d in days]
+    x = [spx[d] for d in days]
+    mf, mx = sum(f) / len(f), sum(x) / len(x)
+    sf = sum((a - mf) ** 2 for a in f) ** 0.5
+    sx = sum((b - mx) ** 2 for b in x) ** 0.5
+    return round(sum((a - mf) * (b - mx) for a, b in zip(f, x)) / (sf * sx), 2) if sf and sx else None
+
+def since_version(m):
+    mv, dates, hist = m.get('models') or [], m.get('dates') or [], m.get('history') or []
+    mv = [x for i, x in enumerate(mv) if not i or model_name(x[1]) != model_name(mv[i - 1][1])]
+    if len(mv) < 2 or not hist:
+        return None
+    d0 = mv[-1][0]
+    base = [v for d, v in zip(dates, hist) if d < d0]
+    if not base:
+        return None
+    return mv[-1][1], d0, round((hist[-1] / base[-1] - 1) * 100, 2), bool(mv[-1][2]) if len(mv[-1]) > 2 else False
+
+def usefulness(council, wo, start=100000.0):
+    if not wo or not council:
+        return None
+    hc = {d: v for d, v, _ in council.get('history') or []}
+    hw = {d: v for d, v, _ in wo.get('history') or []}
+    ds = sorted(set(hc) & set(hw))
+    if not ds:
+        return None
+    if wo.get('joined'):
+        pre = [d for d in ds if d < wo['joined']]
+        if not pre or ds[-1] <= pre[-1]:
+            return None
+        bc, bw = hc[pre[-1]], hw[pre[-1]]
+    else:
+        bc = bw = start
+    return round(((hc[ds[-1]] / bc) - (hw[ds[-1]] / bw)) * 100, 2)
+
+def accuracy_since(issues_dir, d0, C, d1=None):
+    acc = {}
+    for r in C.score_lines(issues_dir):
+        if not d0 or (r.get('session') or '') < d0 or (d1 and (r.get('session') or '') > d1):
+            continue
+        for row in r.get('rows') or []:
+            for seat, v in ((row.get('1d') or {}).get('p') or {}).items():
+                if v and v[1] is not None and v[0] != 50:
+                    x = acc.setdefault(seat, [0, 0])
+                    x[0] += int((v[0] > 50) == bool(v[1]))
+                    x[1] += 1
+    return {k: tuple(v) for k, v in acc.items()}
+
+OPEN_TOOLS = {
+    'event-contract.schema.json': 'the contract of an event (asset, horizon, reference_at, end_at, rule) and its event_id; from 21.10 also the full contract (contract_v2: resolver version, reference rule, price provider and symbol; event_id_v2) with examples; the schema every league can check its rows against',
+    'council-analysis-kit.json': 'the fixed analysis kit: what is counted for every session date, the versions, the events of each date and the sha256 of the set',
+    'council-clim-window.json': 'the sealed fixed climatology window 2016-2025 (its own sha256 inside)',
+    'council_clim_window.json': 'the same sealed window byte for byte under the file name of the registered seal (inner sha256 2810d11e...); python3 primary.py --clim-window council_clim_window.json checks the seal offline',
+    'council-equal-resource.json': 'the variants of the Council at equal resource (the same number of model calls): one model, k models, the whole Council',
+    'tools/conformance.py': 'python3 conformance.py their.csv - checks every row of a league CSV against event-contract.schema.json',
+    'tools/replay_brier.py': 'python3 replay_brier.py https://trends.polyhelper.ai/api/v1/ - recounts the seats\' Brier from council-forecasts.csv; the result of the last run is the line last_run.replay_brier of environment.json',
+    'tools/verify_chain.py': 'python3 -I verify_chain.py council-book.jsonl - recounts the hash of every line and the chain (link, prev, seal): "N lines, chain OK" or the first line that differs',
+    'tools/seals.py': 'the check code of the proof page, a byte-for-byte copy of the engine file with the modules it imports (tools/seals_asks.py, conductor*.py, forecasts.py, seals_*.py); how to run it: README.md',
+    'README.md': 'how to reproduce the checks: the tools, what each checks, Python >= 3.9, standard library only, python3 -I',
+    'environment.json': 'the same in a file: Python version, the tools with the sha256 of each, the command to run the seals tools, the last result of replay_brier.py'}
+
+def dataset(a, rules, rate_symbol, pay_lag):
+    d = _dataset(a, rules, rate_symbol, pay_lag)
+    try:
+        try:
+            from engine import cfr_notice as N
+        except ImportError:
+            import cfr_notice as N
+        d['notice'], d['notice_csv'] = N.NOTICE, N.CSV_NOTE
+    except ImportError:
+        pass
+    try:
+        try:
+            from engine import council_dataset_meta as DM
+        except ImportError:
+            import council_dataset_meta as DM
+        d['forecast_columns'] = {k: {'type': DM.COLUMNS[k][0], 'description': DM.COLUMNS[k][1]} for k in (
+            'disclosed_at', 'entry_source', 'aggregation_version', 'methodology_version', 'model_source', 'resolution_state', 'reference_price_at', 'methodology_sha256', 'climatology_delta', 'asked_at', 'ask_step', 'ask_attempts', 'ask_channel', 'run_role_declared')}
+        d['files']['methodology-versions.json'] = 'the register of the versions of the methodology (m1..m4): the date each starts from, what changed, the sha256 of the methodology text of the run line'
+    except Exception:
+        pass
+    try:
+        root = 'https://trends.polyhelper.ai/api/v1/'
+        d['files'].update({k: v for k, v in OPEN_TOOLS.items()})
+        d['event_contract'] = {'schema': root + 'event-contract.schema.json', 'conformance': root + 'tools/conformance.py',
+                               'replay_brier': root + 'tools/replay_brier.py'}
+    except Exception:
+        pass
+    return d
+
+def _dataset(a, rules, rate_symbol, pay_lag):
+    return {
+        'name': 'AI Portfolio League — open data', 'license': 'CC BY 4.0', 'license_url': 'https://creativecommons.org/licenses/by/4.0/',
+        'attribution': 'AI Council · Markets, trends.polyhelper.ai/markets/',
+        'rules': {'version': rules, 'start_usd': float(a.get('start_usd', 100000)), 'cost': float(a.get('cost', 0.001)),
+                  'cost_means': 'one rate for all costs on every dollar of the portfolio that changes',
+                  'execution': 'the first price of 09:30–09:45 ET at the first open after the decision is sealed',
+                  'position_min_max': [float(a.get('min', 0.05)), float(a.get('cap', 0.25))], 'cash': f'earns the 13-week T-bill ({rate_symbol})',
+                  'dividends': f'a right on the ex-date (counted in the value), the cash {pay_lag} days later; a short owes it',
+                  'splits': 'the units × the ratio, once', 'instruments': dict(a.get('instruments') or {})},
+        'sources': ['Yahoo Finance chart API: minute and hourly bars, dividends and splits', f'Yahoo Finance {rate_symbol}: the T-bill yield'],
+        'files': {
+            'council-book.jsonl': 'the sealed book: every answer line and score line, hash-chained (never rewritten)',
+            'asks/<sha256>.md': 'the question text behind an `ask_sha256` of the book (asks/index.json lists the hashes and the runs)',
+            'council-forecasts.csv': 'every forecast with its horizon and result; status: counted (in the score) / not_counted (a line the score '
+                                     'did not take: one line per seat and session counts) / no_answer or refused_shape (a cell with no forecast, '
+                                     'why_missing says why) / counted_50 (from 2026-10-20: a cell left unanswered, scored as 50%) / '
+                                     'not_counted also covers a cell added to the book after the day was scored; '
+                                     'retry (from the session of 2026-11-02) is a seat\'s later line of the counted run, kept and published, outside the count; '
+                                     'run_role: session_run (the run that trades its session — the one the league and the score count) / '
+                                     'earlier_run (another run resolving the same session, shown apart); action_word: a word outside the '
+                                     'list, its probability kept; seat_versions_in_run: 2 or more = one seat, its model version changed '
+                                     'within the run (one participant, not two); '
+                                     'line_kind: issue (the cell is in the answer line as sealed) / correction (the cell was added by a later line of kind correction; sealed_at is the seal time of THAT line; a published day is counted without such cells — a horizon closed after sealed_at counts them, apart; the same rule as council-stats.json `corrections.rule`)); '
+                                     'reference_at: the time of the reference price of the row; same_event: true = the issue\'s one reference price (the shared scores of the day), false = the answer\'s own reference price (from 2026-10-21 counted apart; before it such rows were in the shared scores as published); empty = a row the score skipped; resolution_state (the last column, from 2026-10-21): resolved = the event of THIS row (its run, asset and horizon) has its own outcome in the run\'s score line (from 2026-10-21 only a final close: close_final, no close_pending) / unresolved = no such outcome (a horizon not closed, a run whose session another run scored, a close not final), whatever the row\'s `status` is: status says whether the line is in the score, resolution_state whether the event is over; model: the model of the answer line, and for a line the book holds with no model (a late line read from a saved page) the model of the seats table (council-models.json) only if the seat has one model version in the book; model_source (the last column): answer = the model is the line\'s own / seat_table = taken from the seats table / seat_history = the seat\'s previous known model (the seat has several versions); empty model = none could be told; reference_price_at (the last column, from 2026-10-21): the minute of the bar of the reference price = the first 1m bar at or after reference_at (reference_at rounded up to the minute; derived from the rule, not read from the feed); a late line with its own reference has it on every horizon (1d, 1w, 1m, 6m), same_event false on all of them',
+            'arena-trades.csv': 'session, account, side, instrument, units, price_usd, amount_usd, cost_usd, system, decision_run, model, '
+                                'sealed_at, why, risk, revise_if',
+            'arena-accounts.csv': 'session, account, value_usd, cash_share, fees_usd, rules, weights_json, vs_sp500 (pp: the account\'s return since its start minus the S&P 500 account\'s over the same dates, from the close before its first day; empty for the f12 shadow accounts, 0 for the S&P 500 account)',
+            'arena-prices.json': 'each session: the execution and close prices, the T-bill, the AIs\' values; dividends and splits (corp)',
+            'arena-decisions.csv': 'id, run_session, trades_at, counted, league, account, source, run_id, model, mode, sealed_at, booked_at, '
+                                   'decision, ok, reasons, late, replaces, weights_json, cash, given_json, rules, book_n, book_seal, ask_sha256, '
+                                   'own_sha256, answered_at, ask_note, trigger — trigger: why the decision was made (scheduled:am / eve / btc / radar — the issue\'s own answer; '
+                                   'weekly_review — the bench; retry — the repeat ask; guardian — the league guardian\'s hourly ask; '
+                                   'event:<what>@<day>T<HH:MM> ET — a round asked inside the day after an event, trading at the next open); sealed_at: the minute the line was sealed in the book (the trades\' '
+                                   'sealed_at too), answered_at: the answer\'s own minute; ask_note: for a run before 2026-10-19 ask_sha256 is the hash recorded '
+                                   'when the question went out; weights_json and cash: shares 0–1; given_json: the model\'s own percents; '
+                                   'counted: yes / pending (its window not stepped yet) / superseded / rewritten / no; decision: trade / hold / '
+                                   'refused / no_answer / template; source: answer / bench / retry / guardian (an hourly asked_again try that brought no decision - one row a try, ask_sha256 the run\'s question); reasons: the check\'s codes',
+            'arena-overtakes.csv': 'id, league, session, who, whom, value_usd, value_whom_usd',
+            'arena-accounts-dictionary.json': 'where the accounts of arena-accounts.csv come from: the distinct accounts by family (the AIs\' own, their shadows, the yardsticks), with the total',
+            'arena-protocol.json': 'the protocol as each question went out: its version and history, the assets and funds, the formulas, the question\'s template and schema',
+            'arena-code.json': 'the league engine\'s own code as text, each file with its sha256, and the league\'s settings',
+            'arena-pro-trades.csv': 'session, account, side, instrument, units, price_usd, amount_usd, system, decision_run, model, sealed_at, '
+                                    'why, risk, revise_if', **cb_files(), **sp100_files(), **talk_files(), **modal_files(), **roles_files()},
+        'accounts': {'<model id>': 'a model\'s own account', '_council': 'the Council: the mean of the models\' weights, each week',
+                     '_council_w': 'the Council by past accuracy (and by how often a model trades with its own words)', '_cash': 'cash only',
+                     '_equal': 'every market alike, each week', '_random': 'a random portfolio within the rules', '_passive': '60/40',
+                     '_spy': 'the S&P 500 bought once and held', '_hold_all': 'every traded market bought once and held',
+                     '_crowd3': 'the markets it holds plus those 3+ models raised in one session, less those 3+ cut, alike (any day)',
+                     '_crowd_rest': 'the same for the markets 1–2 models raised or cut (any day)',
+                     '_team_us': 'the mean weights of the US models that have decided, each week',
+                     '_team_cn': 'the mean weights of the Chinese models that have decided, each week',
+                     '_wo:<model id>': 'the Council without that model — its worth to the Council',
+                     '_eqw:<model id>': 'that model\'s own markets alike, at its own cash level, when it decides',
+                     '_dir:<model id>': 'that model\'s own markets alike, all in (the directions without the sizes)',
+                     '_nc:<model id>': 'that model\'s own weights without costs',
+                     '_readers': 'the median of the readers\' own portfolios sealed before the open (each reader\'s last one), under the rules: '
+                                 'under 5% — cash, over 25% — 25%, a sum over 100% scaled to 100%; from 10 readers, at most 2 from one address a day; each week',
+                     '_full:<model id>': 'that model\'s own weights scaled to 100% invested, no cash (the cap lifted: full-1)',
+                     '_wk:<model id>': 'that model\'s decisions executed only on the week\'s first session',
+                     '_ver:<model id>:<n>': 'the n-th version of that model, its own account from the day it took over, no positions inherited; '
+                                            'from 2026-10-21 an earlier version still reachable is asked the same question of each issue '
+                                            '(book kind portfolio_oldver) and its account trades its own answers; otherwise it holds',
+                     '_f12:<model id>': 'that model\'s own executed weights (opened with what it holds at the first open) held in the 12 funds (SPY, QQQ, DIA, SOXX, TLT, UUP, VIXY, GLD, '
+                                        'USO, BNO, CPER, IBIT — SOXX, TLT, IBIT for SOXQ, IEF, BTC-USD) at those funds\' own prices, dividends and '
+                                        'splits; its own $100,000 from its first session on or after 2026-10-20, no past recounted (rules f12-1; '
+                                        'its trades in arena-trades.csv name the fund; the funds\' prices — arena-prices.json «f12»)',
+                     '_f12p:<model id>': 'that model\'s own Pro-league weights (signed, VIX as VIXY) held in the same 12 funds at their own prices, dividends and '
+                                         'splits, with the Pro league\'s loan, borrow and margin; its own $100,000 from its first session on or after 2026-10-20, '
+                                         'no past recounted (rules f12p-1; its trades in arena-trades.csv name the fund)',
+                     '_council_maj': 'the markets more than half the models hold, alike',
+                     '_council_conf': 'the models\' weights times their own confidence, averaged',
+                     '_council_dis': 'the Council\'s mean weights cut by the models\' disagreement on each market',
+                     '_council_talk': 'the Council after the discussion: the weekly chair\'s portfolio after reading every sealed portfolio '
+                                      '(talk-1), at the first open after it is sealed, fresh $100,000 on its first day',
+                     '_talk_keep:<model id>': 'a model criticised by the weekly chair: its sealed weights as they were (the yardstick of the court)',
+                     '_talk_heed:<model id>': 'the same weights with the chair\'s critiques put in — what it would have made had it listened',
+                     '_talk_court:<model id>': 'what the model said it would hold after the court',
+                     '_mod2:<model id>:web': 'that model asked by its website: the issues\' decisions it gave there and its answers there to the same '
+                                             'question asked again (mod-1), traded at the same open as its twin; fresh $100,000 on its first day',
+                     '_mod2:<model id>:cli': 'the same model by its command line — its twin (api/v1/arena-modalities.json)',
+                     '_role:<model id>:<role>': 'that model in a role (roles-1): Vanilla, Steady Eddie, YOLO, Contrarian, Crypto Chad, Tactical, '
+                                                'Balanced or Conviction — the role\'s answers to the same question, each traded at the first open after '
+                                                'it, held between; fresh $100,000 on its first day (api/v1/arena-roles.json)',
+                     '_bear (Pro league)': 'the S&P 500 short with the whole capital, held',
+                     '<model id> (Closed Book league, arena-cb-*)': 'the model\'s own Closed Book account: search off, the sealed packet only (cb-1)',
+                     '_council (Closed Book league)': 'the mean of the Closed Book models\' weights under the same rules',
+                     '_spy (Pro league)': 'the S&P 500 bought once with the whole capital and held, from 2026-10-20 (no past recounted)'}}
+
+FAMILIES = {
+    'model': ('own', 'a model\'s own account (one per AI of the league)'),
+    '_wo': ('yardstick', 'the Council without that model - its worth to the Council'),
+    '_eqw': ('shadow', 'that model\'s own markets alike, at its own cash level'),
+    '_dir': ('shadow', 'that model\'s own markets alike, all in (directions without sizes)'),
+    '_nc': ('shadow', 'that model\'s own weights without costs'),
+    '_full': ('shadow', 'that model\'s weights scaled to 100% invested'),
+    '_wk': ('shadow', 'that model\'s decisions executed only on the week\'s first session'),
+    '_f12': ('shadow', 'that model held in the 12 funds at their own prices (rules f12-1)'),
+    '_f12p': ('shadow', 'that model\'s Pro-league weights in the 12 funds (rules f12p-1)'),
+    '_ver': ('shadow', 'a new version of a model, an account of its own'),
+    '_role': ('shadow', 'a model in a role (roles-1)'),
+    '_mod2': ('shadow', 'a model by its website / command line (mod-1)'),
+    '_talk_keep': ('shadow', 'a model criticised by the weekly chair: its weights as sealed'),
+    '_talk_heed': ('shadow', 'the same weights with the chair\'s critiques put in'),
+    '_talk_court': ('shadow', 'what the model said it would hold after the court'),
+    '_council': ('yardstick', 'the Council: the mean of the models\' weights'),
+    '_council_w': ('yardstick', 'the Council by past accuracy'),
+    '_council_maj': ('yardstick', 'the Council by majority'),
+    '_council_conf': ('yardstick', 'the Council weighted by confidence'),
+    '_council_dis': ('yardstick', 'the Council cut by disagreement'),
+    '_council_talk': ('yardstick', 'the Council after the weekly discussion'),
+    '_team_us': ('yardstick', 'the US models\' mean weights'),
+    '_team_cn': ('yardstick', 'the Chinese models\' mean weights'),
+    '_readers': ('yardstick', 'the median of the readers\' portfolios'),
+    '_crowd3': ('yardstick', 'the markets 3+ models raised in one session'),
+    '_crowd_rest': ('yardstick', 'the markets 1-2 models raised or cut'),
+    '_equal': ('yardstick', 'every market alike, each week'),
+    '_random': ('yardstick', 'a random portfolio within the rules'),
+    '_passive': ('yardstick', '60/40'),
+    '_hold_all': ('yardstick', 'every traded market bought once and held'),
+    '_cash': ('yardstick', 'cash only'),
+    '_spy': ('yardstick', 'the S&P 500 bought once and held'),
+}
+
+def accounts_dictionary(names):
+    names = sorted(set(names))
+    fam, unlisted = {}, []
+    for n in names:
+        key = n.split(':')[0] if n.startswith('_') else 'model'
+        if key not in FAMILIES:
+            unlisted.append(n)
+            continue
+        f = fam.setdefault(key, {'kind': FAMILIES[key][0], 'what': FAMILIES[key][1], 'count': 0, 'example': n})
+        f['count'] += 1
+    return {'total': len(names), 'families': dict(sorted(fam.items())), 'unlisted': unlisted,
+            'by_kind': {k: sum(f['count'] for f in fam.values() if f['kind'] == k) for k in sorted({f['kind'] for f in fam.values()})}}
+
+def write_accounts_dictionary(site_dir, issues_dir):
+    import csv
+    import io
+    import json
+    import os
+    try:
+        from engine import council_arena as AR
+        from engine import council as C
+    except ImportError:
+        import council_arena as AR
+        import council as C
+    rows = csv.DictReader(io.StringIO(AR.accounts_csv(issues_dir)))
+    d = accounts_dictionary(r['account'] for r in rows)
+    d = {'license': 'CC BY 4.0', 'generated': C.iso(C.now_utc()), 'file': 'arena-accounts.csv',
+         'what': 'the distinct accounts of arena-accounts.csv by family: the AIs\' own accounts, their shadows (each AI x each shadow) and the yardsticks; '
+                 'total = the number of distinct values in the account column; the full text of every account is arena-dataset.json, accounts', **d}
+    path = os.path.join(site_dir, 'api', 'v1', 'arena-accounts-dictionary.json')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(path + '.tmp', path)
+    return path
+
+def versions(out, books, dec):
+    t = {}
+    for k, w in out.items():
+        if k.startswith('_'):
+            continue
+        mv = (books.get(k) or {}).get('models') or []
+        now = (dec.get(k) or {}).get('model')
+        n = len(mv) + 1 if mv and now and model_name(now) != model_name(mv[-1][1]) \
+            else len(mv) if len(mv) >= 2 else 0
+
+        if not n:
+            continue
+        t.update({x: None for x in books if x.startswith(f'{VER}{k}:') and x != f'{VER}{k}:{n}'})
+        t[f'{VER}{k}:{n}'] = w
+    return t
+
+def talk_targets(sd, prev, books, issues_dir):
+    try:
+        try:
+            from engine import council_talk as T
+        except ImportError:
+            import council_talk as T
+        return T.shadow_targets(sd, prev, books, issues_dir)
+    except Exception:
+        return {}
+
+def modal_targets(sd, prev, books, issues_dir):
+    try:
+        try:
+            from engine import council_arena_modal as MD
+        except ImportError:
+            import council_arena_modal as MD
+        return MD.shadow_targets(sd, prev, books, issues_dir)
+    except Exception as e:
+        try:
+            from engine import council_base as _C
+        except ImportError:
+            import council_base as _C
+        _C.log(f'две модальности: тени: {type(e).__name__}: {e}', issues_dir)
+        return {}
+
+def oldver_targets(sd, prev, books, issues_dir, out=None, dec=None):
+    try:
+        try:
+            from engine import council_arena_oldver as OV
+        except ImportError:
+            import council_arena_oldver as OV
+        return OV.shadow_targets(sd, prev, books, issues_dir, out=out, dec=dec)
+    except Exception as e:
+        try:
+            from engine import council_base as _C
+        except ImportError:
+            import council_base as _C
+        _C.log(f'старые версии: счета: {type(e).__name__}: {e}', issues_dir)
+        return {}
+
+def roles_targets(sd, prev, books, issues_dir):
+    try:
+        try:
+            from engine import council_arena_roles as RO
+        except ImportError:
+            import council_arena_roles as RO
+        return RO.shadow_targets(sd, prev, books, issues_dir)
+    except Exception as e:
+        try:
+            from engine import council_base as _C
+        except ImportError:
+            import council_base as _C
+        _C.log(f'роли: тени: {type(e).__name__}: {e}', issues_dir)
+        return {}
+
+def roles_files():
+    return {'arena-roles.json': 'the league of characters and risk modes (roles-1): 8 role instructions added to the same question of an issue — '
+                                'each role answer\'s weights, cash and distance from the model\'s own decision, each role account in dollars, '
+                                'the role against the model\'s own account and against its Vanilla over the same sessions (p.p.)'}
+
+def modal_files():
+    return {'arena-modalities.json': 'one model in two ways (mod-1): the same question of an issue asked again in the model\'s other way '
+                                     '(website against command line, both at their maximum) — each pair\'s weights in both ways, their distance, '
+                                     'and both shadow accounts (_mod2:<model>:web, _mod2:<model>:cli) in dollars'}
+
+def talk_files():
+    try:
+        try:
+            from engine import council_talk as T
+        except ImportError:
+            import council_talk as T
+        return dict(T.FILES)
+    except Exception:
+        return {}
+
+def sp100_files():
+    try:
+        try:
+            from engine import council_sp100 as SP
+        except ImportError:
+            import council_sp100 as SP
+        return dict(SP.FILES) if SP.enabled() or os.path.exists(SP.path()) else {}
+    except Exception:
+        return {}
+
+def cb_files():
+    try:
+        try:
+            from engine import council_arena_cb as CB
+        except ImportError:
+            import council_arena_cb as CB
+        return dict(CB.FILES)
+    except Exception:
+        return {}

@@ -1,0 +1,256 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import time
+import urllib.parse
+import urllib.request
+
+try:
+    from engine.council_base import (ENGINE_DIR, ISSUES_DIR, KEY_FILE, NET_S, QUOTES_URL, UA, cfg, fmt, get_json, iso, latest, now_utc, read_json,
+                                     root, write_json, zone)
+except ImportError:
+    from council_base import (ENGINE_DIR, ISSUES_DIR, KEY_FILE, NET_S, QUOTES_URL, UA, cfg, fmt, get_json, iso, latest, now_utc, read_json,
+                              root, write_json, zone)
+
+def _range52(meta, closes):
+    good = [c for c in closes if isinstance(c, (int, float)) and c > 0]
+
+    def ok(v):
+        return v if isinstance(v, (int, float)) and v > 0 else None
+    hi, lo = ok(meta.get('fiftyTwoWeekHigh')), ok(meta.get('fiftyTwoWeekLow'))
+    basis = {'hi': 'yahoo_52w' if hi is not None else None, 'lo': 'yahoo_52w' if lo is not None else None}
+    if hi is None and good:
+        hi, basis['hi'] = max(good), 'window_3m'
+    if lo is None and good:
+        lo, basis['lo'] = min(good), 'window_3m'
+    return hi, lo, basis, len(good)
+
+def from_chart(res, daily=True):
+    m = res.get('meta') or {}
+    q = ((res.get('indicators') or {}).get('quote') or [{}])[0]
+    closes = [c for c in (q.get('close') or []) if c is not None]
+    price = m.get('regularMarketPrice')
+    prev = m.get('chartPreviousClose') if not daily else (closes[-2] if len(closes) >= 2 else m.get('chartPreviousClose'))
+    pct = m.get('regularMarketChangePercent')
+    if pct is None and price and prev:
+        pct = (price / prev - 1) * 100
+
+    def back(n):
+        return round((price / closes[-1 - n] - 1) * 100, 3) if price and len(closes) > n and closes[-1 - n] else None
+    hi52, lo52, basis, ndays = _range52(m, closes)
+    return {'price': price, 'prev_close': prev, 'chg_day_pct': round(pct, 3) if pct is not None else None,
+            'chg_1w_pct': back(5), 'chg_1m_pct': back(21), 'hi52': hi52, 'lo52': lo52, 'range_basis': basis, 'range_days': ndays,
+            'at': iso(datetime.datetime.fromtimestamp(m['regularMarketTime'], datetime.timezone.utc)) if m.get('regularMarketTime') else None,
+            'closes': [round(c, 4) for c in closes[-30:]], 'source': 'yahoo'}
+
+def yahoo(symbol, rng='3mo', interval='1d'):
+    u = f'https://query2.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range={rng}&interval={interval}'
+    return from_chart(get_json(u)['chart']['result'][0], interval == '1d')
+
+def yahoo_batch(symbols, rng='3mo', interval='1d'):
+    u = (f'https://query1.finance.yahoo.com/v7/finance/spark?symbols={urllib.parse.quote(",".join(symbols))}'
+         f'&range={rng}&interval={interval}')
+    out = {}
+    for r in (get_json(u).get('spark') or {}).get('result') or []:
+        resp = (r.get('response') or [None])[0]
+        if resp:
+            out[r.get('symbol')] = resp
+    return out
+
+def spark(symbol):
+    try:
+        res = yahoo_batch([symbol], '1d', '15m').get(symbol) or {}
+        return [round(c, 4) for c in ((res.get('indicators') or {}).get('quote') or [{}])[0].get('close') or [] if c is not None]
+    except Exception:
+        return []
+
+def kraken_btc():
+    d = get_json('https://api.kraken.com/0/public/Ticker?pair=XBTUSD')
+    r = next(iter((d.get('result') or {}).values()))
+    price, opn = float(r['c'][0]), float(r['o'])
+    return {'price': price, 'chg_day_pct': round((price / opn - 1) * 100, 3) if opn else None, 'at': iso(now_utc()),
+            'source': 'kraken', 'open_utc': opn}
+
+def snapshot_now(c=None):
+    c = c or cfg()
+    out, ctx, errs = {}, {}, {}
+    want = [(a['code'], a['series'], out) for a in c['assets']] + [(x['code'], x['series'], ctx) for x in c.get('context') or []]
+    syms = [w[1] for w in want]
+    try:
+        daily = yahoo_batch(syms)
+    except Exception as e:
+        daily, errs['batch'] = {}, f'{type(e).__name__}: {e}'[:160]
+    try:
+        intra = yahoo_batch([a['series'] for a in c['assets']], '1d', '15m')
+    except Exception:
+        intra = {}
+    for code, sym, into in want:
+        res = daily.get(sym)
+        try:
+            if res is None:
+                time.sleep(1.5)
+                into[code] = yahoo(sym)
+            else:
+                into[code] = from_chart(res)
+        except Exception as e:
+            errs[code] = f'{type(e).__name__}: {e}'[:160]
+            continue
+        if into is out and intra.get(sym):
+            q = ((intra[sym].get('indicators') or {}).get('quote') or [{}])[0]
+            into[code]['spark'] = [round(x, 4) for x in q.get('close') or [] if x is not None]
+    try:
+        k = kraken_btc()
+        b = out.get('BTC') or {}
+        if b.get('price') and abs(k['price'] / b['price'] - 1) > 0.005:
+            k['flag'] = f'yahoo {b["price"]} vs kraken {k["price"]}'
+        out['BTC'] = dict(b, price=k['price'], at=k['at'], source='kraken', chg_day_pct=b.get('chg_day_pct', k['chg_day_pct']),
+                          **({'flag': k['flag']} if k.get('flag') else {}))
+    except Exception as e:
+        errs['BTC.kraken'] = f'{type(e).__name__}'
+    return {'at': iso(now_utc()), 'assets': out, 'context': ctx, 'errors': errs}
+
+def snapshot(day_dir, c=None):
+    s = snapshot_now(c)
+    write_json(os.path.join(day_dir, 'snapshot.json'), s)
+    raw = json.dumps(s, ensure_ascii=False, sort_keys=True).encode('utf-8')
+    s['sha256'] = hashlib.sha256(raw).hexdigest()
+    return s
+
+def quotes_rows(snap, seal_prices=None):
+    c = cfg()
+    q = c.get('quotes') or {}
+    rows = []
+    for a in c['assets']:
+        v = (snap.get('assets') or {}).get(a['code']) or {}
+        if v.get('price') is None:
+            continue
+        at = v.get('at') or snap.get('at')
+        try:
+            age = (now_utc() - datetime.datetime.fromisoformat(at.replace('Z', '+00:00'))).total_seconds() / 60
+        except (AttributeError, ValueError):
+            age = 0
+        sp = (seal_prices or {}).get(a['code'])
+        rows.append({'code': a['code'], 'price': v['price'], 'chg_day_pct': v.get('chg_day_pct'),
+                     'chg_since_seal_pct': round((v['price'] / sp - 1) * 100, 3) if sp else None, 'as_of': at,
+                     'delay_min': 0 if v.get('source') == 'kraken' else int(q.get('delay_min') or 15),
+                     'source': v.get('source') or 'yahoo', 'stale': age > float(q.get('stale_min') or 30) and a['code'] == 'BTC'})
+    for k in ('ES', 'NQ', 'YM', 'RTY', 'RUT'):
+
+        v = (snap.get('context') or {}).get(k) or {}
+        if v.get('price') is not None:
+            rows.append({'code': k, 'price': v['price'], 'chg_day_pct': v.get('chg_day_pct'), 'chg_since_seal_pct': None,
+                         'as_of': v.get('at') or snap.get('at'), 'delay_min': int(q.get('delay_min') or 15), 'source': 'yahoo', 'stale': False})
+    return rows
+
+def quotes_key(issues_dir=ISSUES_DIR):
+    try:
+        with open(os.path.join(root(issues_dir), KEY_FILE), encoding='utf-8') as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+def push_quotes(rows, issues_dir=ISSUES_DIR, url=QUOTES_URL):
+    key = quotes_key(issues_dir)
+    if not key or not rows:
+        return 'quotes: нет ключа или цен'
+    body = json.dumps({'rows': rows}).encode('utf-8')
+    req = urllib.request.Request(url, data=body, method='POST', headers=dict(UA, **{'Content-Type': 'application/json',
+                                                                                    'X-Quotes-Key': key}))
+    try:
+        with urllib.request.urlopen(req, timeout=NET_S) as r:
+            return f'quotes: {r.status} {len(rows)}'
+    except Exception as e:
+        return f'quotes: {type(e).__name__}'
+
+def quotes_tick(issues_dir=ISSUES_DIR):
+    snap = snapshot_now()
+    cur = latest(issues_dir) or {}
+    seal_prices = {k: (v or {}).get('price') for k, v in ((cur.get('snapshot') or {}).get('assets') or {}).items()}
+    rows = quotes_rows(snap, seal_prices)
+    prev = {r['code']: r for r in (read_json(os.path.join(root(issues_dir), 'quotes.json'), {}) or {}).get('rows') or []}
+    rows = [r if str(r.get('as_of') or '') >= str((prev.get(r['code']) or {}).get('as_of') or '') else prev[r['code']] for r in rows]
+    write_json(os.path.join(root(issues_dir), 'quotes.json'), {'at': snap['at'], 'rows': rows,
+                                                               'spark': {k: v.get('spark') for k, v in snap['assets'].items()}})
+    return push_quotes(rows, issues_dir)
+
+def snapshot_table(snap, c=None):
+    c = c or cfg()
+    rows = ['| Code | Indicator | Series | Price | Day % | 1w % | 1m % | 52w low–high | As of (UTC) |', '|---|---|---|---|---|---|---|---|---|']
+    names = (read_json(os.path.join(ENGINE_DIR, 'council-i18n.json'), {}) or {}).get('en') or {}
+    for a in c['assets']:
+        v = (snap.get('assets') or {}).get(a['code']) or {}
+        rows.append(f'| {a["code"]} | {names.get("n_" + a["code"], a["code"])} | {a["series"]} | {fmt(v.get("price"))} | '
+                    f'{fmt(v.get("chg_day_pct"))} | {fmt(v.get("chg_1w_pct"))} | {fmt(v.get("chg_1m_pct"))} | '
+                    f'{fmt(v.get("lo52"))}–{fmt(v.get("hi52"))} | {v.get("at") or "—"} |')
+    ctx = snap.get('context') or {}
+    rows.append('')
+    rows.append('Context, not scored: ' + '; '.join(f'{k} {fmt((v or {}).get("price"))} ({fmt((v or {}).get("chg_day_pct"))}% day)'
+                                                    for k, v in ctx.items()))
+    return '\n'.join(rows)
+
+def bars(symbol):
+    u = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=5d&interval=1m'
+    r = get_json(u)['chart']['result'][0]
+    q = ((r.get('indicators') or {}).get('quote') or [{}])[0].get('close') or []
+    return [(t, c) for t, c in zip(r.get('timestamp') or [], q) if c is not None]
+
+def asset_close(a, sd):
+    hm = a.get('close_at')
+    hh, mm = (int(x) for x in hm.split(':')) if hm else session_close(sd)
+    hh, mm = min((hh, mm), session_close(sd))
+    return int(datetime.datetime(sd.year, sd.month, sd.day, hh, mm, tzinfo=zone()).timestamp())
+
+def memo_bars(f):
+    box = {}
+
+    def get(sym):
+        if sym not in box:
+            box[sym] = f(sym)
+        return box[sym]
+    return get
+
+def price_at(bs, ts, after=True):
+    if after:
+        return next(((t, c) for t, c in bs if t >= ts), (None, None))
+    return next(((t, c) for t, c in reversed(bs) if t <= ts), (None, None))
+
+def is_session(d):
+    return d.weekday() < 5 and d.isoformat() not in set((cfg().get('calendar') or {}).get('holidays') or ())
+
+def session_close(d):
+    hm = ((cfg().get('calendar') or {}).get('early_close') or {}).get(d.isoformat()) or '16:00'
+    return tuple(int(x) for x in hm.split(':'))
+
+def next_session(day):
+    d = datetime.date.fromisoformat(day) + datetime.timedelta(days=1)
+    while not is_session(d):
+        d += datetime.timedelta(days=1)
+    return d
+
+def day_of_1d(run_id):
+    d = run_id[:10]
+    if run_id.endswith('-am') and is_session(datetime.date.fromisoformat(d)):
+        return datetime.date.fromisoformat(d)
+    return next_session(d)
+
+def _ts(at):
+    try:
+        return int(datetime.datetime.fromisoformat(str(at).replace('Z', '+00:00')).timestamp()) if at else None
+    except ValueError:
+        return None
+
+def count_time(run_id, code=None, issue=None):
+    if code == 'BTC' and issue and (issue.get('seal') or {}).get('at'):
+        return datetime.datetime.fromisoformat(issue['seal']['at'].replace('Z', '+00:00'))
+    d = day_of_1d(run_id)
+    return datetime.datetime(d.year, d.month, d.day, 9, 30, tzinfo=zone())
+
+def ref_time(run_id):
+    if run_id.endswith('-am'):
+        d = datetime.date.fromisoformat(run_id[:10])
+        return datetime.datetime(d.year, d.month, d.day, 9, 24, tzinfo=zone())
+    d = next_session(run_id[:10])
+    return datetime.datetime(d.year, d.month, d.day, 9, 30, tzinfo=zone())

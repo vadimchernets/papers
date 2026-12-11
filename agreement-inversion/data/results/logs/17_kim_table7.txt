@@ -1,0 +1,8 @@
+pairs in total 2415, models 70, companies 15
+a. MMLU, pairs of different companies 2189: MAE formula 0.066 [0.060;0.072] | independent 0.084 | best 0.084 | vs indep. -0.018 [-0.019;-0.017] | vs best -0.018 [-0.028;-0.010] | formula shift +0.066
+   observed PPV: min 0.534, median 0.870, max 0.942; model accuracy 0.287 ... 0.876; F/W (agreement_rate_when_both_wrong) median 0.621
+   Spearman(g, PPV) +0.786; gap PPV minus best: median +0.080; share of pairs with PPV < the_best 0.002
+   kappa(g) of the formula, median 0.368 versus observed F/W 0.621
+   F/W median: different companies 0.621, same company 0.648 (pairs 226)
+B. Table 7 Verified: pairs of different labs 53; predicted PPV from 0.217 to 0.835; at accuracy 55.3% and 50.9% (Gemini 2.5 Pro + GPT 5) 0.833, coverage 0.407. The table has no agreement outcomes, this is not a check.
+Done.

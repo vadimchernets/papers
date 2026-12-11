@@ -1,0 +1,29 @@
+models 95, labs 20, questions 1000
+accuracy: min 0.022, median 0.483, max 0.618; best anthropic_claude-3-5-sonnet-20240620
+share of unresolvable grades (all models): 0.082
+gates computed, pairs 4465
+cell-pairs of different labs in total 4133, with >= 20 open solved 4088
+
+== A. Formula with frozen constants, MAE forecast PPV, cells >= 20 open; interval over question x model ==
+formula 0.069 [0.053;0.087] | independent 0.070 | best 0.208 | diff. vs indep. -0.001 [-0.008;+0.006] | diff. vs best -0.139 [-0.171;-0.103] | mean formula shift (pred. minus obs.) +0.053, independents +0.042
+Spearman(g, PPV) over cells +0.575 (cells are dependent, p not reported); cells with PPV < 0,5: 24 of 4088
+lower bound (a1+a2-1)/(a1+a2-1+1-max a): violated at eta=1 in 0 of 4088
+
+== B. PPV by bin g, versions v1.0-1.2 (models from 2023 to early 2024) and v1.3+ (2024-2025); cells of different labs ==
+g [0.0,0.1): older 0/0=nan (pairs 0) | newer 248/1314=0.189 (pairs 19) | formula at midpoint 0.068
+g [0.1,0.2): older 0/0=nan (pairs 0) | newer 597/1056=0.565 (pairs 30) | formula at midpoint 0.356
+g [0.2,0.3): older 3956/6863=0.576 (pairs 35) | newer 5263/6918=0.761 (pairs 45) | formula at midpoint 0.570
+g [0.3,0.4): older 26826/41657=0.644 (pairs 157) | newer 30316/43653=0.694 (pairs 169) | formula at midpoint 0.699
+g [0.4,0.5): older 98879/139895=0.707 (pairs 367) | newer 127968/176105=0.727 (pairs 489) | formula at midpoint 0.783
+g [0.5,0.6): older 85639/114753=0.746 (pairs 243) | newer 167187/220173=0.759 (pairs 493) | formula at midpoint 0.844
+g [0.6,0.7): older 483/650=0.743 (pairs 1) | newer 9896/12685=0.780 (pairs 27) | formula at midpoint 0.894
+g [0.7,1.0): older 0/0=nan (pairs 0) | newer 0/0=nan (pairs 0) | formula at midpoint 0.974
+
+== C. Release R; partner from the same lab P versus partner from a different lab C at |a_C - a_P| <= 0,03 (and separately also |cov_C - cov_P| <= 0,03). Difference: same minus other ==
+triples: matched on partner accuracy 9916, and also on coverage 4956; released models 90, 88
+partner accuracy matches: caught same 0.723, other 0.755, difference -3.2 pp. [-4.2;-2.3] | coverage same 0.469, other 0.442, difference +2.7 [+2.1;+3.4] | PPV same 0.713, other 0.730, difference -1.7 [-2.5;-1.1]
+partner accuracy and coverage match: caught same 0.757, other 0.759, difference -0.2 pp. [-0.6;+0.2] | coverage same 0.439, other 0.437, difference +0.2 [+0.0;+0.5] | PPV same 0.726, other 0.731, difference -0.5 [-1.4;+0.1]
+
+without matching, pool: PPV different labs 0.737, same 0.718; coverage 0.404 and 0.448; F/W 0.270 and 0.316
+
+Done.

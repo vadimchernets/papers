@@ -1,0 +1,123 @@
+from __future__ import annotations
+
+import datetime
+
+try:
+    from engine import council as C
+except ImportError:
+    import council as C
+
+def A():
+    return C.cfg().get('arena') or {}
+
+PAY_LAG = 10
+CORP_GRACE = 7
+_EVENTS = {}
+
+def corp_events(sym):
+    if sym not in _EVENTS:
+        import urllib.parse
+        r = C.get_json(f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=2y&interval=1d&events=div,split')['chart']['result'][0]
+        e = r.get('events') or {}
+        _EVENTS[sym] = {'div': sorted((int(x['date']), float(x['amount'])) for x in (e.get('dividends') or {}).values()),
+                        'split': sorted((int(x['date']), float(x['numerator']) / float(x['denominator']))
+                                        for x in (e.get('splits') or {}).values() if x.get('denominator'))}
+    return _EVENTS[sym]
+
+def corp_step(b, sd, prev, events_of=None, syms=None):
+    events_of = events_of or corp_events
+    syms = syms or {**(A().get('retired') or {}), **(A().get('instruments') or {})}
+    units, last = dict(b.get('units') or {}), dict(b.get('last_px') or {})
+    due, done = list(b.get('div_due') or []), set(b.get('splits_done') or [])
+    ratios = dict(b.get('split_ratio') or {})
+    p0 = prev.isoformat() if prev else sd.isoformat()
+    basis = dict(b['basis']) if b.get('basis') is not None else None
+    held = [[d_, dict(u_)] for d_, u_ in b.get('held_log') or []]
+    if not any(d_ == p0 for d_, _ in held):
+        held.append([p0, dict(units)])
+    held = held[-20:]
+    gone = {k for _, u_ in held for k in u_}
+    since = {k: v for k, v in (b.get('corp_since') or {}).items() if k in units or k in gone}
+    seen = {k: v for k, v in (b.get('corp_seen') or {}).items() if k in units or k in gone}
+    day = lambda t: datetime.datetime.fromtimestamp(t, tz=C.zone()).date().isoformat()
+    def at_ex(code, d):
+        rec = [u_ for d_, u_ in held if d_ < d]
+        return rec[-1].get(code, 0.0) if rec else units.get(code, 0.0)
+    for code in sorted(set(units) | gone):
+        since.setdefault(code, p0)
+        try:
+            ev = events_of(syms[code]) if code in syms else {}
+        except Exception:
+            continue
+        lo = max(since[code], (datetime.date.fromisoformat(seen.get(code, p0)) - datetime.timedelta(days=CORP_GRACE)).isoformat())
+        for t, ratio in ev.get('split') or []:
+            key = f'{code}:{day(t)}'
+            if lo < day(t) <= sd.isoformat() and key not in done and ratio > 0:
+                if code in units:
+                    pre = at_ex(code, day(t))
+                    pre = pre if pre * units[code] > 0 and abs(pre) <= abs(units[code]) else units[code]
+                    if basis is not None and code in basis and units[code]:
+                        basis[code] = basis[code] * units[code] / (units[code] + pre * (ratio - 1))
+                    units[code] = units[code] + pre * (ratio - 1)
+                for d_, u_ in held:
+                    if code in u_ and d_ < day(t):
+                        u_[code] = u_[code] * ratio
+                if last.get(code) and p0 < day(t):
+                    last[code] = last[code] / ratio
+                done.add(key)
+                ratios[key] = ratio
+        for t, amt in ev.get('div') or []:
+            d = day(t)
+            if lo < d <= sd.isoformat() and at_ex(code, d) and not any(x['code'] == code and x['ex'] == d for x in due + (b.get('div_paid') or [])):
+                due.append({'code': code, 'ex': d, 'pay': (datetime.date.fromisoformat(d) + datetime.timedelta(days=PAY_LAG)).isoformat(),
+                            'usd': round(at_ex(code, d) * amt, 2)})
+        seen[code] = sd.isoformat()
+    paid = [x for x in due if x['pay'] <= sd.isoformat()]
+    cash = b['cash'] + sum(x['usd'] for x in paid)
+    return dict(b, units=units, last_px=last, cash=cash, div_due=[x for x in due if x['pay'] > sd.isoformat()],
+                div_paid=(list(b.get('div_paid') or []) + paid)[-200:], dividends=round(b.get('dividends', 0) + sum(x['usd'] for x in paid), 2),
+                splits_done=sorted(done), split_ratio=ratios, corp_since=since, corp_seen=seen, held_log=held,
+                **({'basis': basis} if basis is not None else {}))
+
+def corp_json(d0, events_of=None):
+    if not d0:
+        return {}
+    events_of = events_of or corp_events
+    day = lambda t: datetime.datetime.fromtimestamp(t, tz=C.zone()).date().isoformat()
+    out = {}
+    for code, sym in {**(A().get('retired') or {}), **(A().get('instruments') or {})}.items():
+        try:
+            ev = events_of(sym)
+        except Exception:
+            continue
+        e = {'div': [[day(t), a] for t, a in ev.get('div') or [] if day(t) > d0], 'split': [[day(t), r] for t, r in ev.get('split') or [] if day(t) > d0 and r > 0]}
+        if e['div'] or e['split']:
+            out[code] = e
+    return out
+
+SB_FAIL = {}
+SB_FAIL_S = 600
+
+def failed_recently(events_of, sym):
+    import time
+    k_ = (id(events_of), sym)
+    if k_ in SB_FAIL:
+        if time.monotonic() - SB_FAIL[k_] < SB_FAIL_S:
+            return True
+        del SB_FAIL[k_]
+    return False
+
+def events_ready(st, a, events_of):
+    if events_of is None:
+        return True
+    ins = dict(a.get('instruments') or {}, **(a.get('retired') or {}))
+    for sym in sorted({ins[k] for b in (st.get('books') or {}).values() for k, u in (b.get('units') or {}).items() if u and k in ins}):
+        if failed_recently(events_of, sym):
+            return False
+        try:
+            events_of(sym)
+        except Exception:
+            import time
+            SB_FAIL[(id(events_of), sym)] = time.monotonic()
+            return False
+    return True

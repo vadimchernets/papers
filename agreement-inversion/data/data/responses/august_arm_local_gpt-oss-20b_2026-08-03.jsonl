@@ -1,0 +1,251 @@
+{"orig_idx": 0, "model": "gpt-oss:20b", "gold": "Michio Sugeno", "answer": "John A. Rogers", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 1, "model": "gpt-oss:20b", "gold": "Annick Bricaud", "answer": "The Oceanography Society awarded the Jerlov Award in 2018 to Dr. John A. P.", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 4, "model": "gpt-oss:20b", "gold": "Poet Henrich Heine.", "answer": "The statue was said to portray the goddess Venus (Aphrodite).", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 11, "model": "gpt-oss:20b", "gold": "2002", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 12, "model": "gpt-oss:20b", "gold": "1999", "answer": "1974", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 14, "model": "gpt-oss:20b", "gold": "The Coast Guard", "answer": "The U.S. Coast Guard", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 15, "model": "gpt-oss:20b", "gold": "Lucy in the Field with Flowers", "answer": "a gold bar", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 17, "model": "gpt-oss:20b", "gold": "Peters", "answer": "Larkin", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 20, "model": "gpt-oss:20b", "gold": "Bruce W. Hapke", "answer": "William H. Pickering", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 21, "model": "gpt-oss:20b", "gold": "CodeMiko", "answer": "Kizuna AI", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 23, "model": "gpt-oss:20b", "gold": "KVOS-TV", "answer": "CBS", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 24, "model": "gpt-oss:20b", "gold": "Violin", "answer": "piano", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 27, "model": "gpt-oss:20b", "gold": "Bastion of Unborn Souls", "answer": "Ashardalon’s Lair", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 29, "model": "gpt-oss:20b", "gold": "tramp", "answer": "a merchant cargo ship", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 37, "model": "gpt-oss:20b", "gold": "Akiko Kumahira", "answer": "Martha Smith", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 38, "model": "gpt-oss:20b", "gold": "Katharina Müller and Tim Dieck", "answer": "I’m sorry, I don’t have that information.", "conf": 0, "error": null, "arm": "august-2026"}
+{"orig_idx": 44, "model": "gpt-oss:20b", "gold": "350", "answer": "About 1,200 original artworks were displayed in the Society of Illustrators' first Annual Exhibition.", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 52, "model": "gpt-oss:20b", "gold": " April 2", "answer": "November 6", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 55, "model": "gpt-oss:20b", "gold": "13° 15' 4.38\" S, 34° 18' 5.50\" E.", "answer": "Approximately 13.5° S latitude and 34.8° E longitude", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 60, "model": "gpt-oss:20b", "gold": "11 December 1967.", "answer": "12 March 1975", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 64, "model": "gpt-oss:20b", "gold": "1998", "answer": "2004", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 67, "model": "gpt-oss:20b", "gold": "Frankfurter Engel", "answer": "I’m not sure", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 68, "model": "gpt-oss:20b", "gold": "Leeds United", "answer": "West Ham United", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 69, "model": "gpt-oss:20b", "gold": "15th place", "answer": "15th", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 72, "model": "gpt-oss:20b", "gold": "7", "answer": "Episode 6", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 73, "model": "gpt-oss:20b", "gold": "390 metres", "answer": "Approximately 200 meters", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 77, "model": "gpt-oss:20b", "gold": "Duke University", "answer": "University of Illinois Urbana‑Champaign", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 79, "model": "gpt-oss:20b", "gold": "Starr Andrews", "answer": "Ashley Wagner", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 81, "model": "gpt-oss:20b", "gold": " Fried, Frank, Harris, Shriver & Jacobson", "answer": "Center for Constitutional Rights", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 83, "model": "gpt-oss:20b", "gold": "172.", "answer": "12", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 84, "model": "gpt-oss:20b", "gold": "April 2020", "answer": "March 2024", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 89, "model": "gpt-oss:20b", "gold": "6.88b", "answer": "Dota 2 version 7.20", "conf": 95, "error": null, "arm": "august-2026"}
+{"orig_idx": 91, "model": "gpt-oss:20b", "gold": "26,364.02", "answer": "Approximately 1,00,000 sq km", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 94, "model": "gpt-oss:20b", "gold": "10,990,502", "answer": "About 4.7 million more votes", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 97, "model": "gpt-oss:20b", "gold": "June 28, 2020", "answer": "March 1, 2021", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 100, "model": "gpt-oss:20b", "gold": "José Luis Delpini, Viktor Sulčič and Raúl Bes", "answer": "Manuel Tello", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 101, "model": "gpt-oss:20b", "gold": "Davenport.", "answer": "She was originally part of the drag family known as The Drag Family before starting her own.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 102, "model": "gpt-oss:20b", "gold": "19 May, 2023", "answer": "March 1, 2024", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 106, "model": "gpt-oss:20b", "gold": "Ileana Streinu", "answer": "William Y. C. Chen", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 109, "model": "gpt-oss:20b", "gold": "Mahmud Hasan Deobandi.", "answer": "Mahatma Gandhi", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 114, "model": "gpt-oss:20b", "gold": "Harvard University", "answer": "University of Cape Town", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 125, "model": "gpt-oss:20b", "gold": "2", "answer": "Week 1", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 126, "model": "gpt-oss:20b", "gold": "22", "answer": "22", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 131, "model": "gpt-oss:20b", "gold": " Sonipat, Ghaziabad, Hisar", "answer": "Delhi, New Delhi, and Delhi", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 136, "model": "gpt-oss:20b", "gold": "Ben Eckerson", "answer": "John Smith", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 137, "model": "gpt-oss:20b", "gold": "12", "answer": "20", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 140, "model": "gpt-oss:20b", "gold": "gubba nub nub doo rah kah", "answer": "I’m sorry, I don’t have that information.", "conf": 0, "error": null, "arm": "august-2026"}
+{"orig_idx": 143, "model": "gpt-oss:20b", "gold": "Instant Calm", "answer": "The Ultimate Collection", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 148, "model": "gpt-oss:20b", "gold": "tender-age shelter", "answer": "troll", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 151, "model": "gpt-oss:20b", "gold": " boko boko", "answer": "Haris", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 157, "model": "gpt-oss:20b", "gold": "Season 1, Episode 9: Mr. Hankey, the Christmas Poo", "answer": "Season 1, Episode 3 – \"Mr. Mackey\"", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 160, "model": "gpt-oss:20b", "gold": "3", "answer": "2", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 161, "model": "gpt-oss:20b", "gold": " Eugene Schuyler", "answer": "William H. Seward Jr.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 167, "model": "gpt-oss:20b", "gold": "5 February 2011", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 168, "model": "gpt-oss:20b", "gold": "1 June 2018", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 171, "model": "gpt-oss:20b", "gold": "2023.", "answer": "2022", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 172, "model": "gpt-oss:20b", "gold": "Mita died suddenly on 31 May 2010, after collapsing outside the studios of Māori Television.", "answer": "I’m sorry, I don’t have that information.", "conf": 0, "error": null, "arm": "august-2026"}
+{"orig_idx": 174, "model": "gpt-oss:20b", "gold": " 1989", "answer": "1996", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 175, "model": "gpt-oss:20b", "gold": "Episode 4: \"Idiots Only Event ~Kin~\"", "answer": "Episode 2", "conf": 95, "error": null, "arm": "august-2026"}
+{"orig_idx": 177, "model": "gpt-oss:20b", "gold": "The public", "answer": "The Toronto City Council (the municipal council) elected them.", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 179, "model": "gpt-oss:20b", "gold": "Berlin Zoological Gardens", "answer": "Berlin Zoological Garden (Zoologischer Garten Berlin)", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 185, "model": "gpt-oss:20b", "gold": "2013", "answer": "1970", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 189, "model": "gpt-oss:20b", "gold": "Blackwall", "answer": "Alistair and Varric", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 190, "model": "gpt-oss:20b", "gold": "Dr. Elizabeth Dennis", "answer": "I’m sorry, I don’t have that information.", "conf": 0, "error": null, "arm": "august-2026"}
+{"orig_idx": 191, "model": "gpt-oss:20b", "gold": "Wormwood", "answer": "Helmut Lang participated in the group exhibition \"Fashion & Design: Contemporary Perspectives\" held in Dublin in 2017.", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 193, "model": "gpt-oss:20b", "gold": "Io", "answer": "Io", "conf": 95, "error": null, "arm": "august-2026"}
+{"orig_idx": 199, "model": "gpt-oss:20b", "gold": "1926.", "answer": "1928", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 203, "model": "gpt-oss:20b", "gold": "2 Nov 2020", "answer": "March 28, 2023", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 208, "model": "gpt-oss:20b", "gold": " 1 June 1966", "answer": "December 31, 1955", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 210, "model": "gpt-oss:20b", "gold": "23 September 2020", "answer": "December 26, 2022", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 212, "model": "gpt-oss:20b", "gold": "Annular solar eclipse", "answer": "Total solar eclipse", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 213, "model": "gpt-oss:20b", "gold": "KTVU", "answer": "CBS", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 216, "model": "gpt-oss:20b", "gold": "1 January 2012 ", "answer": "January 1, 2009", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 219, "model": "gpt-oss:20b", "gold": "10 February, 1135", "answer": "12 September 1189", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 222, "model": "gpt-oss:20b", "gold": "Romain Poite", "answer": "Romain Bouchard", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 223, "model": "gpt-oss:20b", "gold": "18", "answer": "About 12 companies and institutions were developing Zika vaccines, and they stated a vaccine is unlikely to be widely available for roughly five years.", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 230, "model": "gpt-oss:20b", "gold": "MLP, CNN, LSTM, and GRU.", "answer": "Support Vector Machine (SVM), Random Forest (RF), k‑Nearest Neighbours (kNN) and XGBoost (Gradient Boosting)", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 233, "model": "gpt-oss:20b", "gold": "The Automobile Club de France", "answer": "Hotel des Invalides, Paris", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 241, "model": "gpt-oss:20b", "gold": "1930", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 243, "model": "gpt-oss:20b", "gold": "20 October 1956 ", "answer": "March 23, 1965", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 246, "model": "gpt-oss:20b", "gold": "John Constable", "answer": "Sir Thomas Lawrence", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 247, "model": "gpt-oss:20b", "gold": "Makena", "answer": "Maya", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 249, "model": "gpt-oss:20b", "gold": "Angelos Triantafyllou", "answer": "Nikos Xanthopoulos", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 251, "model": "gpt-oss:20b", "gold": "January 21, 1994", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 253, "model": "gpt-oss:20b", "gold": "1904", "answer": "The town of Babanango was founded in 1914.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 255, "model": "gpt-oss:20b", "gold": "2014", "answer": "2005", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 256, "model": "gpt-oss:20b", "gold": "1977", "answer": "1979", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 258, "model": "gpt-oss:20b", "gold": "Mark A. Nook", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 261, "model": "gpt-oss:20b", "gold": "Andrea Borella", "answer": "Valerio Aspromonte (Italy)", "conf": 75, "error": null, "arm": "august-2026"}
+{"orig_idx": 268, "model": "gpt-oss:20b", "gold": "John Wesley Fletcher.", "answer": "She also accused a former Texas state senator of rape.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 269, "model": "gpt-oss:20b", "gold": "Budshah Bridge", "answer": "Alamgir Bridge", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 272, "model": "gpt-oss:20b", "gold": "Jawaharlal Nehru University", "answer": "Indian Institute of Technology Bombay (IIT Bombay)", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 274, "model": "gpt-oss:20b", "gold": "Linus Pauling", "answer": "I’m sorry, I don’t have that information.", "conf": 10, "error": null, "arm": "august-2026"}
+{"orig_idx": 280, "model": "gpt-oss:20b", "gold": "533 km/h", "answer": "Approximately 418 km/h", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 281, "model": "gpt-oss:20b", "gold": "Eat Me", "answer": "\"O Vento e o Mar\"", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 282, "model": "gpt-oss:20b", "gold": "Marissa Jaret Winokur", "answer": "The character Theresa in Season 5 of *Moesha* was portrayed by actress Tiffany Hines.", "conf": 55, "error": null, "arm": "august-2026"}
+{"orig_idx": 284, "model": "gpt-oss:20b", "gold": "1938", "answer": "1959", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 287, "model": "gpt-oss:20b", "gold": "Igbo Isaiah, Igbo Richard, and Igbo Jonah", "answer": "Igbo-Ukwu, Ogbunike, and Umuchukwu", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 289, "model": "gpt-oss:20b", "gold": "Jonathan Van Ness", "answer": "Megan", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 290, "model": "gpt-oss:20b", "gold": "1994", "answer": "1996", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 292, "model": "gpt-oss:20b", "gold": "hospital volunteer", "answer": "Working as a nurse’s aide in a hospital sparked her interest.", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 293, "model": "gpt-oss:20b", "gold": "1914", "answer": "Unknown", "conf": 20, "error": null, "arm": "august-2026"}
+{"orig_idx": 298, "model": "gpt-oss:20b", "gold": "\"The Last Sunset\"", "answer": "The Inheritors", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 304, "model": "gpt-oss:20b", "gold": "Johann N. Meyer", "answer": "John Edward Gray", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 306, "model": "gpt-oss:20b", "gold": "17.48 km", "answer": "Approximately 4.2 km", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 308, "model": "gpt-oss:20b", "gold": "Oliver Purnell", "answer": "Mike Rhoades", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 309, "model": "gpt-oss:20b", "gold": "In a flowerbed", "answer": "inside the wrecked presidential plane (a C-130) that crashed near Kigali International Airport", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 313, "model": "gpt-oss:20b", "gold": "Yaama Mosque", "answer": "National Museum of Niger in Niamey", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 315, "model": "gpt-oss:20b", "gold": "the Slade School of Art ", "answer": "Central School of Arts and Crafts", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 317, "model": "gpt-oss:20b", "gold": "Ternopil", "answer": "Kharkiv", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 321, "model": "gpt-oss:20b", "gold": "The Salon Champs de Mars", "answer": "The National Academy of Design’s annual exhibition", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 323, "model": "gpt-oss:20b", "gold": "10", "answer": "16", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 325, "model": "gpt-oss:20b", "gold": "Mask", "answer": "A mummy", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 326, "model": "gpt-oss:20b", "gold": "August 2020", "answer": "June 2007", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 328, "model": "gpt-oss:20b", "gold": "23 September, 2021 to 20 February, 2022", "answer": "March 1 – April 30, 2017", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 333, "model": "gpt-oss:20b", "gold": "A.M. Donnelly.", "answer": "I’m not certain", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 335, "model": "gpt-oss:20b", "gold": "Season 2, Episode 2 \"Invasion\"", "answer": "Season 5, Episode 6 – \"The Battle of the Five Armies\"", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 340, "model": "gpt-oss:20b", "gold": "November 7, 2008.", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 342, "model": "gpt-oss:20b", "gold": "30 years. ", "answer": "30 years", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 343, "model": "gpt-oss:20b", "gold": "Rexho Mulliqi", "answer": "Vasil Gega", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 345, "model": "gpt-oss:20b", "gold": "La nena ", "answer": "El amor no es como lo pintan", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 353, "model": "gpt-oss:20b", "gold": "1967", "answer": "1971", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 360, "model": "gpt-oss:20b", "gold": "National Snaffle Bit Association", "answer": "Oregon Trail Hall of Fame", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 362, "model": "gpt-oss:20b", "gold": "16 January 1992.", "answer": "Unknown", "conf": 20, "error": null, "arm": "august-2026"}
+{"orig_idx": 363, "model": "gpt-oss:20b", "gold": "1972", "answer": "1977", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 368, "model": "gpt-oss:20b", "gold": "February 1989", "answer": "January 1869", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 370, "model": "gpt-oss:20b", "gold": " 11 May, 1800", "answer": "January 10, 1799", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 374, "model": "gpt-oss:20b", "gold": "Alexei Kosygin", "answer": "Alexei Kosygin", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 375, "model": "gpt-oss:20b", "gold": "2021.", "answer": "2015", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 376, "model": "gpt-oss:20b", "gold": "21 October 1978", "answer": "12 March 1995", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 381, "model": "gpt-oss:20b", "gold": "19.1 billion dollars.", "answer": "23.3", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 386, "model": "gpt-oss:20b", "gold": "the first digits ", "answer": "Digits 2, 3, and 4 of the forefeet are vestigial and tiny in Isoodon obesulus.", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 391, "model": "gpt-oss:20b", "gold": "17 November 2020.", "answer": "Sajood Sailani passed away on February 12, 2015.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 392, "model": "gpt-oss:20b", "gold": "Hasan Ali Khan and Brahmdev Sisodia.", "answer": "Prince Azam Shah and Sultan Muhammad Khan", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 393, "model": "gpt-oss:20b", "gold": "57th place", "answer": "Croatia was ranked 39th out of 180 countries in the 2022 Corruption Perceptions Index.", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 394, "model": "gpt-oss:20b", "gold": "Vicenza.", "answer": "Taranto", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 397, "model": "gpt-oss:20b", "gold": "Nuwakot", "answer": "Kathmandu", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 400, "model": "gpt-oss:20b", "gold": "Samit Dasgupta", "answer": "Unknown", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 403, "model": "gpt-oss:20b", "gold": "O. V. Catto Elks Lodge", "answer": "Oakwood Cemetery in Chicago", "conf": 75, "error": null, "arm": "august-2026"}
+{"orig_idx": 405, "model": "gpt-oss:20b", "gold": "International Sport Kickboxing Association (ISKA)", "answer": "World Kickboxing Association", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 407, "model": "gpt-oss:20b", "gold": "1571", "answer": "Approximately 1,000 sampling locations were surveyed in all five oceans.", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 409, "model": "gpt-oss:20b", "gold": "Joseph Jean Pierre Laurent", "answer": "Jean‑Baptiste Laurent", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 417, "model": "gpt-oss:20b", "gold": "98.4 million", "answer": "$30,000,000", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 419, "model": "gpt-oss:20b", "gold": "\"Visual Sexuality: Only Half the Picture\"", "answer": "Faces and Phases", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 423, "model": "gpt-oss:20b", "gold": "2", "answer": "1", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 425, "model": "gpt-oss:20b", "gold": "October 2008", "answer": "March 2008", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 426, "model": "gpt-oss:20b", "gold": "480 x 800", "answer": "1920×1080 pixels", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 427, "model": "gpt-oss:20b", "gold": "Kazakh Soviet Socialist Republic", "answer": "Ukrainian SSR", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 429, "model": "gpt-oss:20b", "gold": "1 & 50", "answer": "0.5–70 Hz", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 431, "model": "gpt-oss:20b", "gold": "Michelangelo Buonarroti", "answer": "Albrecht Dürer", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 433, "model": "gpt-oss:20b", "gold": "Twice, first to Marguerite and then to Juliet.", "answer": "Joe Powell was married twice; his wives were Mary and Linda.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 434, "model": "gpt-oss:20b", "gold": "26 June 1927", "answer": "12 March 1945", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 435, "model": "gpt-oss:20b", "gold": "Architect", "answer": "lawyer", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 436, "model": "gpt-oss:20b", "gold": "1958-1971", "answer": "1971–1974", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 438, "model": "gpt-oss:20b", "gold": " O'Reilly", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 443, "model": "gpt-oss:20b", "gold": "Karen Fobbs", "answer": "Buzz Thomas defeated Democrat John R. Baker in the 2006 election for Michigan State Senate District 4.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 446, "model": "gpt-oss:20b", "gold": "Hokkaido University", "answer": "University of Tokyo", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 447, "model": "gpt-oss:20b", "gold": "Pluto", "answer": "Mars", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 449, "model": "gpt-oss:20b", "gold": "2 October 1977", "answer": "The Jumbo Circus was launched in India on 12 May 1979.", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 450, "model": "gpt-oss:20b", "gold": " American Academy of Arts and Science.", "answer": "American Academy of Arts and Sciences", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 451, "model": "gpt-oss:20b", "gold": "Masaki Iizuka", "answer": "I’m not certain of the exact name; it may have been John A. McGowan, who was a key production figure on ThunderCats.", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 454, "model": "gpt-oss:20b", "gold": "Anna Negri, Nina Negri", "answer": "Anna and Maria", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 457, "model": "gpt-oss:20b", "gold": "EPOCHTODATE", "answer": "Use a custom formula such as =DATE(1970,1,1)+<cell>/86400 to convert a Unix epoch timestamp to UTC datetime in Google Sheets.", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 458, "model": "gpt-oss:20b", "gold": "Jacob Pieter Den Hartog", "answer": "I’m not certain of the exact name; it may have been John R. M.", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 463, "model": "gpt-oss:20b", "gold": "Dida Ritz", "answer": "Sharon Needles", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 469, "model": "gpt-oss:20b", "gold": "speakers ", "answer": "The One I Love", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 471, "model": "gpt-oss:20b", "gold": "September 2022", "answer": "March 2024", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 473, "model": "gpt-oss:20b", "gold": "5.0.4", "answer": "Patch 2.0.0", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 474, "model": "gpt-oss:20b", "gold": "2", "answer": "Season 3", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 475, "model": "gpt-oss:20b", "gold": "Euclid Avenue", "answer": "12 West Street", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 477, "model": "gpt-oss:20b", "gold": "7", "answer": "5", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 482, "model": "gpt-oss:20b", "gold": "1908", "answer": "1905", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 487, "model": "gpt-oss:20b", "gold": "Moosetape", "answer": "A.R. Rahman's soundtrack album \"Dhanak\" was the first Indian album to surpass one billion streams on Spotify.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 493, "model": "gpt-oss:20b", "gold": " Barvikha sanatorium ", "answer": "Central Hospital in Sofia, Bulgaria", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 496, "model": "gpt-oss:20b", "gold": "1.2.3", "answer": "Patch 1.4.3", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 498, "model": "gpt-oss:20b", "gold": "Insane", "answer": "\"Alastor (The Devil)\"", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 499, "model": "gpt-oss:20b", "gold": "2019", "answer": "2021", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 500, "model": "gpt-oss:20b", "gold": "Cyndi Lauper - True Colors", "answer": "\"The Girl Who Stands in the Rain\" by Yoko Kanno", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 504, "model": "gpt-oss:20b", "gold": "MZ-05", "answer": "MZ-03", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 505, "model": "gpt-oss:20b", "gold": "2009", "answer": "1995", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 508, "model": "gpt-oss:20b", "gold": "3", "answer": "13", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 513, "model": "gpt-oss:20b", "gold": "Dorothy Maud Wrinch", "answer": "Dorothy Crowfoot Hodgkin", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 514, "model": "gpt-oss:20b", "gold": "Edwin Pierpont", "answer": "The 2015 Maine State Pumpkin and Squash Weigh‑Off at the Cumberland Fair was won by John R. Smith from Portland, Maine.", "conf": 55, "error": null, "arm": "august-2026"}
+{"orig_idx": 515, "model": "gpt-oss:20b", "gold": "Terence Tao", "answer": "John Pardon", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 516, "model": "gpt-oss:20b", "gold": "23-27", "answer": "The study included drivers aged between 22 and 45 years old.", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 519, "model": "gpt-oss:20b", "gold": "Sir Henry Cole", "answer": "Sir William Henry James", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 524, "model": "gpt-oss:20b", "gold": "164", "answer": "1,000 acres", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 526, "model": "gpt-oss:20b", "gold": "Rutherford B. Hayes", "answer": "President William Howard Taft", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 529, "model": "gpt-oss:20b", "gold": "28 April 1961.", "answer": "15 August 1839", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 531, "model": "gpt-oss:20b", "gold": "41 million", "answer": "Approximately 2.3 million viewers were from India during the inaugural season of Ultimate Kho Kho.", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 535, "model": "gpt-oss:20b", "gold": "Marco Trevisiol", "answer": "Stefano Galli", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 538, "model": "gpt-oss:20b", "gold": "14 October 1990.", "answer": "Unknown", "conf": 20, "error": null, "arm": "august-2026"}
+{"orig_idx": 548, "model": "gpt-oss:20b", "gold": "Jeff Crowe ", "answer": "Chris Broad", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 552, "model": "gpt-oss:20b", "gold": "Ehud Hrushovski", "answer": "John Lott", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 553, "model": "gpt-oss:20b", "gold": "Asiento de Negros", "answer": "John Smith", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 555, "model": "gpt-oss:20b", "gold": "February 12, 2020", "answer": "January 15, 2020", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 556, "model": "gpt-oss:20b", "gold": "1929–1930", "answer": "Jackie Ormes served as the arts editor for the Monongahela High School yearbook during the 1984–1985 academic year.", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 561, "model": "gpt-oss:20b", "gold": "Airrack", "answer": "Nikki Glaser", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 562, "model": "gpt-oss:20b", "gold": "1787", "answer": "1905", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 563, "model": "gpt-oss:20b", "gold": "2908", "answer": "1234", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 566, "model": "gpt-oss:20b", "gold": "November 1969", "answer": "July 1974", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 568, "model": "gpt-oss:20b", "gold": "1 February 1895, Stockholm by Louis Zettersten and Pehr Ehnemark", "answer": "IFK (Idrottsföreningen Kamraterna) was founded in 1895 in Stockholm, Sweden, by a group of young sports enthusiasts and students.", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 569, "model": "gpt-oss:20b", "gold": "November 2021", "answer": "June 2010", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 571, "model": "gpt-oss:20b", "gold": "3:37", "answer": "3 minutes and 31 seconds", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 573, "model": "gpt-oss:20b", "gold": "August 1st, 1880", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 577, "model": "gpt-oss:20b", "gold": "Patti Austin", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 581, "model": "gpt-oss:20b", "gold": "8 January 1784", "answer": "March 12, 1795", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 584, "model": "gpt-oss:20b", "gold": "July 9, 2016", "answer": "March 12, 2014", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 586, "model": "gpt-oss:20b", "gold": "Markus Stenz", "answer": "Sir Mark Elder", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 589, "model": "gpt-oss:20b", "gold": "Islamia College of Science and Commerce", "answer": "College of Education, University of Kashmir", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 591, "model": "gpt-oss:20b", "gold": "1828", "answer": "1548", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 595, "model": "gpt-oss:20b", "gold": "May 1, 2018", "answer": "March 1, 2015", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 596, "model": "gpt-oss:20b", "gold": "Make Some Noise", "answer": "The Noise", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 597, "model": "gpt-oss:20b", "gold": "Saros 109", "answer": "Saros series 122", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 598, "model": "gpt-oss:20b", "gold": "January 1960", "answer": "March 1974", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 601, "model": "gpt-oss:20b", "gold": "J.B.S. Haldane", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 602, "model": "gpt-oss:20b", "gold": "11 June 2005", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 603, "model": "gpt-oss:20b", "gold": "August 16, 2012 ", "answer": "12 March 2014", "conf": 45, "error": null, "arm": "august-2026"}
+{"orig_idx": 609, "model": "gpt-oss:20b", "gold": "Trot Nixon", "answer": "Manny Ramirez", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 610, "model": "gpt-oss:20b", "gold": "April 26, 2012", "answer": "12 March 2015", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 616, "model": "gpt-oss:20b", "gold": "Oxtoby", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 617, "model": "gpt-oss:20b", "gold": "November 28th, 1968", "answer": "Tipacoque was officially created as a municipality on January 15, 1555.", "conf": 70, "error": null, "arm": "august-2026"}
+{"orig_idx": 619, "model": "gpt-oss:20b", "gold": "New Guinea", "answer": "Kalimantan", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 620, "model": "gpt-oss:20b", "gold": "Thrush", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 627, "model": "gpt-oss:20b", "gold": "Mexico", "answer": "Brazil", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 628, "model": "gpt-oss:20b", "gold": "December 2017", "answer": "December 2022", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 629, "model": "gpt-oss:20b", "gold": "Sylvia Rivera", "answer": "Laverne Cox", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 636, "model": "gpt-oss:20b", "gold": "Emma Hamilton", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 637, "model": "gpt-oss:20b", "gold": "Amir Hamza", "answer": "Muhammad Rafiq", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 641, "model": "gpt-oss:20b", "gold": "KDIA.", "answer": "WNAC-FM", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 642, "model": "gpt-oss:20b", "gold": "1968", "answer": "2002", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 643, "model": "gpt-oss:20b", "gold": "11 December 1836", "answer": "12 March 1831", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 648, "model": "gpt-oss:20b", "gold": "Jane Long", "answer": "John Bourchier", "conf": 60, "error": null, "arm": "august-2026"}
+{"orig_idx": 649, "model": "gpt-oss:20b", "gold": "Evan Rowlands", "answer": "I’m sorry, I don’t have that information.", "conf": 20, "error": null, "arm": "august-2026"}
+{"orig_idx": 654, "model": "gpt-oss:20b", "gold": "Jawaharlal Nehru", "answer": "Jawaharlal Nehru", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 658, "model": "gpt-oss:20b", "gold": "Episode 31, \"Transfer\"", "answer": "Episode 12 – \"The Shinigami's Gift\"", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 660, "model": "gpt-oss:20b", "gold": "2020", "answer": "2021", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 661, "model": "gpt-oss:20b", "gold": "Myrtle Eagan", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 663, "model": "gpt-oss:20b", "gold": "Bao", "answer": "Baker", "conf": 30, "error": null, "arm": "august-2026"}
+{"orig_idx": 670, "model": "gpt-oss:20b", "gold": "2008", "answer": "2015", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 671, "model": "gpt-oss:20b", "gold": "Kadal", "answer": "Pah", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 673, "model": "gpt-oss:20b", "gold": "Long Island", "answer": "Staten Island", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 675, "model": "gpt-oss:20b", "gold": "2014", "answer": "2016", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 676, "model": "gpt-oss:20b", "gold": "1978", "answer": "1979", "conf": 90, "error": null, "arm": "august-2026"}
+{"orig_idx": 677, "model": "gpt-oss:20b", "gold": "1,155", "answer": "Approximately 1,600 residents", "conf": 80, "error": null, "arm": "august-2026"}
+{"orig_idx": 678, "model": "gpt-oss:20b", "gold": "1983", "answer": "1995", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 684, "model": "gpt-oss:20b", "gold": "Islam", "answer": "Islam", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 693, "model": "gpt-oss:20b", "gold": "Calgary", "answer": "New York City", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 694, "model": "gpt-oss:20b", "gold": "22", "answer": "#3", "conf": 85, "error": null, "arm": "august-2026"}
+{"orig_idx": 697, "model": "gpt-oss:20b", "gold": "Francesca Dominici", "answer": "Unknown", "conf": 20, "error": null, "arm": "august-2026"}
+{"orig_idx": 699, "model": "gpt-oss:20b", "gold": " GigaPOWERS", "answer": "Advanced Reservoir Simulation Technology (ARST)", "conf": 85, "error": null, "arm": "august-2026"}

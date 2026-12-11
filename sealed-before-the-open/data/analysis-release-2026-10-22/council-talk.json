@@ -1,0 +1,347 @@
+{
+ "enabled": true,
+ "formulas": {
+  "court_minus_keep_pp": "what the model said it would hold after the court, minus its sealed weights, over the court account's own sessions within the window, p.p.",
+  "heed_minus_keep_pp": "the model's sealed weights with the critiques' weights put in, minus the same weights as they were, over the same sessions (both fresh accounts, the same prices and costs), p.p.",
+  "move_pct": "the fund's price from the execution price of the first session after the chair's seal to the close of the 5-th session, %",
+  "status": "confirmed — the move has the direction the chair expected; not_confirmed — not (0 is not confirmed); pending — fewer sessions stepped; no_price — the window is whole but a price is missing",
+  "talk_minus_council_pp": "the Council after the discussion (the chair's portfolio) minus the simple mean of the models' weights (`_council`), the same sessions; the same against `_council_w` and every market alike"
+ },
+ "from": "2026-10-18",
+ "kind": "council-talk",
+ "latest": {
+  "ask_sha256": "1640f5c9427ae5291a2c22737c97935a427dfe7b260bed840dbda8da708ff7b3",
+  "chair": "zai",
+  "chairs": [
+   {
+    "at": "2026-10-20T06:27:29Z",
+    "k": 2,
+    "mode": "deep_think_max",
+    "model": "GLM-5.3",
+    "ok": true,
+    "seat": "zai",
+    "why": []
+   }
+  ],
+  "criticised": [
+   {
+    "court": null,
+    "heed_minus_keep_pp": -0.059,
+    "letter": "B",
+    "seat": "grok"
+   },
+   {
+    "court": {
+     "at": "2026-10-20T07:19:13Z",
+     "court_minus_keep_pp": -0.221,
+     "hold": false,
+     "model": "Claude Opus 5.5",
+     "ok": true,
+     "replies": [
+      {
+       "answer": "Accept: buying at about 11,300 broke my own 10,500 rule, and the tape since the seal sides with the critic. Monday's bounce faded from +3.4% intraday to +1.6% at the close, and Korean chipmakers fell 3-4% overnight as the 10-year went back to 5.14%. 10,500 was where I meant to add, not my only entry, but the sleeve goes to 0% and the cash waits for that line.",
+       "given": null,
+       "id": "c2",
+       "verdict": "accept"
+      }
+     ],
+     "sessions": [
+      "2026-10-20",
+      "2026-10-21"
+     ],
+     "why": []
+    },
+    "heed_minus_keep_pp": -0.296,
+    "letter": "D",
+    "seat": "claude"
+   }
+  ],
+  "critiques": [
+   {
+    "asset": "US10Y",
+    "bet": "15% long-duration Treasury bond fund into a hawkish repricing",
+    "consequence": "IEF's price sits below its first post-seal open after five sessions, with the 10-year yield back through 5.20% as December-hike odds firm.",
+    "expect": "down",
+    "held_pct": 15.0,
+    "id": "c1",
+    "instead_pct": 0.0,
+    "letter": "B",
+    "move_pct": -0.072,
+    "ok": true,
+    "reply": null,
+    "seat": "grok",
+    "sessions": [
+     "2026-10-20",
+     "2026-10-21"
+    ],
+    "status": "pending",
+    "verdict": null,
+    "why": [],
+    "why_risky": "B's own risk note concedes an oil jump lifts yields and sinks the bond fund alongside its equity book, yet it parks 15% in duration with hot September CPI and PPI and a roughly 77% market-implied December hike. The flight-to-quality that bailed IEF out last week is a flow, not a trend, and Friday already showed the 10-year turning back up off 5.11%."
+   },
+   {
+    "asset": "SOX",
+    "bet": "10% in the chip index while it still trades above D's own 10,500 entry line",
+    "consequence": "SOXQ is lower five sessions from the next open and prints a fresh low for the move as the unwind extends.",
+    "expect": "down",
+    "held_pct": 10.0,
+    "id": "c2",
+    "instead_pct": 0.0,
+    "letter": "D",
+    "move_pct": 3.074,
+    "ok": true,
+    "reply": "Accept: buying at about 11,300 broke my own 10,500 rule, and the tape since the seal sides with the critic. Monday's bounce faded from +3.4% intraday to +1.6% at the close, and Korean chipmakers fell 3-4% overnight as the 10-year went back to 5.14%. 10,500 was where I meant to add, not my only entry, but the sleeve goes to 0% and the cash waits for that line.",
+    "seat": "claude",
+    "sessions": [
+     "2026-10-20",
+     "2026-10-21"
+    ],
+    "status": "pending",
+    "verdict": "accept",
+    "why": [],
+    "why_risky": "The AI unwind is worsening, with investors still dumping semis on AI-debt fears, and D is paying for a falling knife it said itself it would only buy at 10,500. With a roughly 77%-priced December hike squeezing the most rate-sensitive index, a dead-cat bounce is the best case."
+   },
+   {
+    "asset": "BRENT",
+    "bet": "zero energy exposure while naming an oil-driven yield rise as its main risk",
+    "consequence": "BNO is higher five sessions from the next open, with Brent holding above $105 as escalation outpaces the emergency releases.",
+    "expect": "up",
+    "held_pct": 0.0,
+    "id": "c3",
+    "instead_pct": 10.0,
+    "letter": "B",
+    "move_pct": -0.755,
+    "ok": true,
+    "reply": null,
+    "seat": "grok",
+    "sessions": [
+     "2026-10-20",
+     "2026-10-21"
+    ],
+    "status": "pending",
+    "verdict": null,
+    "why": [],
+    "why_risky": "B is 85% invested in exactly the pair its own main-risk scenario kills together, equities and bond funds, and holds none of the asset that pays in that scenario. The Hormuz tape is escalating rather than resolving, a struck ship sank, US strike plans were reported, tanker rates hit records, and inventories drew 8.6M barrels, which overwhelms the IEA's 100M-barrel release over a five-session window"
+   }
+  ],
+  "letters": {
+   "A": "meta",
+   "B": "grok",
+   "C": "stepfun",
+   "D": "claude",
+   "E": "gemini",
+   "F": "kimi"
+  },
+  "mode": "deep_think_max",
+  "model": "GLM-5.3",
+  "portfolio": {
+   "cash_pct": 35.0,
+   "revise_if": "If Brent breaks back under $95 on confirmed Hormuz normalization, cut BRENT and DXY and deploy cash into SOX and NDX; if the US strikes Iran and VIX clears 25, cut SPX, add gold, and raise cash toward 50.",
+   "risk": "A pre-election de-escalation, a TACO-style Iran deal or sweeping sanctions easing, collapses the oil and dollar premium and reignites the AI trade, leaving this value-and-gold book behind a violent tech-led rally.",
+   "weights_pct": {
+    "BRENT": 10.0,
+    "DJI": 20.0,
+    "DXY": 5.0,
+    "GOLD": 15.0,
+    "SPX": 15.0
+   },
+   "why": "The council takes the room's consensus core - the unanimous Dow and the resilient broad S&P on the out-of-AI rotation, gold as the hedge that pays in both the escalation and stagflation scenarios, and a trimmed 10% Brent stake sized as Hormuz-escalation insurance rather than conviction - while decli"
+  },
+  "sealed_at": "2026-10-20T06:27:29Z",
+  "seen_sha256": "fefc086d3a5fa4958e93179e33680379ba5ca8e1cb87f6927a325dee23acf9e1",
+  "sessions": [
+   "2026-10-20",
+   "2026-10-21"
+  ],
+  "vs": {
+   "talk_minus_council_pp": -0.152,
+   "talk_minus_council_w_pp": -0.152,
+   "talk_minus_equal_pp": -0.263
+  },
+  "week_run": "2026-10-18-radar"
+ },
+ "plan": {
+  "chair": "one seat by rotation (the roster, US and CN in turn; the week number since 2026-10-18 picks the first; a seat with no accepted answer in the last runs is passed over)",
+  "check_sessions": 5,
+  "critiques": "2–3",
+  "not_a_decision": true,
+  "when": "once a week after the radar; each phase one launch in minutes :11–:25 of an hour, ended by :40"
+ },
+ "question": "does a council that reads every sealed portfolio and judges the riskiest bets do better than the simple mean — and would the models have done better had they listened to the critique?",
+ "rules": "talk-1",
+ "summary": {
+  "checked": 0,
+  "confirmed_share": null,
+  "court_minus_keep_pp": -0.221,
+  "critiques": 3,
+  "heed_minus_keep_pp": -0.177,
+  "since_start": {
+   "from": "2026-10-20",
+   "talk_minus_council_pp": -0.152,
+   "talk_minus_council_w_pp": -0.152,
+   "talk_minus_equal_pp": -0.263,
+   "talk_pct": 0.39602999999999167,
+   "to": "2026-10-21"
+  },
+  "verdicts": {
+   "accept": 1,
+   "partly": 0,
+   "reject": 0
+  },
+  "weeks": 1
+ },
+ "version": 1,
+ "weeks": [
+  {
+   "ask_sha256": "1640f5c9427ae5291a2c22737c97935a427dfe7b260bed840dbda8da708ff7b3",
+   "chair": "zai",
+   "chairs": [
+    {
+     "at": "2026-10-20T06:27:29Z",
+     "k": 2,
+     "mode": "deep_think_max",
+     "model": "GLM-5.3",
+     "ok": true,
+     "seat": "zai",
+     "why": []
+    }
+   ],
+   "criticised": [
+    {
+     "court": null,
+     "heed_minus_keep_pp": -0.059,
+     "letter": "B",
+     "seat": "grok"
+    },
+    {
+     "court": {
+      "at": "2026-10-20T07:19:13Z",
+      "court_minus_keep_pp": -0.221,
+      "hold": false,
+      "model": "Claude Opus 5.5",
+      "ok": true,
+      "replies": [
+       {
+        "answer": "Accept: buying at about 11,300 broke my own 10,500 rule, and the tape since the seal sides with the critic. Monday's bounce faded from +3.4% intraday to +1.6% at the close, and Korean chipmakers fell 3-4% overnight as the 10-year went back to 5.14%. 10,500 was where I meant to add, not my only entry, but the sleeve goes to 0% and the cash waits for that line.",
+        "given": null,
+        "id": "c2",
+        "verdict": "accept"
+       }
+      ],
+      "sessions": [
+       "2026-10-20",
+       "2026-10-21"
+      ],
+      "why": []
+     },
+     "heed_minus_keep_pp": -0.296,
+     "letter": "D",
+     "seat": "claude"
+    }
+   ],
+   "critiques": [
+    {
+     "asset": "US10Y",
+     "bet": "15% long-duration Treasury bond fund into a hawkish repricing",
+     "consequence": "IEF's price sits below its first post-seal open after five sessions, with the 10-year yield back through 5.20% as December-hike odds firm.",
+     "expect": "down",
+     "held_pct": 15.0,
+     "id": "c1",
+     "instead_pct": 0.0,
+     "letter": "B",
+     "move_pct": -0.072,
+     "ok": true,
+     "reply": null,
+     "seat": "grok",
+     "sessions": [
+      "2026-10-20",
+      "2026-10-21"
+     ],
+     "status": "pending",
+     "verdict": null,
+     "why": [],
+     "why_risky": "B's own risk note concedes an oil jump lifts yields and sinks the bond fund alongside its equity book, yet it parks 15% in duration with hot September CPI and PPI and a roughly 77% market-implied December hike. The flight-to-quality that bailed IEF out last week is a flow, not a trend, and Friday already showed the 10-year turning back up off 5.11%."
+    },
+    {
+     "asset": "SOX",
+     "bet": "10% in the chip index while it still trades above D's own 10,500 entry line",
+     "consequence": "SOXQ is lower five sessions from the next open and prints a fresh low for the move as the unwind extends.",
+     "expect": "down",
+     "held_pct": 10.0,
+     "id": "c2",
+     "instead_pct": 0.0,
+     "letter": "D",
+     "move_pct": 3.074,
+     "ok": true,
+     "reply": "Accept: buying at about 11,300 broke my own 10,500 rule, and the tape since the seal sides with the critic. Monday's bounce faded from +3.4% intraday to +1.6% at the close, and Korean chipmakers fell 3-4% overnight as the 10-year went back to 5.14%. 10,500 was where I meant to add, not my only entry, but the sleeve goes to 0% and the cash waits for that line.",
+     "seat": "claude",
+     "sessions": [
+      "2026-10-20",
+      "2026-10-21"
+     ],
+     "status": "pending",
+     "verdict": "accept",
+     "why": [],
+     "why_risky": "The AI unwind is worsening, with investors still dumping semis on AI-debt fears, and D is paying for a falling knife it said itself it would only buy at 10,500. With a roughly 77%-priced December hike squeezing the most rate-sensitive index, a dead-cat bounce is the best case."
+    },
+    {
+     "asset": "BRENT",
+     "bet": "zero energy exposure while naming an oil-driven yield rise as its main risk",
+     "consequence": "BNO is higher five sessions from the next open, with Brent holding above $105 as escalation outpaces the emergency releases.",
+     "expect": "up",
+     "held_pct": 0.0,
+     "id": "c3",
+     "instead_pct": 10.0,
+     "letter": "B",
+     "move_pct": -0.755,
+     "ok": true,
+     "reply": null,
+     "seat": "grok",
+     "sessions": [
+      "2026-10-20",
+      "2026-10-21"
+     ],
+     "status": "pending",
+     "verdict": null,
+     "why": [],
+     "why_risky": "B is 85% invested in exactly the pair its own main-risk scenario kills together, equities and bond funds, and holds none of the asset that pays in that scenario. The Hormuz tape is escalating rather than resolving, a struck ship sank, US strike plans were reported, tanker rates hit records, and inventories drew 8.6M barrels, which overwhelms the IEA's 100M-barrel release over a five-session window"
+    }
+   ],
+   "letters": {
+    "A": "meta",
+    "B": "grok",
+    "C": "stepfun",
+    "D": "claude",
+    "E": "gemini",
+    "F": "kimi"
+   },
+   "mode": "deep_think_max",
+   "model": "GLM-5.3",
+   "portfolio": {
+    "cash_pct": 35.0,
+    "revise_if": "If Brent breaks back under $95 on confirmed Hormuz normalization, cut BRENT and DXY and deploy cash into SOX and NDX; if the US strikes Iran and VIX clears 25, cut SPX, add gold, and raise cash toward 50.",
+    "risk": "A pre-election de-escalation, a TACO-style Iran deal or sweeping sanctions easing, collapses the oil and dollar premium and reignites the AI trade, leaving this value-and-gold book behind a violent tech-led rally.",
+    "weights_pct": {
+     "BRENT": 10.0,
+     "DJI": 20.0,
+     "DXY": 5.0,
+     "GOLD": 15.0,
+     "SPX": 15.0
+    },
+    "why": "The council takes the room's consensus core - the unanimous Dow and the resilient broad S&P on the out-of-AI rotation, gold as the hedge that pays in both the escalation and stagflation scenarios, and a trimmed 10% Brent stake sized as Hormuz-escalation insurance rather than conviction - while decli"
+   },
+   "sealed_at": "2026-10-20T06:27:29Z",
+   "seen_sha256": "fefc086d3a5fa4958e93179e33680379ba5ca8e1cb87f6927a325dee23acf9e1",
+   "sessions": [
+    "2026-10-20",
+    "2026-10-21"
+   ],
+   "vs": {
+    "talk_minus_council_pp": -0.152,
+    "talk_minus_council_w_pp": -0.152,
+    "talk_minus_equal_pp": -0.263
+   },
+   "week_run": "2026-10-18-radar"
+  }
+ ]
+}

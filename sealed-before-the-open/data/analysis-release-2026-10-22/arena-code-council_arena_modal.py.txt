@@ -1,0 +1,676 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import re
+import threading
+import time
+
+try:
+    from engine import council as C
+    from engine import council_arena as AR
+except ImportError:
+    import council as C
+    import council_arena as AR
+
+RULES = 'mod-1'
+FROM = '2026-10-20'
+SETTINGS = os.path.join(C.ENGINE_DIR, 'council-modal.json')
+DEFAULTS = {'enabled': False, 'seats': ['chatgpt', 'claude', 'grok', 'kimi', 'mimo'], 'seats_max': 3, 'kinds': ['am', 'eve', 'btc', 'radar'],
+            'max_age_h': 20, 'min_secs': 420, 'every_s': 1800, 'start_minutes': [11, 25], 'hard_end_minute': 40,
+            'tries': 2, 'last_runs': 3,
+
+            'blocked': [[[1, 2, 3, 4, 5], '06:30', '10:00'], [[6], '08:30', '11:00'], [[7], '17:00', '19:30']]}
+KIND = 'portfolio_mod2'
+PREFIX = '_mod2:'
+ROUTES = ('web', 'cli')
+FILE = 'arena-modalities.json'
+PIDS = ('guard.pid', 'repeats.pid', 'intraday.pid', 'sp100.pid', 'talk.pid', 'modal.pid', 'roles.pid', 'oldver.pid', 'legal-web.pid')
+NOT_SAME = {'gemini': 'its web is Gemini 4 Argon, its command line Gemini 3.8 Flash — two models, not two modes of one'}
+MODE_WORDS = re.compile(r'\b(max|xhigh|extra high|high|medium|thinking|expert|pro|deep ?think|reasoning)\b', re.I)
+
+def settings():
+    s = dict(DEFAULTS)
+    got = C.read_json(SETTINGS, {})
+    if isinstance(got, dict):
+        s.update({k: v for k, v in got.items() if k in DEFAULTS})
+    return s
+
+def state_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'modal.json')
+
+def pid_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'modal.pid')
+
+def _rp():
+    try:
+        from engine import council_arena_repeats as RP
+    except ImportError:
+        import council_arena_repeats as RP
+    return RP
+
+def _ru():
+    try:
+        from engine import council_runs as RU
+    except ImportError:
+        import council_runs as RU
+    return RU
+
+def _k():
+    try:
+        from engine import council_kick as K
+    except ImportError:
+        import council_kick as K
+    return K
+
+def say(line, issues_dir=C.ISSUES_DIR):
+    C.log(line, issues_dir)
+    return line
+
+def issue_run(issues_dir=C.ISSUES_DIR, now=None, s=None):
+    s = s or settings()
+    kinds = '|'.join(re.escape(k) for k in s['kinds'])
+    try:
+        names = sorted(x for x in os.listdir(C.root(issues_dir)) if re.match(rf'^\d{{4}}-\d{{2}}-\d{{2}}-({kinds})$', x))
+    except OSError:
+        return None
+    t = (now or C.now_utc()).timestamp()
+    for rid in reversed(names):
+        if rid[:10] < FROM:
+            return None
+        iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+        seal = iss.get('seal') if isinstance(iss.get('seal'), dict) else {}
+        if not iss.get('answers') or not seal:
+            continue
+        at = C._ts(seal.get('at')) or 0
+        return rid if at and t - at <= float(s['max_age_h']) * 3600 else None
+    return None
+
+def blocked(t, s=None):
+    s = s or settings()
+    hm = f'{t.hour:02d}:{t.minute:02d}'
+    return any(t.isoweekday() in days and lo <= hm < hi for days, lo, hi in s.get('blocked') or [])
+
+def own_pid_free(alive=None):
+    base = alive or _k().alive
+    return lambda p: bool(base(p)) and int((C.read_json(p, {}) or {}).get('pid') or 0) != os.getpid()
+
+def busy(issues_dir, alive):
+    try:
+        runs = sorted(x for x in os.listdir(C.root(issues_dir)) if x[:4].isdigit())[-6:]
+    except OSError:
+        runs = []
+    for r in runs:
+        if alive(os.path.join(C.run_dir(r, issues_dir), 'run.pid')):
+            return f'идёт выпуск {r}'
+    for f in PIDS:
+        if alive(os.path.join(C.root(issues_dir), f)):
+            return f'жив {f}'
+    return ''
+
+def due(now=None, issues_dir=C.ISSUES_DIR, alive=None, due_run=None):
+    return _due(now, issues_dir, alive, due_run)[0]
+
+def _due(now, issues_dir, alive, due_run):
+    s = settings()
+    if not s.get('enabled'):
+        return None, 'выключено в council-modal.json'
+    if not AR.A():
+        return None, 'нет лиги'
+    t = (now or C.now_utc()).astimezone(C.zone())
+    lo, hi = s['start_minutes']
+    if not lo <= t.minute <= hi:
+        return None, f'минута :{t.minute:02d} вне :{lo}–:{hi}'
+    if blocked(t, s):
+        return None, 'утро выпуска / радар'
+    rid = issue_run(issues_dir, now, s)
+    if not rid:
+        return None, 'нет свежего готового выпуска'
+    st = (C.read_json(state_path(issues_dir), {}) or {}).get('runs', {}).get(rid) or {}
+    if st.get('done') or len(st.get('rounds') or []) >= s['tries']:
+        return None, f'{rid}: сделано'
+    if time.time() - float(st.get('at') or 0) < s['every_s']:
+        return None, f'{rid}: рано после прошлого раунда'
+    why = busy(issues_dir, alive or _k().alive)
+    if why:
+        return None, why
+    if (due_run or _k().due_run)(now, issues_dir):
+        return None, 'выпуск по расписанию'
+    return (rid, len(st.get('rounds') or []) + 1), ''
+
+def secs_left(t, s=None):
+    s = s or settings()
+    end = t.replace(minute=s['hard_end_minute'], second=0, microsecond=0)
+    return int(max(0, (end - t).total_seconds()))
+
+def answer_line(book, rid, seat):
+    xs = [r for r in book if r.get('kind') == 'answer' and r.get('run_id') == rid and r.get('seat') == seat]
+    return max(xs, key=lambda r: (r.get('booked_at') or r.get('at') or '', r.get('n') or 0)) if xs else None
+
+def first_route(rid, seat, issues_dir=C.ISSUES_DIR):
+    folder = C.run_dir(rid, issues_dir)
+    m = ((C.read_json(os.path.join(folder, 'issue.json'), {}) or {}).get('metas') or {}).get(seat) or {}
+    if m.get('via') in ROUTES:
+        return m['via']
+    pr = ((C.read_json(os.path.join(folder, 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {}
+    if pr.get('via') == 'web' or pr.get('web_fallback'):
+        return 'web'
+    RU = _ru()
+    return 'cli' if seat in RU.CLI_MODEL and seat not in RU.WEB_FIRST else 'web'
+
+def has_route(seat, route, scfg=None):
+    if route == 'cli':
+        return seat in _ru().CLI_MODEL
+    scfg = scfg if scfg is not None else (C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {})
+    return isinstance((scfg.get('seats') or {}).get(seat), dict)
+
+CUT_RE = re.compile(r'не успел|timeout|timed out', re.I)
+SLACK_S = 5
+LIMIT_RE = _rp().QUOTA_RE
+CLI_WORDS = re.compile(r'codex|\bcli\b|claude|grok2?:|kimi2?:|mimo:|gemini2?:|agy|час не пробуем', re.I)
+
+def sent_copy(folder, seat, t_ans):
+    try:
+        names = [x for x in os.listdir(folder) if x == f'council-{seat}.md' or (x.startswith(f'council-{seat}.') and x.endswith('.prompt.md'))]
+    except OSError:
+        return None, None
+    best = None
+    for n in names:
+        mt = os.path.getmtime(os.path.join(folder, n))
+        if t_ans and mt <= t_ans + SLACK_S and (best is None or mt > best[0]):
+            best = (mt, n)
+    if not best:
+        return None, None
+    with open(os.path.join(folder, best[1]), 'rb') as f:
+        raw = f.read()
+    return (raw, best[1]) if raw.strip() else (None, None)
+
+def saved_question(rid, seat, issues_dir=C.ISSUES_DIR, book=None, meta=None):
+    folder = C.run_dir(rid, issues_dir)
+    iss = C.read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    line = answer_line(C.read_jsonl(C.book_path(issues_dir)) if book is None else book, rid, seat) or {}
+    t_ans = C._ts(line.get('at')) or 0
+    want = line.get('own_sha256')
+    meta = meta if meta is not None else {}
+    raw, name = sent_copy(folder, seat, t_ans)
+    if raw is not None:
+        own_ok = None
+        if want:
+            try:
+                with open(os.path.join(folder, f'own-{seat}.md'), 'rb') as f:
+                    ob = f.read()
+                own_ok = hashlib.sha256(ob).hexdigest() == want and ob in raw
+            except OSError:
+                own_ok = False
+        meta.update(source='sent_copy', file=name, issue_ask_sha256=iss.get('ask_sha256'), own_in_copy=own_ok)
+        return raw.decode('utf-8'), hashlib.sha256(raw).hexdigest(), want, ''
+    p = os.path.join(folder, 'ask.md')
+    try:
+        with open(p, 'rb') as f:
+            raw = f.read()
+    except OSError:
+        return None, None, None, 'no saved question of the issue'
+    if t_ans and os.path.getmtime(p) > t_ans + SLACK_S:
+        return None, None, None, 'question rewritten by a second try after the answer, no copy of what was sent'
+    sha = hashlib.sha256(raw).hexdigest()
+    if not iss.get('ask_sha256') or sha != iss['ask_sha256']:
+        return None, None, None, 'saved question does not match the issue'
+    text = raw.decode('utf-8')
+    meta.update(source='ask_md', file='ask.md', issue_ask_sha256=sha)
+    if not want:
+        if os.path.exists(os.path.join(folder, f'own-{seat}.md')):
+            return None, None, None, 'own part saved but not sealed in the book'
+        return text, sha, None, ''
+    try:
+        with open(os.path.join(folder, f'own-{seat}.md'), 'rb') as f:
+            ob = f.read()
+    except OSError:
+        return None, None, None, 'no saved own part of the question'
+    if hashlib.sha256(ob).hexdigest() != want:
+        return None, None, None, 'saved own part does not match the book'
+    note = _ru().OWN_NOTE
+    if note not in text:
+        return None, None, None, 'saved question has no place for the own part'
+    out = text.replace(note, ob.decode('utf-8'), 1)
+    return out, hashlib.sha256(out.encode('utf-8')).hexdigest(), want, ''
+
+def route_limits(issues_dir, rid, s=None, book=None):
+    s = s or settings()
+    RP = _rp()
+    book = C.read_jsonl(C.book_path(issues_dir)) if book is None else book
+    runs = sorted(set(RP.recent_runs(issues_dir, s['last_runs'])) | {rid})
+    last_ok = {}
+    for r in book:
+        if not r.get('seat') or not (r.get('portfolio') or {}).get('ok'):
+            continue
+        if r.get('kind') == 'answer' and r.get('run_id'):
+            way = first_route(r['run_id'], r['seat'], issues_dir)
+        elif r.get('kind') == KIND:
+            way = (r.get('second') or {}).get('route')
+        elif r.get('kind') == 'portfolio_role':
+            way = (r.get('route') or {}).get('got')
+        else:
+            continue
+        k_ = (r['seat'], way)
+        last_ok[k_] = max(last_ok.get(k_, 0), C._ts(r.get('at')) or 0)
+    out = {}
+
+    def put(seat, way, why, t):
+        if way == '?' or t > last_ok.get((seat, way), 0):
+            out.setdefault(seat, {}).setdefault(way, str(why)[:120])
+    for r_ in runs:
+        base = C.run_dir(r_, issues_dir)
+        subs = [''] + [os.path.join(d, x) for d in ('bench', 'closed-book', 'repeats', 'modal', 'roles') if os.path.isdir(os.path.join(base, d))
+                       for x in [''] + sorted(y for y in os.listdir(os.path.join(base, d)) if os.path.isdir(os.path.join(base, d, y)))]
+        for sub in subs:
+            wanted = (C.read_json(os.path.join(base, sub, 'route.json'), {}) or {}).get('wanted') or {}
+            for fn in ('progress.json', 'misses.json'):
+                p = os.path.join(base, sub, fn)
+                try:
+                    mt = os.path.getmtime(p)
+                except OSError:
+                    continue
+                st = C.read_json(p, {}) or {}
+                for seat, v in ((st.get('seats') if fn == 'progress.json' else st) or {}).items():
+                    if not isinstance(v, dict):
+                        continue
+                    t = C._ts(v.get('at')) or mt
+                    fb, ww, why = str(v.get('web_fallback') or ''), str(v.get('web_why') or ''), str(v.get('why') or '')
+                    if LIMIT_RE.search(fb):
+                        put(seat, 'cli', fb, t)
+                    if v.get('state') == 'answered':
+                        continue
+                    if LIMIT_RE.search(ww):
+                        put(seat, 'web', ww, t)
+                    if not LIMIT_RE.search(why):
+                        continue
+                    if seat in wanted:
+                        put(seat, wanted[seat], why, t)
+                    elif why.startswith('CLI:'):
+                        c_, _, w_ = why[4:].partition('; web:')
+                        if LIMIT_RE.search(c_):
+                            put(seat, 'cli', c_.strip(), t)
+                        if LIMIT_RE.search(w_):
+                            put(seat, 'web', w_.strip(), t)
+                    elif v.get('via') == 'web':
+                        put(seat, 'web', why, t)
+                    elif CLI_WORDS.search(why):
+                        put(seat, 'cli', why, t)
+                    else:
+                        put(seat, '?', why, t)
+    return out
+
+def pick(rid, issues_dir=C.ISSUES_DIR, s=None, now=None):
+    s = s or settings()
+    book = C.read_jsonl(C.book_path(issues_dir))
+    done = {r.get('seat') for r in book if r.get('kind') == KIND and r.get('issue_run') == rid and r.get('route_ok')}
+    iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    try:
+        from engine import council_arena_cb as CB
+    except ImportError:
+        import council_arena_cb as CB
+    lim = route_limits(issues_dir, rid, s, book)
+    out, skipped = [], {}
+    for seat in s['seats']:
+        if seat in done:
+            continue
+        if seat not in (iss.get('answers') or {}):
+            skipped[seat] = 'did not answer the issue'
+            continue
+        if seat in NOT_SAME:
+            skipped[seat] = 'not one model: ' + NOT_SAME[seat]
+            continue
+        ln = answer_line(book, rid, seat)
+        if not ln or not (ln.get('portfolio') or {}).get('ok'):
+            skipped[seat] = 'no accepted decision in the issue'
+            continue
+        r1 = first_route(rid, seat, issues_dir)
+        r2 = 'cli' if r1 == 'web' else 'web'
+        if not has_route(seat, r2, scfg):
+            skipped[seat] = f'no {r2} way'
+            continue
+        q = CB.quota_skip(seat, rid, issues_dir, now)
+        if q:
+            skipped[seat] = q
+            continue
+        way = r2 if r2 in (lim.get(seat) or {}) else '?' if '?' in (lim.get(seat) or {}) else None
+        if way:
+            skipped[seat] = f'limit ({way}): {lim[seat][way]}'
+            continue
+        why = saved_question(rid, seat, issues_dir, book)[3]
+        if why:
+            skipped[seat] = why
+            continue
+        out.append({'seat': seat, 'first': r1, 'second': r2})
+    return out[:int(s['seats_max'])], skipped
+
+def same_model(a, b):
+    f = lambda x: re.sub(r'\s+', ' ', MODE_WORDS.sub('', str(x or '').split(' · ')[0])).strip().lower()
+    return (f(a) == f(b)) if f(a) and f(b) else None
+
+def ask_round(rid, k, seats, D, brain_of, web, folder, issues_dir=C.ISSUES_DIR, secs=900, ask_all=None, labels=None):
+    RU = _ru()
+    sub = os.path.join(folder, 'modal', f'k{k}')
+    os.makedirs(sub, exist_ok=True)
+    book = C.read_jsonl(C.book_path(issues_dir))
+    iss = C.read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    roster = iss.get('roster') or {}
+    qs, shas, owns, miss0, srcs = {}, {}, {}, {}, {}
+    for x in seats:
+        srcs[x['seat']] = {}
+        qs[x['seat']], shas[x['seat']], owns[x['seat']], why0 = saved_question(rid, x['seat'], issues_dir, book, srcs[x['seat']])
+        if why0:
+            miss0[x['seat']] = why0
+        else:
+            with open(os.path.join(sub, f'ask-{x["seat"]}-{shas[x["seat"]][:12]}.md'), 'w', encoding='utf-8') as f:
+                f.write(qs[x['seat']])
+    seats = [x for x in seats if x['seat'] not in miss0]
+    if not seats:
+        return [], miss0
+    route = {x['seat']: x['second'] for x in seats}
+    used_web = set()
+
+    def web2(seat, text, name, folder_, secs_, required):
+        if route.get(seat) != 'web':
+            return None, 'второй режим — только командная строка'
+        if web is None:
+            return None, 'нет браузера'
+        d_, w_ = web(seat, text, name, folder_, secs_, required)
+        if d_:
+            used_web.add(seat)
+        return d_, w_
+    part = {side: [x for x in (roster.get(side) or []) if x in route] for side in ('US', 'CN')}
+    part['US'] += [x for x in route if not any(x in v for v in part.values())]
+    cli = D.ratings.CLI
+    saved = dict(cli)
+    for x, r in route.items():
+        if r == 'cli':
+            cli[x] = dict(D.ratings.SEATS).get(x)
+        else:
+            cli.pop(x, None)
+    cli_at_ask = {x for x in route if x in cli}
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    t_ask = C.iso(C.now_utc())
+    try:
+        got, why = (ask_all or D.ratings._all_ten)(brain_of(D, secs), 'council-mod2', lambda seat: qs[seat], sub, secs, ('portfolio',), part, web2)
+    finally:
+        cli.clear()
+        cli.update(saved)
+    out = []
+    for seat, data in (got or {}).items():
+        if seat not in route or not isinstance(data, dict):
+            continue
+        pf = AR.clean_portfolio(data['portfolio']) if isinstance(data.get('portfolio'), dict) else AR.FEED.bad_shape(data, 'portfolio')
+        if not pf:
+            continue
+        pf['rules'] = AR.RULES
+        C.write_json(os.path.join(sub, f'answer-{seat}.json'), data)
+        via = 'web' if seat in used_web else 'cli' if seat in cli_at_ask else 'unknown'
+        sm_ = RU.seat_meta(D, scfg, seat, labels or {}, via == 'web', folder=sub)
+        want_mode, mm_ = sm_.get('mode'), None
+        if via == 'web':
+            sm_['mode'] = RU.receipt_mode(sub, seat, sm_.get('mode'))
+            mm_ = RU.max_missed(want_mode, sm_['mode'])
+            if mm_:
+                C.log(f'{rid}: {seat}: максимум не встал — нужен {mm_["want"]}, на сайте {mm_["got"]} (внутри; в книге не пишем)', issues_dir)
+            sm_['model'] = RU.receipt_model(sub, seat) or sm_.get('model')
+        ln = answer_line(book, rid, seat) or {}
+        r1 = next(x['first'] for x in seats if x['seat'] == seat)
+        ans_ = (((C.read_json(os.path.join(sub, 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {}).get('at')
+        D.seals.append(C.book_path(issues_dir), {
+            'kind': KIND, 'issue_run': rid, 'k': k, 'seat': seat, 'at': C.iso(C.now_utc()), 'rules': RULES, 'portfolio': pf,
+            'side': next((x for x, v in part.items() if seat in v and x in (roster or {})), None),
+            'first': {'route': r1, 'model': ln.get('model'), 'mode': ln.get('mode'), 'n': ln.get('n'), 'at': ln.get('at')},
+
+            'second': {'route': via, 'wanted': route[seat], 'model': sm_.get('model'), 'mode': sm_.get('mode'),
+
+                       'mode_from': 'receipt'},
+            'ask_source': srcs.get(seat) or {},
+            'route_ok': via == route[seat] and via != r1, 'same_model': same_model(ln.get('model'), sm_.get('model')),
+            'ask_sha256': shas.get(seat), 'own_sha256': owns.get(seat), **({'answered_at': ans_} if ans_ and str(ans_) >= t_ask else {})},
+            same=lambda r, s_=seat: r.get('kind') == KIND and r.get('issue_run') == rid and r.get('k') == k and r.get('seat') == s_,
+            name='daily/council/book.jsonl')
+        out.append(seat)
+    miss = {**miss0, **{x: str((why or {}).get(x) or 'no_answer')[:200] for x in route if x not in out}}
+    C.write_json(os.path.join(sub, 'misses.json'), {x: dict({'why': w, 'at': t_ask, 'secs': secs, 'way': route.get(x)},
+                                                           **({'cut': True} if CUT_RE.search(w) else {})) for x, w in miss.items()})
+    C.write_json(os.path.join(sub, 'route.json'), {'wanted': route, 'cli_at_ask': sorted(cli_at_ask), 'web_answered': sorted(used_web), 'at': t_ask})
+    return out, miss
+
+def live_ask(rid, k, seats, secs, issues_dir=C.ISSUES_DIR):
+    RU = _ru()
+    try:
+        from engine import modes
+    except ImportError:
+        import modes
+    D = C.dl()
+    dcfg = D.load_config()
+    scfg = C.read_json(os.path.join(RU.ENGINE_DIR, 'seats.json'), {}) or {}
+    folder = C.run_dir(rid, issues_dir)
+    sub = os.path.join(folder, 'modal')
+    os.makedirs(sub, exist_ok=True)
+    with modes.market_max(rid, scfg, issues_dir, sub, D) as mcfg:
+        _, labels = modes.overlay(scfg)
+        web = RU.web_asker(D, dcfg, mcfg, sub, {'lock': threading.Lock()})
+        try:
+            return ask_round(rid, k, seats, D, RU.MaxBrain, web, folder, issues_dir, secs, labels=labels)
+        finally:
+            try:
+                D.pool.release()
+            except Exception:
+                pass
+
+def run(issues_dir=C.ISSUES_DIR, now=None, ask=None, alive=None, due_run=None):
+    now = now or C.now_utc()
+    s = settings()
+    d, why = _due(now, issues_dir, own_pid_free(alive), due_run)
+    if not d:
+        return say('две модальности: не сейчас — ' + why, issues_dir)
+    rid, k = d
+    secs = secs_left(now.astimezone(C.zone()), s)
+    if secs < s['min_secs']:
+        return say(f'две модальности: до конца окна {secs} с — рано', issues_dir)
+    seats, skipped = pick(rid, issues_dir, s, now)
+    for x, w in skipped.items():
+        say(f'две модальности {rid}: пропуск {x} — {w}', issues_dir)
+    allst = C.read_json(state_path(issues_dir), {}) or {}
+    st = (allst.setdefault('runs', {})).setdefault(rid, {'rounds': [], 'started_at': C.iso(now), 'rules': RULES})
+    st['at'] = time.time()
+    C.write_json(state_path(issues_dir), allst)
+    if not seats:
+        st['rounds'].append({'k': k, 'at': C.iso(now), 'asked': [], 'answered': [], 'skipped': skipped, 'why': 'no seat to ask'})
+        st['done'] = True
+        C.write_json(state_path(issues_dir), allst)
+        return say(f'две модальности {rid}: некого спрашивать; пропущены: ' + json.dumps(skipped, ensure_ascii=False), issues_dir)
+    try:
+        answered, miss = (ask or live_ask)(rid, k, seats, secs, issues_dir)
+    except Exception as e:
+        answered, miss = [], {'_': f'{type(e).__name__}: {e}'}
+    allst = C.read_json(state_path(issues_dir), {}) or allst
+    st = allst.setdefault('runs', {}).setdefault(rid, st)
+    st.setdefault('rounds', []).append({'k': k, 'at': C.iso(now), 'asked': [dict(x) for x in seats], 'answered': answered, 'missed': miss,
+                                        'skipped': skipped, 'secs': secs, 'cut': sorted(x for x, w in miss.items() if CUT_RE.search(str(w)))})
+    st['done'] = not miss or len(st['rounds']) >= s['tries']
+    st['at'] = time.time()
+    C.write_json(state_path(issues_dir), allst)
+    return say(f'две модальности {rid} #{k}: спросили {[x["seat"] + ":" + x["second"] for x in seats]}, ответили {answered}'
+               + (f'; нет: {miss}' if miss else ''), issues_dir)
+
+def account(seat, route):
+    return f'{PREFIX}{seat}:{route}'
+
+def _weights(pf, held, codes):
+    if pf.get('hold'):
+        return {k: float(v) for k, v in (held or {}).items() if k in codes and v}
+    return {k: float(v) for k, v in (pf.get('weights') or {}).items() if k in codes}
+
+def shadow_targets(sd, prev, books, issues_dir=C.ISSUES_DIR, book=None):
+    z = C.zone()
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=z).timestamp())
+    lo = int(datetime.datetime(prev.year, prev.month, prev.day, 9, 30, tzinfo=z).timestamp()) if prev else 0
+    book = C.read_jsonl(C.book_path(issues_dir)) if book is None else book
+    codes = set((AR.A().get('instruments') or {}))
+    by_n = {r.get('n'): r for r in book if r.get('kind') == 'answer' and r.get('n') is not None}
+    out, last = {}, {}
+    for r in book:
+        if r.get('kind') == KIND and r.get('route_ok') and r.get('same_model') is True and (r.get('portfolio') or {}).get('ok') \
+                and lo < (C._ts(r.get('at')) or 0) <= t_open:
+            if r.get('seat') not in last or (r.get('at') or '') >= (last[r['seat']].get('at') or ''):
+                last[r['seat']] = r
+    for seat, r in last.items():
+        a1 = by_n.get((r.get('first') or {}).get('n')) or answer_line(book, r.get('issue_run'), seat)
+        if not a1 or not (a1.get('portfolio') or {}).get('ok'):
+            continue
+        r1, r2 = (r.get('first') or {}).get('route'), (r.get('second') or {}).get('route')
+        if r1 not in ROUTES or r2 not in ROUTES or r1 == r2:
+            continue
+        held = ((books or {}).get(seat) or {}).get('now_w') or {}
+        out[account(seat, r1)] = _weights(a1['portfolio'], held, codes)
+        out[account(seat, r2)] = _weights(r['portfolio'], held, codes)
+    for k in books or {}:
+        if k.startswith(PREFIX) and k not in out:
+            out[k] = None
+    return out
+
+def distance(a, b):
+    ks = set(a) | set(b)
+    ca, cb = 1 - sum(a.values()), 1 - sum(b.values())
+    return round(0.5 * (sum(abs(a.get(k, 0) - b.get(k, 0)) for k in ks) + abs(ca - cb)), 4)
+
+def _first_open_after(at, sessions):
+    t = C._ts(at) or 0
+    for sd in sessions:
+        d = datetime.date.fromisoformat(sd)
+        if int(datetime.datetime(d.year, d.month, d.day, 9, 30, tzinfo=C.zone()).timestamp()) >= t:
+            return sd
+    return None
+
+def _ret(b, d0, start):
+    h = [x for x in (b.get('history') or []) if x[0] >= d0]
+    return round(100 * (h[-1][1] / start - 1), 3) if h else None
+
+def pair_rows(book, st):
+    codes = set((AR.A().get('instruments') or {}))
+    by_n = {r.get('n'): r for r in book if r.get('kind') == 'answer' and r.get('n') is not None}
+    lines = {}
+    for r in book:
+        if r.get('kind') == KIND:
+            lines[(r.get('issue_run'), r.get('seat'))] = r
+    sessions = st.get('sessions') or []
+    out = []
+    for (rid, seat), r in sorted(lines.items(), key=lambda kv: (kv[0][0] or '', kv[0][1] or '')):
+        a1 = by_n.get((r.get('first') or {}).get('n')) or answer_line(book, rid, seat) or {}
+        p1, p2 = a1.get('portfolio') or {}, r.get('portfolio') or {}
+        w1, w2 = _weights(p1, {}, codes), _weights(p2, {}, codes)
+        ok = bool(r.get('route_ok') and r.get('same_model') is True and p1.get('ok') and p2.get('ok'))
+        h1, h2 = bool(p1.get('hold')), bool(p2.get('hold'))
+        dist = (0.0 if h1 and h2 else None if h1 or h2 else distance(w1, w2)) if p1.get('ok') and p2.get('ok') else None
+        f, s2 = r.get('first') or {}, r.get('second') or {}
+        sess = _first_open_after(r.get('at'), sessions) if ok else None
+        lag = (C._ts(r.get('answered_at') or r.get('at')) or 0) - (C._ts(f.get('at') or a1.get('at')) or 0)
+        out.append({'issue_run': rid, 'seat': seat, 'k': r.get('k'), 'counted': ok, 'session': sess,
+                    'why_not': None if ok else ('the second way was not the one asked' if not r.get('route_ok') else
+                                                'another model answered the second way' if r.get('same_model') is False else
+                                                'the model of one way is not named' if r.get('same_model') is not True else 'a portfolio refused by the rules'),
+                    'same_model': r.get('same_model'), 'lag_min': round(lag / 60, 1) if lag else None,
+                    'first': {'route': f.get('route'), 'model': f.get('model'), 'mode': f.get('mode'), 'hold': h1, 'ok': bool(p1.get('ok')),
+                              'weights_pp': None if h1 else {c: round(100 * v, 2) for c, v in sorted(w1.items())}},
+                    'second': {'route': s2.get('route'), 'wanted': s2.get('wanted'), 'model': s2.get('model'), 'mode': s2.get('mode'),
+                               'hold': h2, 'ok': bool(p2.get('ok')), 'why': list(p2.get('why') or []),
+                               'weights_pp': None if h2 else {c: round(100 * v, 2) for c, v in sorted(w2.items())}},
+                    'distance': dist, 'only_first': [] if h1 or h2 else sorted(set(w1) - set(w2)),
+                    'only_second': [] if h1 or h2 else sorted(set(w2) - set(w1)), 'hold_differs': h1 != h2})
+    return out
+
+def _mean(xs):
+    xs = [x for x in xs if x is not None]
+    return round(sum(xs) / len(xs), 4) if xs else None
+
+def build(issues_dir=C.ISSUES_DIR):
+    s = settings()
+    book = C.read_jsonl(C.book_path(issues_dir))
+    st = C.read_json(AR.arena_path(issues_dir), {}) or {}
+    start = float(AR.A().get('start_usd', 100000))
+    pairs = pair_rows(book, st)
+    books = st.get('books') or {}
+    models = []
+    for seat in sorted({p['seat'] for p in pairs}):
+        acc = {}
+        for route in ROUTES:
+            b = books.get(account(seat, route))
+            if b:
+                acc[route] = {'account': account(seat, route), 'start': b.get('start'), 'value': round(float(b.get('value') or 0), 2),
+                              'sessions': len(b.get('history') or []), 'weights_pp': {c: round(100 * v, 2) for c, v in (b.get('weights') or {}).items()},
+                              'history': [[x[0], round(x[1], 2)] for x in (b.get('history') or [])]}
+        both = acc.get('web') and acc.get('cli')
+        d0 = max(acc['web']['start'], acc['cli']['start']) if both and acc['web']['start'] and acc['cli']['start'] else None
+        rw = _ret(books[account(seat, 'web')], d0, start) if both and d0 else None
+        rc = _ret(books[account(seat, 'cli')], d0, start) if both and d0 else None
+        mine = [p for p in pairs if p['seat'] == seat]
+        models.append({'seat': seat, 'name': (st.get('names') or {}).get(seat) or seat, 'pairs': len(mine),
+                       'counted': sum(1 for p in mine if p['counted']), 'mean_distance': _mean([p['distance'] for p in mine]),
+                       'same_model': all(p['same_model'] is True for p in mine),
+                        'accounts': acc,
+                       'web_minus_cli_usd': round(acc['web']['value'] - acc['cli']['value'], 2) if both else None,
+                       'web_minus_cli_pp': round(rw - rc, 3) if rw is not None and rc is not None else None, 'since': d0})
+    counted = [p for p in pairs if p['counted']]
+    return {'version': 1, 'kind': 'arena-modalities', 'rules': RULES, 'from': FROM, 'enabled': bool(s.get('enabled')),
+            'question': 'does one model decide differently — and earn differently — when the same portfolio question is asked on its website '
+                        'and on its command line, both at their maximum?',
+            'plan': {'seats': list(s['seats']), 'seats_max': s['seats_max'], 'not_taken': dict(NOT_SAME), 'issues': list(s['kinds']),
+                     'when': 'after an issue is answered and sealed, in minutes :11–:25 of an hour, ended by :40; '
+                             f'{s["tries"]} rounds an issue at most', 'not_a_decision': True,
+                     'routes': 'web = the model\'s website on a paid account (the browser), its maximum mode; cli = its command '
+                               'line (the vendors\' command-line tools), its maximum effort'},
+            'formulas': {'distance': 'half the sum of |Δweight| over the markets with the cash: 0 = the same portfolio, 1 = nothing in common; '
+                                     'both «hold» = 0, one «hold» = none (hold_differs)',
+                         'accounts': '_mod2:<model>:web and _mod2:<model>:cli: at the first open after a second-mode answer is sealed both trade '
+                                     '— the issue\'s decision in the account of its way, the second-mode answer in the other; between the pairs '
+                                     'they hold; each from its own $100,000; a «hold» = the weights the model\'s own account holds then',
+                         'web_minus_cli_pp': 'the web account\'s return minus the command line\'s over the same sessions (from the later start '
+                                             'of the two), p.p.',
+                         'lag_min': 'the minutes between the issue\'s answer and the second-mode answer (the question is the same; the news '
+                                    'may not be)'},
+            'pairs': pairs, 'models': models,
+            'summary': {'pairs': len(pairs), 'counted': len(counted), 'models': len(models),
+                        'mean_distance': _mean([p['distance'] for p in counted]),
+                        'hold_differs_share': round(sum(1 for p in counted if p['hold_differs']) / len(counted), 3) if counted else None,
+                        'web_minus_cli_pp': _mean([m['web_minus_cli_pp'] for m in models]),
+                        'web_minus_cli_usd': _mean([m['web_minus_cli_usd'] for m in models])}}
+
+def write(site_dir, issues_dir=C.ISSUES_DIR):
+    try:
+        from engine import council_public as PUB
+    except ImportError:
+        import council_public as PUB
+    p = os.path.join(site_dir, 'api', 'v1', FILE)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(PUB.scrub(build(issues_dir)), f, ensure_ascii=False, indent=1, sort_keys=True, allow_nan=False)
+    os.replace(tmp, p)
+    return p
+
+def protocol_block():
+    s = settings()
+    return {'version': RULES, 'from': FROM,
+            'history': [{'version': RULES, 'from': FROM, 'what': 'two modalities of one model: after an issue, the same question word for word '
+                         'asked of 2–3 models in their other way (the website against the command line, both at their maximum); the answer '
+                         'sealed as `portfolio_mod2`, never a decision of the league; two shadow accounts per model (_mod2:<model>:web, '
+                         '_mod2:<model>:cli) trade both answers at the same open; the numbers in api/v1/arena-modalities.json'}],
+            'seats': list(s['seats']), 'seats_max': s['seats_max'], 'not_taken': dict(NOT_SAME), 'switch': 'engine/council-modal.json (`enabled`)',
+            'windows': 'a round starts in minutes :11–:25 of an hour and ends by :40; never in :41–:54 (the repeat ask) or :54–:10 (the publish); '
+                       'never on the issues\' mornings, beside a run, the guardian, a repeat, the talk, the S&P 100 or the intraday round',
+            'limits': 'a seat whose main-league decision is refused, or with no accepted answer on the way it would be asked, '
+                      'is passed over and keeps its positions',
+            'pairs': 'a pair is counted and trades its two accounts only when both ways name the same model (the mode words aside); '
+                     'with another or an unnamed model the pair stays in the numbers, not counted, and both accounts keep their positions',
+            'question': 'the copy of what was sent to the seat (its command line\'s task file, written before its answer); with none — ask.md '
+                        'and its own part, only when not rewritten after the answer',
+            'time': 'the whole time to :40 (no other cap); a seat cut by it is written `cut` in misses.json and the round',
+            'book': 'kind `portfolio_mod2` {issue_run, k, seat, portfolio, first {route, model, mode, n}, second {route, wanted, model, mode}, '
+                    'route_ok, same_model, ask_sha256, own_sha256}; no run_id',
+            'numbers': 'api/v1/' + FILE}

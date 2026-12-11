@@ -1,0 +1,528 @@
+{
+ "assets": {
+  "BRENT": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 191,
+     "n": 2515,
+     "n_ex_draw": 2324,
+     "n_independent": 2515,
+     "p_up": 0.524851,
+     "p_up_ex_draw": 0.538726,
+     "up": 1320
+    },
+    "1m": {
+     "draws": 155,
+     "n": 2495,
+     "n_ex_draw": 2340,
+     "n_independent": 118,
+     "p_up": 0.552705,
+     "p_up_ex_draw": 0.55812,
+     "up": 1379
+    },
+    "1w": {
+     "draws": 172,
+     "n": 2511,
+     "n_ex_draw": 2339,
+     "n_independent": 502,
+     "p_up": 0.547192,
+     "p_up_ex_draw": 0.553228,
+     "up": 1374
+    },
+    "6m": {
+     "draws": 132,
+     "n": 2390,
+     "n_ex_draw": 2258,
+     "n_independent": 18,
+     "p_up": 0.526778,
+     "p_up_ex_draw": 0.529672,
+     "up": 1259
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "BZ=F"
+  },
+  "BTC": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 344,
+     "n": 3653,
+     "n_ex_draw": 3309,
+     "n_independent": 3653,
+     "p_up": 0.528333,
+     "p_up_ex_draw": 0.532487,
+     "up": 1930
+    },
+    "1m": {
+     "draws": 214,
+     "n": 3624,
+     "n_ex_draw": 3410,
+     "n_independent": 120,
+     "p_up": 0.572296,
+     "p_up_ex_draw": 0.581232,
+     "up": 2074
+    },
+    "1w": {
+     "draws": 268,
+     "n": 3647,
+     "n_ex_draw": 3379,
+     "n_independent": 521,
+     "p_up": 0.548944,
+     "p_up_ex_draw": 0.552234,
+     "up": 2002
+    },
+    "6m": {
+     "draws": 123,
+     "n": 3472,
+     "n_ex_draw": 3349,
+     "n_independent": 19,
+     "p_up": 0.68462,
+     "p_up_ex_draw": 0.696327,
+     "up": 2377
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "BTC-USD"
+  },
+  "COPPER": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 270,
+     "n": 2514,
+     "n_ex_draw": 2244,
+     "n_independent": 2514,
+     "p_up": 0.499602,
+     "p_up_ex_draw": 0.516488,
+     "up": 1256
+    },
+    "1m": {
+     "draws": 141,
+     "n": 2494,
+     "n_ex_draw": 2353,
+     "n_independent": 118,
+     "p_up": 0.577386,
+     "p_up_ex_draw": 0.576286,
+     "up": 1440
+    },
+    "1w": {
+     "draws": 126,
+     "n": 2510,
+     "n_ex_draw": 2384,
+     "n_independent": 502,
+     "p_up": 0.53506,
+     "p_up_ex_draw": 0.537332,
+     "up": 1343
+    },
+    "6m": {
+     "draws": 126,
+     "n": 2389,
+     "n_ex_draw": 2263,
+     "n_independent": 18,
+     "p_up": 0.620762,
+     "p_up_ex_draw": 0.623951,
+     "up": 1483
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "HG=F"
+  },
+  "DJI": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 189,
+     "n": 2514,
+     "n_ex_draw": 2325,
+     "n_independent": 2514,
+     "p_up": 0.536595,
+     "p_up_ex_draw": 0.539355,
+     "up": 1349
+    },
+    "1m": {
+     "draws": 125,
+     "n": 2494,
+     "n_ex_draw": 2369,
+     "n_independent": 118,
+     "p_up": 0.661588,
+     "p_up_ex_draw": 0.665682,
+     "up": 1650
+    },
+    "1w": {
+     "draws": 131,
+     "n": 2510,
+     "n_ex_draw": 2379,
+     "n_independent": 502,
+     "p_up": 0.588446,
+     "p_up_ex_draw": 0.591005,
+     "up": 1477
+    },
+    "6m": {
+     "draws": 98,
+     "n": 2389,
+     "n_ex_draw": 2291,
+     "n_independent": 18,
+     "p_up": 0.774383,
+     "p_up_ex_draw": 0.782191,
+     "up": 1850
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "^DJI"
+  },
+  "DXY": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 177,
+     "n": 2515,
+     "n_ex_draw": 2338,
+     "n_independent": 2515,
+     "p_up": 0.509742,
+     "p_up_ex_draw": 0.516253,
+     "up": 1282
+    },
+    "1m": {
+     "draws": 153,
+     "n": 2495,
+     "n_ex_draw": 2342,
+     "n_independent": 118,
+     "p_up": 0.511022,
+     "p_up_ex_draw": 0.509821,
+     "up": 1275
+    },
+    "1w": {
+     "draws": 175,
+     "n": 2511,
+     "n_ex_draw": 2336,
+     "n_independent": 502,
+     "p_up": 0.503385,
+     "p_up_ex_draw": 0.511558,
+     "up": 1264
+    },
+    "6m": {
+     "draws": 157,
+     "n": 2390,
+     "n_ex_draw": 2233,
+     "n_independent": 18,
+     "p_up": 0.541841,
+     "p_up_ex_draw": 0.540976,
+     "up": 1295
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "DX-Y.NYB"
+  },
+  "GOLD": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 291,
+     "n": 2514,
+     "n_ex_draw": 2223,
+     "n_independent": 2514,
+     "p_up": 0.502784,
+     "p_up_ex_draw": 0.525416,
+     "up": 1264
+    },
+    "1m": {
+     "draws": 141,
+     "n": 2494,
+     "n_ex_draw": 2353,
+     "n_independent": 118,
+     "p_up": 0.579791,
+     "p_up_ex_draw": 0.58606,
+     "up": 1446
+    },
+    "1w": {
+     "draws": 145,
+     "n": 2510,
+     "n_ex_draw": 2365,
+     "n_independent": 502,
+     "p_up": 0.55498,
+     "p_up_ex_draw": 0.556448,
+     "up": 1393
+    },
+    "6m": {
+     "draws": 96,
+     "n": 2389,
+     "n_ex_draw": 2293,
+     "n_independent": 18,
+     "p_up": 0.745082,
+     "p_up_ex_draw": 0.753162,
+     "up": 1780
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "GC=F"
+  },
+  "NDX": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 179,
+     "n": 2514,
+     "n_ex_draw": 2335,
+     "n_independent": 2514,
+     "p_up": 0.54813,
+     "p_up_ex_draw": 0.552891,
+     "up": 1378
+    },
+    "1m": {
+     "draws": 105,
+     "n": 2494,
+     "n_ex_draw": 2389,
+     "n_independent": 118,
+     "p_up": 0.692462,
+     "p_up_ex_draw": 0.699456,
+     "up": 1727
+    },
+    "1w": {
+     "draws": 129,
+     "n": 2510,
+     "n_ex_draw": 2381,
+     "n_independent": 502,
+     "p_up": 0.599602,
+     "p_up_ex_draw": 0.606888,
+     "up": 1505
+    },
+    "6m": {
+     "draws": 41,
+     "n": 2389,
+     "n_ex_draw": 2348,
+     "n_independent": 18,
+     "p_up": 0.823357,
+     "p_up_ex_draw": 0.829642,
+     "up": 1967
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "^NDX"
+  },
+  "SOX": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 179,
+     "n": 2514,
+     "n_ex_draw": 2335,
+     "n_independent": 2514,
+     "p_up": 0.523866,
+     "p_up_ex_draw": 0.529764,
+     "up": 1317
+    },
+    "1m": {
+     "draws": 121,
+     "n": 2494,
+     "n_ex_draw": 2373,
+     "n_independent": 118,
+     "p_up": 0.645549,
+     "p_up_ex_draw": 0.654024,
+     "up": 1610
+    },
+    "1w": {
+     "draws": 131,
+     "n": 2510,
+     "n_ex_draw": 2379,
+     "n_independent": 502,
+     "p_up": 0.581673,
+     "p_up_ex_draw": 0.58512,
+     "up": 1460
+    },
+    "6m": {
+     "draws": 91,
+     "n": 2389,
+     "n_ex_draw": 2298,
+     "n_independent": 18,
+     "p_up": 0.793219,
+     "p_up_ex_draw": 0.805048,
+     "up": 1895
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "^SOX"
+  },
+  "SPX": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 204,
+     "n": 2514,
+     "n_ex_draw": 2310,
+     "n_independent": 2514,
+     "p_up": 0.539777,
+     "p_up_ex_draw": 0.540693,
+     "up": 1357
+    },
+    "1m": {
+     "draws": 99,
+     "n": 2494,
+     "n_ex_draw": 2395,
+     "n_independent": 118,
+     "p_up": 0.696872,
+     "p_up_ex_draw": 0.706054,
+     "up": 1738
+    },
+    "1w": {
+     "draws": 126,
+     "n": 2510,
+     "n_ex_draw": 2384,
+     "n_independent": 502,
+     "p_up": 0.611554,
+     "p_up_ex_draw": 0.616611,
+     "up": 1535
+    },
+    "6m": {
+     "draws": 78,
+     "n": 2389,
+     "n_ex_draw": 2311,
+     "n_independent": 18,
+     "p_up": 0.794893,
+     "p_up_ex_draw": 0.805279,
+     "up": 1899
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "^GSPC"
+  },
+  "US10Y": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 183,
+     "n": 2513,
+     "n_ex_draw": 2330,
+     "n_independent": 2513,
+     "p_up": 0.476323,
+     "p_up_ex_draw": 0.491845,
+     "up": 1197
+    },
+    "1m": {
+     "draws": 132,
+     "n": 2493,
+     "n_ex_draw": 2361,
+     "n_independent": 118,
+     "p_up": 0.525872,
+     "p_up_ex_draw": 0.525201,
+     "up": 1311
+    },
+    "1w": {
+     "draws": 133,
+     "n": 2509,
+     "n_ex_draw": 2376,
+     "n_independent": 501,
+     "p_up": 0.495018,
+     "p_up_ex_draw": 0.497475,
+     "up": 1242
+    },
+    "6m": {
+     "draws": 118,
+     "n": 2388,
+     "n_ex_draw": 2270,
+     "n_independent": 18,
+     "p_up": 0.556951,
+     "p_up_ex_draw": 0.560352,
+     "up": 1330
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "^TNX"
+  },
+  "VIX": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 158,
+     "n": 2514,
+     "n_ex_draw": 2356,
+     "n_independent": 2514,
+     "p_up": 0.378282,
+     "p_up_ex_draw": 0.370119,
+     "up": 951
+    },
+    "1m": {
+     "draws": 214,
+     "n": 2494,
+     "n_ex_draw": 2280,
+     "n_independent": 118,
+     "p_up": 0.442261,
+     "p_up_ex_draw": 0.434649,
+     "up": 1103
+    },
+    "1w": {
+     "draws": 195,
+     "n": 2510,
+     "n_ex_draw": 2315,
+     "n_independent": 502,
+     "p_up": 0.424701,
+     "p_up_ex_draw": 0.418575,
+     "up": 1066
+    },
+    "6m": {
+     "draws": 308,
+     "n": 2389,
+     "n_ex_draw": 2081,
+     "n_independent": 18,
+     "p_up": 0.418167,
+     "p_up_ex_draw": 0.422874,
+     "up": 999
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "^VIX"
+  },
+  "WTI": {
+   "first_bar": "2015-06-01",
+   "horizons": {
+    "1d": {
+     "draws": 177,
+     "n": 2514,
+     "n_ex_draw": 2337,
+     "n_independent": 2514,
+     "p_up": 0.52148,
+     "p_up_ex_draw": 0.527599,
+     "up": 1311
+    },
+    "1m": {
+     "draws": 176,
+     "n": 2494,
+     "n_ex_draw": 2318,
+     "n_independent": 118,
+     "p_up": 0.537289,
+     "p_up_ex_draw": 0.538395,
+     "up": 1340
+    },
+    "1w": {
+     "draws": 179,
+     "n": 2510,
+     "n_ex_draw": 2331,
+     "n_independent": 502,
+     "p_up": 0.534263,
+     "p_up_ex_draw": 0.538825,
+     "up": 1341
+    },
+    "6m": {
+     "draws": 154,
+     "n": 2389,
+     "n_ex_draw": 2235,
+     "n_independent": 18,
+     "p_up": 0.518208,
+     "p_up_ex_draw": 0.524832,
+     "up": 1238
+    }
+   },
+   "last_bar": "2025-12-31",
+   "series": "CL=F"
+  }
+ },
+ "band": "0.1 x mean|open->close return, %| of the last 60 bars before the start x sqrt(days of the horizon); no minute bars exist for the history; for 1w and longer the file takes open->close of the start day for the band and the move from the open, the product takes close-to-close for its band (effect on p_up_ex_draw usually up to 1 pp)",
+ "method": "daily bars: reference = the open of the start day, end = the close of the horizon's last day (1d, 1w=5, 1m=21, 6m=126 sessions; BTC 1/7/30/182 calendar days); all start days, so the starts of 1w/1m/6m overlap (n_independent = n // days); US10Y: the daily close, not the 15:00 ET bar; BTC: the UTC day's open and close, not the 09:00 ET -> 16:00 ET seal-minute window (minute bars of the history are not kept); GOLD, WTI, BRENT, COPPER and DXY: the window is Yahoo's daily bar of the contract (nearly 24h), NOT 09:30-16:00 ET as in the product, which takes the minute window 09:30-16:00 - a stated difference of the history from the live event; bars are cut at the window's end (no bar after 2025-12-31, BTC included)",
+ "rule": "share of starts whose move (open of the start day -> close of the horizon's last day) was above 0, ties (|move| < band) counted by their true sign in p_up; p_up_ex_draw leaves the ties out (the book's outcome rows)",
+ "sha256": "2810d11e907bbaa1f311d06622c929c69e60cc81e558fdb78f5baa04113cabb7",
+ "window": [
+  "2016-01-01",
+  "2025-12-31"
+ ]
+}

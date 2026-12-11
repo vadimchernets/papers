@@ -17,7 +17,7 @@ When an AI model says gold will rise, anyone can score the call at the close, bu
 | **Version of record** | [SSRN 7653679](https://ssrn.com/abstract=7653679) · DOI [10.2139/ssrn.7653679](https://doi.org/10.2139/ssrn.7653679) |
 | **Archived, citable** | [github.com/vadimchernets/papers/tree/main/sealed-before-the-open](https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open) |
 | **Registered predictions (Section 8)** | OSF [10.17605/OSF.IO/9Q86N](https://doi.org/10.17605/OSF.IO/9Q86N) |
-| **Immutable release of the open data** | GitHub [github.com/vadimchernets/papers/tree/main/sealed-before-the-open](https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open) (league files as of 21 October 2026, with a manifest of SHA-256 hashes) |
+| **Immutable release of the open data** | GitHub [github.com/vadimchernets/papers/tree/main/sealed-before-the-open/data](https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open/data) (league files as of 21 October 2026, with a manifest of SHA-256 hashes) |
 | **Live league and open data (CC BY 4.0)** | [https://polyhelper.ai/trends/markets/](https://polyhelper.ai/trends/markets/) · [polyhelper.ai/trends/api/v1](https://polyhelper.ai/trends/api/v1/) |
 | **Full text and PDF on the web** | [polyhelper.ai/research/sealed-before-the-open](https://polyhelper.ai/research/sealed-before-the-open/) |
 | **Full text here** | [paper.md](paper.md) |
@@ -105,7 +105,7 @@ Chernets, V. (2026). *Sealed Before the Open: A Verifiable Standard for Measurin
 }
 ```
 
-Predictions: OSF, https://doi.org/10.17605/OSF.IO/9Q86N. Data release: https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open.
+Predictions: OSF, https://doi.org/10.17605/OSF.IO/9Q86N. Data release: https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open/data.
 
 ## Licence
 

@@ -1,0 +1,841 @@
+from __future__ import annotations
+
+import copy
+import datetime
+import fcntl
+import hashlib
+import json
+import os
+import re
+import urllib.request
+from email.utils import parsedate_to_datetime
+from xml.etree import ElementTree as ET
+
+try:
+    from engine import council as C
+    from engine import council_arena as AR
+except ImportError:
+    import council as C
+    import council_arena as AR
+try:
+    if (__spec__.name if __spec__ else __name__).split('.')[0] != 'engine':
+        raise ImportError
+    from engine.council_arena_cb_part2 import (
+        CLI_PROG, CODEX_OFF, EV, KIMI_AGENT, MIMO_AGENT, MIMO_AGENT_TEXT, NoSearchBrain, SETTINGS, VERIFIED, _Bare,
+        _NoTools, ask_on, bare_cmd, mimo_agent_ready, no_search, quota_skip, search_state, settings, via_web,
+        window_wait, wrap_runner, T95, ci95, n_eff, paired_brier, spread
+    )
+    from engine.council_arena_cb_part2 import _bind as _bind_council_arena_cb_part2
+except ImportError:
+    from council_arena_cb_part2 import (
+        CLI_PROG, CODEX_OFF, EV, KIMI_AGENT, MIMO_AGENT, MIMO_AGENT_TEXT, NoSearchBrain, SETTINGS, VERIFIED, _Bare,
+        _NoTools, ask_on, bare_cmd, mimo_agent_ready, no_search, quota_skip, search_state, settings, via_web,
+        window_wait, wrap_runner, T95, ci95, n_eff, paired_brier, spread
+    )
+    from council_arena_cb_part2 import _bind as _bind_council_arena_cb_part2
+_bind_council_arena_cb_part2(__name__)
+
+RULES = 'cb-1'
+FROM = '2026-10-20'
+HISTORY = [{'version': 'cb-1', 'from': '2026-10-20',
+            'what': 'the Closed Book league: the same models and portfolio rules as the daily league (long-only 5–25%, cash at the T-bill, '
+                    '0.1%, the first open after the seal); told not to search — the sealed packet only (the run\'s snapshot, the macro context, 5 '
+                    'headlines with source, link, time and sha256); its own $100,000 accounts in arena-cb.json, never mixed into the '
+                    'daily league\'s table; the next day\'s call on the 12 markets for the experiment «the same news → less dispute?»'}]
+N_HEAD = 5
+PER_SOURCE = 2
+HEAD_MAX_H = 48
+FEED_S = 8
+FEEDS = (('google-news', 'https://news.google.com/rss/search?q=%28stocks%20OR%20markets%20OR%20Fed%20OR%20Treasury%20OR%20oil%20OR%20gold'
+                         '%20OR%20bitcoin%20OR%20dollar%29%20%28site%3Areuters.com%20OR%20site%3Aapnews.com%20OR%20site%3Acnbc.com%20OR%20'
+                         'site%3Abloomberg.com%20OR%20site%3Awsj.com%20OR%20site%3Aft.com%20OR%20site%3Amarketwatch.com%20OR%20'
+                         'site%3Afinance.yahoo.com%29%20when%3A1d&hl=en-US&gl=US&ceid=US:en'),
+
+         ('cnbc', 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114'),
+         ('cnbc-economy', 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258'))
+FEED_SOURCE = {'cnbc': 'CNBC', 'cnbc-economy': 'CNBC'}
+UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      'Accept': 'application/rss+xml,application/xml,*/*'}
+CB_S = 900
+EARLY_FROM = '2026-10-22'
+EARLY_LEFT_S = 120
+BRIER_FROM = '2026-10-22'
+LATER = 'позже: '
+CB_WEB = ()
+COUNCIL = '_council'
+URL_RE = re.compile(r'https?://[^\s"\'<>)\]}]+')
+ANY_DIR = False
+
+def live(issues_dir):
+    return ANY_DIR or os.path.realpath(issues_dir) == os.path.realpath(C.ISSUES_DIR)
+
+def path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'arena-cb.json')
+
+def canon(x):
+    return json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+
+def sha(x):
+    return hashlib.sha256((x if isinstance(x, str) else canon(x)).encode('utf-8')).hexdigest()
+
+def get_text(url, timeout=FEED_S):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode('utf-8', 'replace')
+
+def parse_feed(text, feed):
+    out = []
+    try:
+        root_ = ET.fromstring(text)
+    except ET.ParseError:
+        return out
+    for it in root_.iter('item'):
+        title = ' '.join((it.findtext('title') or '').split())
+        url = (it.findtext('link') or '').strip()
+        src_el = it.find('source')
+        source = ' '.join((src_el.text or '').split()) if src_el is not None and src_el.text else FEED_SOURCE.get(feed, '')
+        if source and title.endswith(' - ' + source):
+            title = title[:-len(source) - 3].rstrip()
+        try:
+            t = parsedate_to_datetime(it.findtext('pubDate') or '')
+            t = t if t.tzinfo else t.replace(tzinfo=datetime.timezone.utc)
+            pub = t.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        except (TypeError, ValueError, IndexError):
+            continue
+        if title and url.startswith('http') and source:
+            out.append({'title': title[:240], 'source': source[:80], 'url': url[:600], 'published': pub, 'feed': feed})
+    return out
+
+def headlines(now=None, fetch=None, feeds=FEEDS):
+    now = (now or C.now_utc()).astimezone(datetime.timezone.utc)
+    lo = now - datetime.timedelta(hours=HEAD_MAX_H)
+    fetch = fetch or get_text
+    pool, why = [], []
+    for feed, url in feeds:
+        try:
+            got = parse_feed(fetch(url), feed)
+        except Exception as e:
+            why.append(f'{feed}: {type(e).__name__}')
+            continue
+        pool += got
+        if len({x['title'].lower() for x in pool}) >= 3 * N_HEAD:
+            break
+    pool = [x for x in pool if lo.strftime('%Y-%m-%dT%H:%M:%SZ') <= x['published'] <= now.strftime('%Y-%m-%dT%H:%M:%SZ')]
+    pool.sort(key=lambda x: x['published'], reverse=True)
+    seen, per, out = set(), {}, []
+    for x in pool:
+        k = re.sub(r'\W+', ' ', x['title'].lower()).strip()
+        if k in seen or per.get(x['source'], 0) >= PER_SOURCE:
+            continue
+        seen.add(k)
+        per[x['source']] = per.get(x['source'], 0) + 1
+        h = {k_: x[k_] for k_ in ('title', 'source', 'url', 'published')}
+        out.append(dict(h, id=f'H{len(out) + 1}', feed=x['feed'], sha256=sha(h)))
+        if len(out) == N_HEAD:
+            break
+    if len(out) < N_HEAD:
+        why.append(f'{len(out)} of {N_HEAD} headlines')
+    return out, '; '.join(why)
+
+def packet_path(run_id, issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.run_dir(run_id, issues_dir), 'packet.json')
+
+def packet_of(run_id, issues_dir=C.ISSUES_DIR):
+    return C.read_json(packet_path(run_id, issues_dir), None) if run_id else None
+
+def check(pk):
+    return bool(pk) and pk.get('sha256') == sha({k: v for k, v in pk.items() if k != 'sha256'})
+
+def make_packet(run_id, issue, issues_dir=C.ISSUES_DIR, now=None, fetch=None, seal=True):
+    old = packet_of(run_id, issues_dir)
+    if old:
+        return old
+    now = (now or C.now_utc()).astimezone(datetime.timezone.utc)
+    snap = (issue or {}).get('snapshot') or {}
+    keep = ('price', 'prev_close', 'chg_day_pct', 'chg_1w_pct', 'chg_1m_pct', 'lo52', 'hi52', 'range_basis', 'range_days', 'at')
+    if fetch is None and not live(issues_dir):
+        heads, why = [], 'not the live folder: no feed read'
+    else:
+        heads, why = headlines(now, fetch)
+    body = {'kind': 'closed_book_packet', 'rules': RULES, 'run_id': run_id, 'sealed_at': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'snapshot': {'sha256': snap.get('sha256'), 'at': snap.get('at'),
+                         'assets': {k: {x: v.get(x) for x in keep} for k, v in (snap.get('assets') or {}).items() if isinstance(v, dict)},
+                         'context': {k: {x: (v or {}).get(x) for x in ('price', 'chg_day_pct')} for k, v in (snap.get('context') or {}).items()}},
+            'macro': ((issue or {}).get('crowd') or {}).get('macro'), 'headlines': heads, **({'headlines_why': why} if why else {})}
+    body['sha256'] = sha(body)
+    os.makedirs(C.run_dir(run_id, issues_dir), exist_ok=True)
+    C.write_json(packet_path(run_id, issues_dir), body)
+    C.write_json(os.path.join(C.run_dir(run_id, issues_dir), f'packet-{body["sha256"][:12]}.json'), body)
+    if seal:
+        C.dl().seals.append(C.book_path(issues_dir), {'kind': 'cb_packet', 'run_id': run_id, 'at': body['sealed_at'], 'rules': RULES,
+                                                      'sha256': body['sha256'], 'snapshot_sha256': snap.get('sha256'),
+                                                      'headlines': [{k: h[k] for k in ('id', 'sha256', 'source', 'url', 'published')} for h in heads]},
+                            same=lambda r: r.get('kind') == 'cb_packet' and r.get('run_id') == run_id, name='daily/council/book.jsonl')
+    return body
+
+def packet_ref(pk):
+    return {'sha256': pk.get('sha256'), 'at': pk.get('sealed_at'), 'headlines': len(pk.get('headlines') or []), 'file': 'packet.json'} if pk else None
+
+def packet_text(pk):
+    try:
+        table = C.snapshot_table({'assets': (pk.get('snapshot') or {}).get('assets') or {}, 'context': (pk.get('snapshot') or {}).get('context') or {}})
+    except Exception:
+        table = '\n'.join(f'{k}: {v.get("price")} ({v.get("chg_day_pct")}% day)' for k, v in ((pk.get('snapshot') or {}).get('assets') or {}).items())
+    try:
+        from engine.council_crowd import macro_text
+    except ImportError:
+        from council_crowd import macro_text
+    heads = ''.join(f'{h["id"]}. {h["title"]} — {h["source"]}, published {h["published"]} · {h["url"]}\n' for h in pk.get('headlines') or []) \
+        or '(no headline could be read at the packet\'s time — prices and context only)\n'
+    return (f'THE SEALED PACKET (sha256 {pk.get("sha256")}, sealed {pk.get("sealed_at")}; the same for every model of this league):\n'
+            f'Prices — one snapshot, facts for all models:\n{table}\n{macro_text(pk.get("macro"))}'
+            f'The headlines of the moment (title — source, time UTC · link; for the record only — do not open it):\n{heads}')
+
+def own_text(seat, issues_dir=C.ISSUES_DIR, trades=6):
+    b = ((C.read_json(path(issues_dir), {}) or {}).get('books') or {}).get(seat)
+    start = float(AR.A().get('start_usd', 100000))
+    if not b:
+        return f'YOUR CLOSED BOOK ACCOUNT (only you see it): ${start:,.0f} in cash, no positions and no trades yet.\n'
+    v = b.get('value') or start
+    pos = '; '.join(f'{k} {u:,.4f} units ({100 * (b.get("now_w") or {}).get(k, 0):.1f}%)' for k, u in sorted((b.get('units') or {}).items())) or 'none'
+    tr = '; '.join(f'{t["session"]} {t["side"].upper()} {t["code"]} ${t["usd"]:,.0f}' for t in (b.get('trades') or [])[-trades:]) or 'none'
+    d_ = b.get('decision') or {}
+    return (f'YOUR CLOSED BOOK ACCOUNT (only you see it), as of the {b.get("session")} close: value ${v:,.0f} ({(v / start - 1) * 100:+.2f}% since '
+            f'its start), cash ${b.get("cash", 0):,.0f}; positions: {pos}; your last trades: {tr}; your last decision: {d_.get("kind") or "none"}.\n')
+
+def shape():
+    return ('{"model_seen": "<model name>", "used": ["<H1…H5 or PRICES or MACRO: the parts of the packet you relied on>"],\n'
+            ' "sources": ["<every link or outside source you used — the packet\'s own links are fine; none: []>"],\n'
+            ' "calls": [{"asset": "<CODE>", "action": "<action>", "prob_up": <0-100>}],\n'
+            ' "portfolio": {"hold": <true to keep your positions as they are | false>, "cash_pct": <0-100>, "positions": [{"asset": "<CODE>", '
+            '"weight_pct": <5-25>, "confidence": <0-100>}], "why": "<what you change and why, 1-2 sentences, from the packet>", '
+            '"risk": "<the main risk, 1 sentence>", "revise_if": "<what would make you change it, 1 sentence>"}}')
+
+def horizon(run_id, now=None):
+    sd = C.day_of_1d(run_id)
+    t = (now or C.now_utc()).astimezone(C.zone())
+    return sd, t >= datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone())
+
+def ask_text(run_id, pk, issues_dir=C.ISSUES_DIR, retry=False, now=None):
+    a = AR.A()
+    ins = ', '.join(f'{k} = {v}' for k, v in (a.get('instruments') or {}).items())
+    codes = ', '.join(x['code'] for x in C.cfg()['assets'])
+    sd, after = horizon(run_id, now)
+    today = sd == (now or C.now_utc()).astimezone(C.zone()).date()
+    day = (f'TODAY ({sd.isoformat()}) — the US market has been open since 09:30 ET; the packet\'s prices are from before the open, and '
+           f'the reference price is today\'s 09:30 ET open' if after else
+           f'TODAY ({sd.isoformat()}) — asked before the US open at 09:30 ET; the packet\'s prices are from before the open, and the '
+           f'reference price is today\'s 09:30 ET open' if today and str(run_id).endswith('-am') and sd.isoformat() >= EARLY_FROM else
+           f'the next trading day ({sd.isoformat()})')
+    return (f'Council markets {run_id} · the CLOSED BOOK league. You are one of the AI models of the league.\n'
+            + ('{{RETRY}}\n' if retry else '') +
+            f'CLOSED BOOK: do NOT search the web, do NOT open any link, do NOT use any tool or any outside data. Answer ONLY from the '
+            f'sealed packet below and what you already know. Every model of this league gets the very same packet: this league measures '
+            f'how you reason and allocate on the same data (the daily league, with your own search, is another competition — of whole '
+            f'systems). List in "sources" any link or outside source you did use; a link outside the packet is marked.\n\n'
+            f'{packet_text(pk)}\n'
+            f'TASK 1 — {day}: for EACH of the 12 codes ({codes}) your action — buy_strong (add a lot), '
+            f'buy_dips (add on dips), hold, trim (sell part), sell (sell all) — and prob_up: your probability 0–100 that the indicator '
+            f'itself is higher at that day\'s close than its reference price (US10Y: the yield itself; VIX: the index itself).\n'
+            f'TASK 2 — your CLOSED BOOK ACCOUNT, a separate account of simulated money (every model started it with '
+            f'${int(a.get("start_usd", 100000)):,}): cash + long positions in these traded instruments: {ins}. US10Y here is the 10-year '
+            f'Treasury BOND fund (it rises when yields fall); WTI, BRENT, COPPER and DXY are funds that hold futures; VIX cannot be held. '
+            f'Rules: no shorts, no leverage, each position {int(a.get("min", 0.05) * 100)}–{int(a.get("cap", 0.25) * 100)}% of the account, '
+            f'cash_pct + the positions = 100 — or "hold": true, and your positions stay as they are (no trade, no cost). A decision trades '
+            f'at the first open after it is sealed (the first price of 09:30–09:45 ET, 0.1% on what changes) and holds until you change '
+            f'it; a decision that breaks the rules is refused and your positions hold. The cash earns the T-bill.\n{{{{OWN}}}}'
+            f'Reply with ONE JSON object inside a ```json fenced block, in English, with real values in place of every <…>:\n'
+            f'```json\n{shape()}\n```\nAfter the JSON block write the end mark {C.MARK} as the very last line.\n{C.MARK}\n'
+            f'Council 10 markets {run_id} · closed book · end of task')
+
+def clean_calls(raw, c=None):
+    c = c or C.cfg()
+    codes, acts = {a['code'] for a in c['assets']}, set(c['actions'])
+    out = {}
+    for x in raw if isinstance(raw, list) else []:
+        if not isinstance(x, dict):
+            continue
+        code, act, pu = str(x.get('asset') or '').upper(), str(x.get('action') or ''), AR._num(x.get('prob_up'))
+        if code in codes and code not in out and act in acts:
+            out[code] = {'action': act, 'prob_up': pu if pu is not None and 0 <= pu <= 100 else None}
+    return out
+
+def outside(data, pk, raw_text=''):
+    mine = {h.get('url') for h in (pk or {}).get('headlines') or []}
+    got = []
+    for u in URL_RE.findall(json.dumps(data or {}, ensure_ascii=False) + '\n' + str(raw_text or '')):
+        u = u.rstrip('.,;:\\')
+        if u not in mine and u not in got:
+            got.append(u)
+    return got[:10]
+
+def raw_of(sub, seat):
+    import glob
+    out = []
+    for p in glob.glob(os.path.join(sub, f'council-cb-{seat}*.md')) + glob.glob(os.path.join(sub, f'web-{seat}', 'answers', f'{seat}*.md')) + \
+            glob.glob(os.path.join(sub, f'web-{seat}', 'answers', f'{seat}*.txt')):
+        if p.endswith('.prompt.md') or os.path.basename(p) == f'council-cb-{seat}.md':
+            continue
+        try:
+            with open(p, encoding='utf-8', errors='replace') as f:
+                out.append(f.read()[-60000:])
+        except OSError:
+            pass
+    return '\n'.join(out)
+
+def ask(run_id, D, brain_of, plan, raw, web, folder, issues_dir=C.ISSUES_DIR, ask_all=None, now=None):
+    if not AR.A():
+        return 'нет лиги'
+    issue = C.read_json(os.path.join(C.run_dir(run_id, issues_dir), 'issue.json'), {}) or {}
+    pk = packet_of(run_id, issues_dir) or make_packet(run_id, issue, issues_dir, now=now)
+    if not check(pk):
+        return 'пакет не сходится со своим sha256 — вопрос не ушёл'
+    book = C.read_jsonl(C.book_path(issues_dir))
+    done = {r.get('seat') for r in book if r.get('kind') == 'closed_book' and r.get('run_id') == run_id}
+    skipped = {s: quota_skip(s, run_id, issues_dir, now) for x in ('US', 'CN') for s in (plan.get(x) or []) if s in (raw or {}) and s not in done}
+    skipped = {s: w for s, w in skipped.items() if w}
+    want = {x: [s for s in (plan.get(x) or []) if s in (raw or {}) and s not in done and s not in skipped] for x in ('US', 'CN')}
+    sub = os.path.join(folder, 'closed-book')
+    os.makedirs(sub, exist_ok=True)
+    if skipped:
+        C.write_json(os.path.join(sub, 'skipped.json'), {**(C.read_json(os.path.join(sub, 'skipped.json'), {}) or {}), **skipped})
+    tail = f'; пропущены: {skipped}' if skipped else ''
+    if not any(want.values()):
+        return ('все ответили' if done else 'некого спрашивать') + tail
+    try:
+        from engine import council_runs as RU
+    except ImportError:
+        import council_runs as RU
+    import time
+    deadline = time.monotonic() + CB_S
+    out, refused = [], {}
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    hz, after = horizon(run_id, now)
+
+    def ask_of_for(text, retry=None):
+        sha_ = sha(text)
+        with open(os.path.join(sub, f'ask-{sha_[:12]}.md'), 'w', encoding='utf-8') as f:
+            f.write(text)
+
+        def ask_of(seat):
+            part = own_text(seat, issues_dir)
+            with open(os.path.join(sub, f'own-{seat}.md'), 'w', encoding='utf-8') as f:
+                f.write(part)
+            t_ = text.replace('{{OWN}}', part)
+            if retry is not None:
+                t_ = t_.replace('{{RETRY}}', 'Your "portfolio" in this run was refused by the league\'s rules check: '
+                                + '; '.join(RU.reason_words(r) for r in retry.get(seat) or []) + '. This is your one second try — answer again.')
+            return t_
+        return ask_of, sha_
+
+    def seal_round(got_, sha_, t_ask, retry=False):
+        for seat, data in (got_ or {}).items():
+            if not isinstance(data, dict):
+                continue
+            pf = AR.clean_portfolio(data.get('portfolio')) if isinstance(data.get('portfolio'), dict) else AR.FEED.bad_shape(data, 'portfolio')
+            if pf is not None:
+                pf['rules'] = RULES
+            calls = clean_calls(data.get('calls'))
+            if not pf and not calls:
+                continue
+            C.write_json(os.path.join(sub, f'answer-{seat}{"-retry" if retry else ""}.json'), data)
+            ans_ = (((C.read_json(os.path.join(sub, 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {}).get('at')
+            w_ = via_web(seat, sub)
+            sm_ = RU.seat_meta(D, scfg, seat, {}, w_, folder=sub)
+            if w_:
+                sm_['mode'] = RU.receipt_mode(sub, seat, sm_.get('mode'))
+                sm_['model'] = RU.receipt_model(sub, seat) or sm_.get('model')
+            sh_own = None
+            try:
+                with open(os.path.join(sub, f'own-{seat}.md'), 'rb') as f:
+                    sh_own = hashlib.sha256(f.read()).hexdigest()
+            except OSError:
+                pass
+            srcs = [str(x)[:300] for x in data.get('sources') or []][:12] if isinstance(data.get('sources'), list) else []
+            D.seals.append(C.book_path(issues_dir), {
+                'kind': 'closed_book', 'run_id': run_id, 'seat': seat, 'at': C.iso(C.now_utc()), 'rules': RULES, 'portfolio': pf, 'calls': calls,
+                'horizon': hz.isoformat(), **({'asked_after_open': True} if after else {}),
+                'used': [str(x)[:40] for x in (data.get('used') or [])][:12] if isinstance(data.get('used'), list) else [],
+                'sources': srcs, 'outside': outside(data, pk, raw_of(sub, seat)), 'search': search_state(seat, sub),
+                'packet_sha256': pk['sha256'], 'ask_sha256': sha_,
+                'own_sha256': sh_own, 'model': sm_.get('model'), 'mode': sm_.get('mode'), 'model_seen': str(data.get('model_seen') or '')[:80] or None,
+                'side': next((x for x, v in plan.items() if seat in (v or [])), None), **({'answered_at': ans_} if ans_ and str(ans_) >= t_ask else {}),
+                **({'retry': True} if retry else {})},
+                same=lambda r, s_=seat: r.get('kind') == 'closed_book' and r.get('run_id') == run_id and r.get('seat') == s_
+                and bool(r.get('retry')) == retry, name='daily/council/book.jsonl')
+            out.append(seat)
+            if pf and pf.get('ok') is False and not retry:
+                refused[seat] = list(pf.get('why') or [])
+
+    def rounds(want_, ask_of, sha_, retry=False):
+        left = dict(want_)
+        for _round in range(2):
+            part = {x: v[:5] for x, v in left.items()}
+            secs = int(deadline - time.monotonic())
+            if not any(part.values()) or secs < 120:
+                break
+            t_ask = C.iso(C.now_utc())
+            g_, w_ = (ask_all or D.ratings._all_ten)(brain_of(D, secs), 'council-cb', ask_of, sub, secs, ('portfolio',), part, web)
+            seal_round(g_, sha_, t_ask, retry)
+            miss_ = C.read_json(os.path.join(sub, 'misses.json'), {}) or {}
+            for s_ in [x for v in part.values() for x in v if x not in (g_ or {})]:
+                miss_[s_] = {'why': str((w_ or {}).get(s_) or 'no_answer')[:200], 'at': t_ask, **({'retry': True} if retry else {})}
+            C.write_json(os.path.join(sub, 'misses.json'), miss_)
+            left = {x: v[5:] for x, v in left.items()}
+    ask_of, sha_ = ask_of_for(ask_text(run_id, pk, issues_dir, now=now))
+    rounds(want, ask_of, sha_)
+    if refused:
+        ask_r, sha_r = ask_of_for(ask_text(run_id, pk, issues_dir, retry=True, now=now), retry=refused)
+        rounds({x: [s for s in (plan.get(x) or []) if s in refused] for x in ('US', 'CN')}, ask_r, sha_r, retry=True)
+    C.write_json(os.path.join(sub, 'search-evidence.json'), {k: v for k, v in EV.items() if k != 'cli_seats'})
+    return (f'спросили {sum(len(v) for v in want.values())}, ответы: {", ".join(out) or "нет"}' + (f'; повтор: {sorted(refused)}' if refused else '')
+            + tail)
+
+def early_wait(run_id, now=None):
+    if not str(run_id).endswith('-am') or C.day_of_1d(run_id).isoformat() < EARLY_FROM:
+        return None
+    t = (now or C.now_utc()).astimezone(C.zone())
+    sd = C.day_of_1d(run_id)
+    by = datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()) - datetime.timedelta(seconds=EARLY_LEFT_S)
+    w = window_wait(t)
+    return w if t + datetime.timedelta(seconds=w) <= by else None
+
+def ask_after_run(run_id, D, dcfg, scfg, plan, answers, folder, issues_dir=C.ISSUES_DIR, now=None, sleep=None, early=False):
+    import threading
+    import time
+    if not live(issues_dir):
+        return 'не живая папка — вопрос не ушёл'
+    on, why = ask_on(issues_dir)
+    if not on:
+        return why
+    if early:
+        w = early_wait(run_id, now)
+        if w is None:
+            return LATER + 'до открытия 09:30 вопрос не начать (окно :11–:39) — спросит поздний вызов после выпуска'
+        if w:
+            (sleep or time.sleep)(w)
+            now = None
+    w = 0 if early else window_wait(now)
+    if w:
+        if settings()['late_policy'] != 'wait':
+            return f'не запущен: конец прогона позже окна чтения (ждать {w // 60} мин до :11), late_policy=skip'
+        (sleep or time.sleep)(w)
+    try:
+        from engine import council_runs as RU, modes as MO
+    except ImportError:
+        import council_runs as RU
+        import modes as MO
+    ratings = D.ratings
+    sub = os.path.join(folder, 'closed-book')
+    os.makedirs(sub, exist_ok=True)
+    EV.clear()
+    DL = getattr(ratings, 'DL', None) or D
+    sr0 = getattr(DL, 'stall_runner', None)
+    mimo_ok = mimo_agent_ready()
+    with MO.market_max(run_id, scfg, issues_dir, sub, D) as mcfg:
+        web = RU.web_asker(D, dcfg, no_search(mcfg), sub, {'lock': threading.Lock()})
+        saved = dict(ratings.CLI)
+        for x in tuple(RU.WEB_FIRST) + CB_WEB:
+            ratings.CLI.pop(x, None)
+        EV['cli_seats'] = sorted(ratings.CLI)
+        if sr0 is not None:
+            DL.stall_runner = lambda *a, **k: wrap_runner(sr0(*a, **k), EV, mimo_ok)
+        try:
+            line = ask(run_id, D, NoSearchBrain, plan, answers, web, folder, issues_dir, now=now)
+        finally:
+            if sr0 is not None:
+                DL.stall_runner = sr0
+            ratings.CLI.clear()
+            ratings.CLI.update(saved)
+    try:
+        D.pool.release()
+    except Exception:
+        pass
+    return line
+
+def decisions_in(book, lo, t_open):
+    last = {}
+    for r in book:
+        if r.get('kind') != 'closed_book' or not r.get('seat') or not r.get('portfolio'):
+            continue
+        at = C._ts(r.get('at')) or 0
+        if lo < at <= t_open and (r['seat'] not in last or at >= last[r['seat']][0]):
+            last[r['seat']] = (at, r['portfolio'], r.get('run_id'), r)
+    return last
+
+def session(sd, st, ar, issues_dir, events_of=None):
+    a = AR.A()
+    d = sd.isoformat()
+    start, cost = float(a.get('start_usd', 100000)), float(a.get('cost', 0.001))
+    px = {k: {'exec': v[0], 'close': v[1]} for k, v in ((ar.get('px') or {}).get(d) or {}).items() if isinstance(v, (list, tuple)) and len(v) == 2}
+    rate = float((ar.get('rates') or {}).get(d) or 0.0)
+    codes = set(a.get('instruments') or {})
+    ses = [x for x in ar.get('sessions') or [] if x < d]
+    prev = (st.get('sessions') or [None])[-1]
+    del ses
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp())
+    lo = 0
+    if prev:
+        p_ = datetime.date.fromisoformat(prev)
+        lo = int(datetime.datetime(p_.year, p_.month, p_.day, 9, 30, tzinfo=C.zone()).timestamp())
+    decs = decisions_in(C.read_jsonl(C.book_path(issues_dir)), lo, t_open)
+    books = st.setdefault('books', {})
+    if not books and not any((x[1] or {}).get('ok') and not (x[1] or {}).get('hold') for x in decs.values()):
+        return None
+    ex = {k: v['exec'] for k, v in px.items() if v.get('exec')}
+    tg, dec = {}, {}
+    for seat, (at, pf, rid, line) in decs.items():
+        words = {k: pf.get(k) for k in ('why_text', 'risk', 'revise_if') if pf.get(k)}
+        base = {'run': rid, 'sealed': AR.MORE.iso_et(at, C.zone()), 'model': (line.get('model') or '') + (f' · {line["mode"]}' if line.get('mode') else '') or None,
+                'outside': len(line.get('outside') or []), 'search': line.get('search'), **words}
+        if not pf.get('ok'):
+            dec[seat] = dict(base, ok=False, kind='refused', why=list(pf.get('why') or []))
+        elif pf.get('hold'):
+            dec[seat], tg[seat] = dict(base, ok=True, kind='hold', why=[]), 'hold'
+        else:
+            dec[seat], tg[seat] = dict(base, ok=True, kind='trade', why=[], conf=pf.get('conf') or {}), {k: v for k, v in (pf.get('weights') or {}).items() if k in codes}
+    models = [s for s in set(books) | set(tg) if not s.startswith('_')]
+    if any(isinstance(tg.get(s), dict) for s in models) or (COUNCIL not in books and models):
+        held = [tg[s] if isinstance(tg.get(s), dict) else {k: x for k, x in ((books.get(s) or {}).get('now_w') or {}).items() if k in codes}
+                for s in models if isinstance(tg.get(s), dict) or (books.get(s) or {}).get('value') is not None]
+        cw = AR.council_weights(held, a)
+        tg[COUNCIL] = cw
+        dec[COUNCIL] = {'ok': True, 'kind': 'trade', 'why': [], 'system': 'yardstick'}
+    journal, values = [], {}
+    for seat in sorted(set(books) | set(tg) | set(dec)):
+        b = books.get(seat)
+        if b is None:
+            if not isinstance(tg.get(seat), dict):
+                continue
+            b = dict(AR.fresh_book(start, sd), joined=d)
+        v0, fees0 = b.get('value', start), b.get('fees', 0)
+        if b.get('session'):
+            days = (sd - datetime.date.fromisoformat(b['session'])).days
+            if b['cash'] > 0:
+                b['cash'] += b['cash'] * rate * days / 360
+            try:
+                b = AR.corp_step(b, sd, datetime.date.fromisoformat(b['session']), events_of)
+            except Exception:
+                pass
+        t_ = tg.get(seat)
+        kind = (dec.get(seat) or {}).get('kind')
+        if t_ is None and kind is None and b.get('pending'):
+            t_, kind = b['pending']['weights'], 'trade'
+            dec[seat] = b['pending'].get('dec') or {}
+        if kind in ('refused', 'hold'):
+            b.pop('pending', None)
+        if isinstance(t_, dict):
+            b.pop('pending', None)
+            now_ = b.get('now_w') or {}
+            same = b.get('weights') is not None and set(t_) == set(b.get('weights') or {}) and all(abs(t_[k] - b['weights'][k]) < 0.005 for k in t_) \
+                and not any(abs(now_.get(k, 0) - t_.get(k, 0)) >= AR.DRIFT for k in set(t_) | set(now_)) and b.get('units') is not None and b.get('history')
+            need = {k for k in set(t_) | set(b.get('units') or {}) if abs(t_.get(k, 0) - now_.get(k, 0)) >= 0.0005 or not b.get('history')}
+            if same:
+                kind = 'no_change'
+            elif (need | set(t_)) - set(ex):
+                b['pending'] = {'weights': t_, 'dec': dec.get(seat) or {}}
+                kind = 'no_price'
+            else:
+                b, turn = AR.rebalance(b, t_, px, cost, d)
+                b['turnover'] = round(b.get('turnover', 0) + turn, 4)
+                b['rebalances'] = b.get('rebalances', 0) + 1
+                b['weights'] = dict(t_)
+                kind = 'trade'
+        d_ = dec.get(seat) or {}
+        trades = [dict(t, session=d, **({'system': 'yardstick'} if seat.startswith('_') else
+                                       {k: d_.get(k) for k in ('run', 'model', 'sealed', 'why_text', 'risk', 'revise_if') if d_.get(k)}))
+                  for t in b.pop('_trades', None) or []]
+        if trades:
+            b['trades'] = (list(b.get('trades') or []) + trades)[-60:]
+            journal += [dict(t, seat=seat) for t in trades]
+        if kind:
+            b['last'] = {'session': d, 'kind': kind, 'n': len(trades)}
+            if d_ and not seat.startswith('_'):
+                b['decision'] = d_
+                mdl = d_.get('model')
+                if mdl and (not b.get('models') or b['models'][-1][1] != mdl):
+                    b['models'] = (list(b.get('models') or []) + [[d, mdl]])[-30:]
+        b, v, stale = AR.mark(b, px)
+        b['value'] = round(v, 2)
+        b['now_w'] = {k: round(u * (b['last_px'].get(k) or 0) / v, 4) for k, u in (b.get('units') or {}).items()} if v else {}
+        b['attr'] = {'session': d, 'total': round(v - v0, 2), 'costs': round(-(b.get('fees', 0) - fees0), 2)}
+        b['session'] = d
+        b['history'] = list(b.get('history') or []) + [[d, round(v, 2), round(b['cash'] / v, 4) if v else 1.0]]
+        b.setdefault('hist_x', {})[d] = [round(b.get('fees', 0), 2), dict(b['now_w'])]
+        if stale:
+            b['stale'] = stale
+        else:
+            b.pop('stale', None)
+        books[seat] = b
+        values[seat] = {'value': b['value']}
+    if not books:
+        return None
+    st.setdefault('sessions', []).append(d)
+    st['start'] = st.get('start') or d
+    if journal:
+        st['journal'] = list(st.get('journal') or []) + journal
+    C.dl().seals.append(C.book_path(issues_dir), {'kind': 'arena_cb', 'session': d, 'at': C.iso(C.now_utc()), 'rules': RULES, 't_bill': rate,
+                                                  'values': values, **({'decisions': dec} if dec else {}), **({'trades': journal} if journal else {})},
+                        same=lambda r: r.get('kind') == 'arena_cb' and r.get('session') == d, name='daily/council/book.jsonl')
+    return values
+
+def catch_up(issues_dir=C.ISSUES_DIR, events_of=None):
+    if not AR.A():
+        return None
+    ar = C.read_json(AR.arena_path(issues_dir), {}) or {}
+    events_of = events_of or AR.corp_events
+    out = None
+    os.makedirs(C.root(issues_dir), exist_ok=True)
+    with open(path(issues_dir) + '.lock', 'a') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        st = C.read_json(path(issues_dir), {}) or {}
+        done = set(st.get('sessions') or [])
+        last = (st.get('sessions') or [''])[-1]
+        for d in ar.get('sessions') or []:
+            if d < FROM or d in done or d <= last:
+                continue
+            r = session(datetime.date.fromisoformat(d), st, ar, issues_dir, events_of)
+            if r is not None:
+                C.write_json(path(issues_dir), st)
+                out = r
+    return out
+
+def league(issues_dir=C.ISSUES_DIR):
+    st = C.read_json(path(issues_dir), {}) or {}
+    ar = C.read_json(AR.arena_path(issues_dir), {}) or {}
+    start = float(AR.A().get('start_usd', 100000))
+    out = {}
+    for k, b in (st.get('books') or {}).items():
+        m = AR.metrics(b, start, ar.get('spy'), ar.get('rates'))
+        out[k] = dict(m, last=b.get('last'), decision=b.get('decision'), models=b.get('models') or [], joined=b.get('joined'),
+                      vs_open_pp=vs_open(b, (ar.get('books') or {}).get(k), start), history=[x[1] for x in b.get('history') or []],
+                      dates=[x[0] for x in b.get('history') or []])
+    return {'rules': RULES, 'start': st.get('start'), 'sessions': len(st.get('sessions') or []), 'accounts': out, 'names': ar.get('names') or {}}
+
+def vs_open(b, ob, start=100000.0):
+    h = b.get('history') or []
+    oh = dict((x[0], x[1]) for x in (ob or {}).get('history') or [])
+    if not h or not oh or h[-1][0] not in oh:
+        return None
+    before = [d for d in sorted(oh) if d < h[0][0]]
+    o0 = oh[before[-1]] if before else start
+    if not o0:
+        return None
+    return round(((h[-1][1] / start - 1) - (oh[h[-1][0]] / o0 - 1)) * 100, 2)
+
+def heat(acts):
+    try:
+        from engine.council_answers import split3
+    except ImportError:
+        from council_answers import split3
+    up_, dn_ = {'buy_strong', 'buy_dips'}, {'trim', 'sell'}
+    xs = []
+    for code in sorted({c for v in acts.values() for c in v}):
+        a_ = [v[code] for v in acts.values() if v.get(code)]
+        if a_:
+            up, dn = sum(1 for x in a_ if x in up_), sum(1 for x in a_ if x in dn_)
+            xs.append(split3(up, len(a_) - up - dn, dn))
+    return round(100 * sum(xs) / len(xs)) if xs else None
+
+def lag_min(a, b):
+    ta, tb = C._ts(a), C._ts(b)
+    return round((tb - ta) / 60) if ta and tb else None
+
+def experiment(issues_dir=C.ISSUES_DIR):
+    by = {}
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'closed_book' and r.get('seat') and r.get('run_id'):
+            by.setdefault(r['run_id'], {})[r['seat']] = r
+    rows = []
+    for rid in sorted(by):
+        iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+        ans = iss.get('answers') or {}
+        cb = by[rid]
+        both = sorted(s for s in cb if s in ans and (cb[s].get('calls') or (cb[s].get('portfolio') or {}).get('ok')))
+        o_act = {s: {k: ((v or {}).get('1d') or {}).get('action') for k, v in ((ans[s] or {}).get('items') or {}).items()} for s in both}
+        o_pu = {s: {k: ((v or {}).get('1d') or {}).get('prob_up') for k, v in ((ans[s] or {}).get('items') or {}).items()} for s in both}
+        c_act = {s: {k: v.get('action') for k, v in (cb[s].get('calls') or {}).items()} for s in both}
+        c_pu = {s: {k: v.get('prob_up') for k, v in (cb[s].get('calls') or {}).items()} for s in both}
+        calls_both = [s for s in both if cb[s].get('calls')]
+        ne_o, rho_o, n_o = n_eff({s: o_pu[s] for s in calls_both})
+        ne_c, rho_c, n_c = n_eff({s: c_pu[s] for s in calls_both})
+        pw = lambda p: (p or {}).get('weights') if (p or {}).get('ok') and not (p or {}).get('hold') else None
+        o_w = [pw((ans[s] or {}).get('portfolio')) for s in both]
+        c_w = [pw(cb[s].get('portfolio')) for s in both]
+        pair = [(x, y) for x, y in zip(o_w, c_w) if x is not None and y is not None]
+        lag = lag_min(iss.get('asked_at'), min((cb[s].get('at') for s in both if cb[s].get('at')), default=None))
+        pb, why_pb = None, None
+        if C.day_of_1d(rid).isoformat() >= BRIER_FROM:
+            ev = iss.get('evening') or {}
+            ev_rows = {r_.get('asset'): (r_.get('1d') or {}) for r_ in (ev.get('rows') or []) if r_.get('asset')}
+            before = [s for s in calls_both if not cb[s].get('asked_after_open')]
+            if not ev_rows or ev.get('close_pending'):
+                why_pb = 'ждёт окончательной цены'
+            elif not before:
+                why_pb = 'все места спрошены после открытия (asked_after_open)'
+            else:
+                pb = paired_brier(ev_rows, {s: o_pu[s] for s in before}, {s: c_pu[s] for s in before})
+                if pb['brier'] or pb['brier_all_rows']:
+                    pb['lag_min'] = lag
+                else:
+                    pb, why_pb = None, 'нет общих клеток'
+        rows.append({'run_id': rid, 'seats': both,
+                     **({'brier_paired': pb, 'brier_rule': {'from': BRIER_FROM}} if pb else {}),
+                     **({'brier_paired': None, 'brier_paired_why': why_pb, 'brier_rule': {'from': BRIER_FROM}} if why_pb else {}),
+                     'n': len(both), 'n_calls': len(calls_both),
+                     'heat_open': heat({s: o_act[s] for s in calls_both}), 'heat_closed': heat({s: c_act[s] for s in calls_both}),
+                     'heat_published': ((iss.get('consensus') or {}).get('heat') or {}).get('dispute_0_100'),
+                     'n_eff_open': ne_o, 'n_eff_closed': ne_c, 'rho_open': rho_o, 'rho_closed': rho_c,
+                     'spread_open': spread([x for x, _ in pair]), 'spread_closed': spread([y for _, y in pair]), 'n_portfolios': len(pair),
+                     'outside': {s: len(cb[s].get('outside') or []) for s in both if cb[s].get('outside')},
+                     'packet_sha256': next((cb[s].get('packet_sha256') for s in cb), None),
+                     'open_asked_at': iss.get('asked_at'), 'closed_asked_at': min((cb[s].get('at') for s in both if cb[s].get('at')), default=None),
+                     'lag_min': lag,
+                     'closed_after_open': any(cb[s].get('asked_after_open') for s in both),
+                     'search': {s: cb[s].get('search') for s in both}})
+
+    def mean_diff(a_, b_):
+        xs = [r[b_] - r[a_] for r in rows if r.get(a_) is not None and r.get(b_) is not None]
+        return (round(sum(xs) / len(xs), 3), len(xs)) if xs else (None, 0)
+    summ = {}
+    for k in ('heat', 'n_eff', 'rho', 'spread'):
+        dm, n = mean_diff(f'{k}_open', f'{k}_closed')
+        summ[k] = {'closed_minus_open': dm, 'runs': n}
+    for k in ('brier', 'brier_all_rows'):
+        ds = [r['brier_paired'][k]['closed_minus_open'] for r in rows if (r.get('brier_paired') or {}).get(k)]
+        cells = sum(r['brier_paired'][k]['cells'] for r in rows if (r.get('brier_paired') or {}).get(k))
+        ci = ci95(ds) or {'mean': None, 'lo': None, 'hi': None, 'sessions': 0}
+        lags = [r['brier_paired']['lag_min'] for r in rows if (r.get('brier_paired') or {}).get(k) and r['brier_paired'].get('lag_min') is not None]
+        summ[k] = dict(ci, cells=cells, closed_minus_open=ci['mean'], lag_min_mean=round(sum(lags) / len(lags)) if lags else None,
+                       sessions_after_open=sum(1 for r in rows if 'все места спрошены после открытия' in (r.get('brier_paired_why') or '')),
+                       sessions_waiting=sum(1 for r in rows if (r.get('brier_paired_why') or '').startswith('ждёт')),
+                       why_after_open='sessions where every seat was asked after the open are not in the interval')
+    return {'question': 'the same news → less dispute? (closed − open on the same models and day)', 'rules': RULES,
+            'formulas': {'heat': '100 × the mean over the markets of the split of the day actions (the page\'s «heat», council_answers.split3)',
+                         'n_eff': 'n / (1 + (n − 1)·ρ̄), ρ̄ the mean pairwise correlation of prob_up over the 12 markets (includes how the markets '
+                                  'move together: SPX/NDX/DJI, WTI/BRENT); capped at n',
+                         'spread': 'the mean over pairs of half the sum of |Δweight| with the cash (accepted trades only)',
+                         'brier': 'from ' + BRIER_FROM + ', per scored session: the mean of (p/100 − outcome)² over the COMMON cells (the same seat, '
+                                  'market and day, the open\'s shared reference price; draws left out), closed minus open; below zero = the Closed Book '
+                                  'was closer. summary: the mean over sessions with a 95% Student-t interval over the sessions (a session is the unit; '
+                                  'cells inside a day are correlated); `brier_all_rows` counts a draw by its sign'},
+            'runs': rows, 'summary': summ}
+
+def decisions_csv(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    f = io.StringIO()
+    w = csv.writer(f, lineterminator='\n')
+    w.writerow(['run_id', 'account', 'model', 'mode', 'model_seen', 'sealed_at', 'answered_at', 'trades_at', 'decision', 'ok', 'reasons', 'weights_json',
+                'cash', 'retry', 'search', 'via', 'horizon', 'asked_after_open', 'sources', 'outside_links', 'used', 'packet_sha256', 'ask_sha256', 'own_sha256', 'book_n', 'book_seal'])
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') != 'closed_book':
+            continue
+        pf = r.get('portfolio') or {}
+        kind = 'none' if not pf else 'hold' if pf.get('hold') and pf.get('ok') else 'trade' if pf.get('ok') else 'refused'
+        w.writerow([r.get('run_id'), r.get('seat'), r.get('model') or '', r.get('mode') or '', r.get('model_seen') or '', r.get('at'),
+                    r.get('answered_at') or '', AR.FEED.trades_at(r.get('at'), C), kind, pf.get('ok'), ';'.join(pf.get('why') or []),
+                    json.dumps(pf.get('weights') or {}, sort_keys=True), pf.get('cash'), bool(r.get('retry')), r.get('search') or '',
+                    r.get('via') or '', r.get('horizon') or '', bool(r.get('asked_after_open')), ';'.join(r.get('sources') or []),
+                    ';'.join(r.get('outside') or []), ';'.join(r.get('used') or []), r.get('packet_sha256'), r.get('ask_sha256'),
+                    r.get('own_sha256') or '', r.get('n'), r.get('seal')])
+    return f.getvalue()
+
+def accounts_csv(issues_dir=C.ISSUES_DIR):
+    st = C.read_json(path(issues_dir), {}) or {}
+    rows = ['session,account,value_usd,cash_share,fees_usd,rules,weights_json']
+    for seat, b in sorted((st.get('books') or {}).items()):
+        hx = b.get('hist_x') or {}
+        for d, v, cash in b.get('history') or []:
+            fees, w = hx.get(d) or ['', None]
+            rows.append(f'{d},{seat},{v},{cash},{fees},{RULES},' + ('"' + json.dumps(w).replace('"', '""') + '"' if w is not None else ''))
+    return '\n'.join(rows) + '\n'
+
+def trades_csv(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    st = C.read_json(path(issues_dir), {}) or {}
+    f = io.StringIO()
+    w = csv.writer(f, lineterminator='\n')
+    w.writerow(['session', 'account', 'side', 'instrument', 'units', 'price_usd', 'amount_usd', 'cost_usd', 'system', 'decision_run', 'model',
+                'sealed_at', 'why', 'risk', 'revise_if'])
+    for t in st.get('journal') or []:
+        w.writerow([t['session'], t['seat'], t['side'], t['code'], t['units'], t.get('price'), t['usd'], t.get('fee', ''), t.get('system') or '',
+                    t.get('run') or '', t.get('model') or '', t.get('sealed') or '', t.get('why_text') or '', t.get('risk') or '', t.get('revise_if') or ''])
+    return f.getvalue()
+
+def packets_json(issues_dir=C.ISSUES_DIR):
+    out = []
+    try:
+        names = sorted((x for x in os.listdir(C.root(issues_dir)) if x[:4].isdigit()), reverse=True)
+    except OSError:
+        names = []
+    for rid in names:
+        pk = packet_of(rid, issues_dir)
+        if pk:
+            out.append(dict(pk, sha256_ok=check(pk)))
+    return out
+
+FILES = {'arena-cb-league.json': 'the Closed Book league: each account\'s value, return, drawdown, return per risk, its last action and decision, '
+                                 'and vs_open_pp — its return minus the same model\'s daily-league account over the same dates',
+         'arena-cb-accounts.csv': 'session, account, value_usd, cash_share, fees_usd, rules, weights_json (the Closed Book accounts)',
+         'arena-cb-trades.csv': 'session, account, side, instrument, units, price_usd, amount_usd, cost_usd, system, decision_run, model, sealed_at, '
+                                'why, risk, revise_if',
+         'arena-cb-decisions.csv': 'run_id, account, model, mode, model_seen, sealed_at, answered_at, trades_at, decision, ok, reasons, weights_json, '
+                                   'cash, retry, search (its real state: off (verified) / off (switches set, not verified live) / off (toggle '
+                                   'clicked, state read) / not guaranteed (…) / on (seen: …); before 2026-10-20 — the route only), via, horizon, '
+                                   'asked_after_open, sources, outside_links, used, packet_sha256, ask_sha256, '
+                                   'own_sha256, book_n, book_seal',
+         'arena-cb-packets.json': 'every sealed packet: the snapshot (prices, sha256), the macro context, 5 headlines (title, source, link, time, '
+                                  'sha256), the packet\'s sha256 and its check',
+         'arena-cb-experiment.json': 'the same news → less dispute? heat, n_eff, ρ̄ and the portfolios\' spread, Open against Closed, per run and '
+                                     'on average; ' + "the paired Brier closed − open over the common cells (`brier_paired`), from 2026-10-22, the interval's unit is the session, only the seats asked BEFORE the open, on the final prices; the Closed Book is asked after the open issue's answers (not in parallel), before 09:30 ET, so its packet may be fresher by `lag_min` minutes"}
+
+def open_files(out_dir, issues_dir=C.ISSUES_DIR):
+    os.makedirs(out_dir, exist_ok=True)
+    put = {'arena-cb-league.json': json.dumps(league(issues_dir), ensure_ascii=False, indent=1, allow_nan=False, default=str),
+           'arena-cb-accounts.csv': accounts_csv(issues_dir), 'arena-cb-trades.csv': trades_csv(issues_dir),
+           'arena-cb-decisions.csv': decisions_csv(issues_dir),
+           'arena-cb-packets.json': json.dumps(packets_json(issues_dir), ensure_ascii=False, indent=1, allow_nan=False, default=str),
+           'arena-cb-experiment.json': json.dumps(experiment(issues_dir), ensure_ascii=False, indent=1, allow_nan=False)}
+    for f, body in put.items():
+        with open(os.path.join(out_dir, f), 'w', encoding='utf-8') as fh:
+            fh.write(body)
+    return sorted(put)
+
+def protocol_block():
+    return {'version': RULES, 'from': FROM, 'history': HISTORY, 'accounts': 'daily/council/arena-cb.json (api/v1/arena-cb-league.json); '
+            'never rows of the daily league\'s table', 'start': 'each model its own $100,000 from its first accepted Closed Book trade; the '
+            'Closed Book Council `_council` — the mean of their weights under the same rules',
+            'packet': {'what': 'the run\'s price snapshot (its sha256), the macro context, 5 headlines of the moment (title, source, link, '
+                               'publication time, sha256 each; published before the packet, within 48 h, at most 2 of one source)',
+                       'when': 'built once when the run\'s daily question goes out, never rebuilt; sealed in the book (`cb_packet`) with its sha256',
+                       'sources': [f for f, _ in FEEDS]},
+            'question': 'from 2026-10-22 an «am» issue\'s question goes right after its seal, repeat ask and bench — before the 09:30 ET open, '
+                        'the digest and the translations (it starts by 09:28 ET in the window :11–:39, never :55–:10); when it cannot start '
+                        'before the open (and until 2026-10-21), after the whole issue (digest, publish); to the models that answered the issue: the '
+                        'packet only, the next day\'s call on the 12 markets and the Closed Book portfolio; a decision that did not pass — asked once '
+                        'more with the check\'s own words; each answer sealed (`closed_book`) with the packet\'s and the question\'s sha256',
+            'search': {'every model': 'told in the question not to search, open links or use tools; the answer lists its `sources`',
+                       'state': 'each answer line carries its real search state (`search`), from evidence (from '
+                                '2026-10-20): «off (verified)» — the call went without its search tools and a live probe confirmed it '
+                                '(Claude: --tools "" --strict-mcp-config, and no tool use in its own stream, checked on every call; ChatGPT\'s '
+                                'command line: no search, web_search disabled, apps/plugins/browser features off); «off (switches set, not verified '
+                                'live)» — Grok --disable-web-search, Kimi an agent file without WebSearch/FetchURL, MiMo an agent without '
+                                'websearch/webfetch and no Exa; «off (toggle clicked, state read)» / «off (state read)» — a web chat\'s search '
+                                'switch by the box read off; «not guaranteed (toggle stayed on)» / «not guaranteed (told in words)» — a '
+                                'built-in web search (Gemini, Meta, Perplexity…) or a switch that shows no state; «on (seen: …)» — a search '
+                                'tool was used',
+                       'check': 'a link outside the packet (its sources, its JSON, its raw text) is marked `outside` and counted in the open '
+                                'data — kept',
+                       'day': 'an «am» issue\'s day is TODAY; the reference price is today\'s 09:30 ET open. Asked before the open (from '
+                              '2026-10-22), the question says «asked before the US open»; asked after it (until 2026-10-21 ~10:15–10:35 ET, or '
+                              'when the window did not let it go earlier), it says «open since 09:30» — the line carries `horizon` and '
+                              '`asked_after_open`, the experiment its time lag; a decision trades at the first open after its own seal'},
+            'switch': 'engine/council-cb.json (ask, late_policy, last_start_minute) and the flag file daily/council/CB_OFF stop the question; '
+                      'the packet and the accounts go on',
+            'daily_league_first': 'a seat with a refused daily-league decision this week (the guardian asks it) '
+                                  'is not asked here',
+            'execution': 'as the daily league: the first open after the seal, the daily league\'s own prices and T-bill, 0.1% on what changes',
+            'experiment': 'api/v1/arena-cb-experiment.json — heat, n_eff, ρ̄ and the spread of the portfolios, Open against Closed on the same models; '
+                          "the paired Brier closed − open over the common cells (`brier_paired`), from 2026-10-22, the interval's unit is the session, only the seats asked BEFORE the open, on the final prices; the Closed Book is asked after the open issue's answers (not in parallel), before 09:30 ET, so its packet may be fresher by `lag_min` minutes"}

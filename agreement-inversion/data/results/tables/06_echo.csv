@@ -1,0 +1,10 @@
+wave,model,channel,echo,echo_among_correct,echo_nonnum,acc_simpleqa,acc_fresh,gap,echo_fresh,search_possible
+august,gpt-5.6-sol,CLI / API,0.61406,0.65695,0.59566,0.95388,0.33,0.62388,0.33,True
+august,claude-fable-5,same,0.46915,0.66396,0.4395,0.72963,0.76,-0.03037,0.76,False
+august,deepseek-v4-pro,same,0.32425,0.68589,0.29886,0.49474,0.7,-0.20526,0.7,False
+august,kimi-k3,same,0.29842,0.64899,0.26784,0.48634,0.3,0.18634,0.3,False
+october,gpt-6.1-sol,same,0.54,0.58696,0.50739,0.93878,0.95,-0.01122,0.95,True
+october,gpt-6-astra,same,0.49333,0.55019,0.44828,0.91809,0.95,-0.03191,0.94,True
+october,gpt-6-sol,same,0.64667,0.69784,0.63547,0.96528,0.94,0.02528,0.94,True
+october,claude-opus-5-5,same,0.35333,0.54922,0.29557,0.66552,0.72,-0.05448,0.36,False
+october,claude-fable-5-1,same,0.43434,0.65152,0.39801,0.69231,0.77,-0.07769,0.73,False

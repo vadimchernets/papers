@@ -1,0 +1,4092 @@
+{
+ "as_of": "2026-10-21",
+ "calibration_folded": {
+  "all": [
+   {
+    "came": 42.0,
+    "ci_hi": null,
+    "ci_lo": null,
+    "hi": 60,
+    "lo": 50,
+    "n": 226,
+    "said": 54.3,
+    "sessions": 3
+   },
+   {
+    "came": 41.2,
+    "ci_hi": null,
+    "ci_lo": null,
+    "hi": 70,
+    "lo": 60,
+    "n": 34,
+    "said": 62.3,
+    "sessions": 3
+   },
+   {
+    "came": 50.0,
+    "ci_hi": null,
+    "ci_lo": null,
+    "hi": 80,
+    "lo": 70,
+    "n": 2,
+    "said": 70.0,
+    "sessions": 2
+   },
+   {
+    "came": null,
+    "ci_hi": null,
+    "ci_lo": null,
+    "hi": 100,
+    "lo": 80,
+    "n": 0,
+    "said": null,
+    "sessions": 0
+   }
+  ],
+  "models": {
+   "chatgpt": [
+    {
+     "came": 36.4,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 33,
+     "said": 54.3,
+     "sessions": 3
+    },
+    {
+     "came": 0.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 1,
+     "said": 61.0,
+     "sessions": 1
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "claude": [
+    {
+     "came": 30.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 30,
+     "said": 52.9,
+     "sessions": 3
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "deepseek": [
+    {
+     "came": 48.3,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 29,
+     "said": 54.0,
+     "sessions": 3
+    },
+    {
+     "came": 66.7,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 3,
+     "said": 60.0,
+     "sessions": 2
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "gemini": [
+    {
+     "came": 57.7,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 26,
+     "said": 55.8,
+     "sessions": 3
+    },
+    {
+     "came": 25.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 8,
+     "said": 61.1,
+     "sessions": 3
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "grok": [
+    {
+     "came": 37.5,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 24,
+     "said": 54.0,
+     "sessions": 3
+    },
+    {
+     "came": 83.3,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 6,
+     "said": 62.0,
+     "sessions": 2
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "kimi": [
+    {
+     "came": 22.2,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 9,
+     "said": 53.9,
+     "sessions": 1
+    },
+    {
+     "came": 0.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 2,
+     "said": 63.5,
+     "sessions": 1
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "meta": [
+    {
+     "came": 41.7,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 12,
+     "said": 54.6,
+     "sessions": 2
+    },
+    {
+     "came": 100.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 5,
+     "said": 62.4,
+     "sessions": 2
+    },
+    {
+     "came": 100.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 1,
+     "said": 70.0,
+     "sessions": 1
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "mimo": [
+    {
+     "came": 42.3,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 26,
+     "said": 54.4,
+     "sessions": 3
+    },
+    {
+     "came": 0.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 6,
+     "said": 63.7,
+     "sessions": 2
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "stepfun": [
+    {
+     "came": 45.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 20,
+     "said": 54.4,
+     "sessions": 2
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "wenxin": [
+    {
+     "came": 42.9,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 7,
+     "said": 53.9,
+     "sessions": 1
+    },
+    {
+     "came": 0.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 3,
+     "said": 65.0,
+     "sessions": 1
+    },
+    {
+     "came": 0.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 1,
+     "said": 70.0,
+     "sessions": 1
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ],
+   "zai": [
+    {
+     "came": 60.0,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 60,
+     "lo": 50,
+     "n": 10,
+     "said": 55.3,
+     "sessions": 1
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    },
+    {
+     "came": null,
+     "ci_hi": null,
+     "ci_lo": null,
+     "hi": 100,
+     "lo": 80,
+     "n": 0,
+     "said": null,
+     "sessions": 0
+    }
+   ]
+  }
+ },
+ "calibration_folded_view": "folded to the backed side, four bins 50-100 (the page)",
+ "calibration_view": "by direction of up, ten bins",
+ "climatology_fixed": {
+  "band": "0.1 x mean|open->close return, %| of the last 60 bars before the start x sqrt(days of the horizon); no minute bars exist for the history; for 1w and longer the file takes open->close of the start day for the band and the move from the open, the product takes close-to-close for its band (effect on p_up_ex_draw usually up to 1 pp)",
+  "bss_reference": "p_up_ex_draw of the indicator's 1d row (the book's outcome rows leave ties out)",
+  "event_match": {
+   "approx": [
+    "BRENT",
+    "BTC",
+    "COPPER",
+    "DXY",
+    "GOLD",
+    "US10Y",
+    "VIX",
+    "WTI"
+   ],
+   "by_asset": {
+    "BRENT": {
+     "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+     "event_match": "approx"
+    },
+    "BTC": {
+     "approx_rule": "the UTC day's open and close, the event runs from the seal minute 24 h",
+     "event_match": "approx"
+    },
+    "COPPER": {
+     "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+     "event_match": "approx"
+    },
+    "DJI": {
+     "approx_rule": null,
+     "event_match": "exact"
+    },
+    "DXY": {
+     "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+     "event_match": "approx"
+    },
+    "GOLD": {
+     "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+     "event_match": "approx"
+    },
+    "NDX": {
+     "approx_rule": null,
+     "event_match": "exact"
+    },
+    "SOX": {
+     "approx_rule": null,
+     "event_match": "exact"
+    },
+    "SPX": {
+     "approx_rule": null,
+     "event_match": "exact"
+    },
+    "US10Y": {
+     "approx_rule": "the daily close of ^TNX, the event ends at the 15:00 ET bar",
+     "event_match": "approx"
+    },
+    "VIX": {
+     "approx_rule": "the daily bar of ^VIX ends at 16:15 ET, the event at the 16:00 ET bar",
+     "event_match": "approx"
+    },
+    "WTI": {
+     "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+     "event_match": "approx"
+    }
+   },
+   "exact": [
+    "DJI",
+    "NDX",
+    "SOX",
+    "SPX"
+   ],
+   "what": "№579: per indicator, whether the climatology's window is the Council event's window. The history is Yahoo daily bars: the window is the bar of the start day, from ITS open (not from the previous close) to the close of the horizon's last day. exact = the start bar (open 09:30 ET of the start day) and the end day (close 16:00 ET) are the event's own session times; on 1w, 1m and 6m the window spans several days (5, 21, 126 sessions), so there the match is of the start and the end only, not of one session; approx = the bar covers another span (approx_rule). The registered sensitivity analysis (sensitivity_exact_window) takes the exact indicators only. The method and the sealed table are unchanged"
+  },
+  "method": "daily bars: reference = the open of the start day, end = the close of the horizon's last day (1d, 1w=5, 1m=21, 6m=126 sessions; BTC 1/7/30/182 calendar days); all start days, so the starts of 1w/1m/6m overlap (n_independent = n // days); US10Y: the daily close, not the 15:00 ET bar; BTC: the UTC day's open and close, not the 09:00 ET -> 16:00 ET seal-minute window (minute bars of the history are not kept); GOLD, WTI, BRENT, COPPER and DXY: the window is Yahoo's daily bar of the contract (nearly 24h), NOT 09:30-16:00 ET as in the product, which takes the minute window 09:30-16:00 - a stated difference of the history from the live event; bars are cut at the window's end (no bar after 2025-12-31, BTC included)",
+  "rule": "share of starts whose move (open of the start day -> close of the horizon's last day) was above 0, ties (|move| < band) counted by their true sign in p_up; p_up_ex_draw leaves the ties out (the book's outcome rows)",
+  "sha256": "2810d11e907bbaa1f311d06622c929c69e60cc81e558fdb78f5baa04113cabb7",
+  "sha256_ok": true,
+  "table": [
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "BRENT",
+    "event_match": "approx",
+    "h": "1d",
+    "n": 2515,
+    "n_independent": 2515,
+    "p_up": 0.524851,
+    "p_up_ex_draw": 0.538726,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "BRENT",
+    "event_match": "approx",
+    "h": "1m",
+    "n": 2495,
+    "n_independent": 118,
+    "p_up": 0.552705,
+    "p_up_ex_draw": 0.55812,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "BRENT",
+    "event_match": "approx",
+    "h": "1w",
+    "n": 2511,
+    "n_independent": 502,
+    "p_up": 0.547192,
+    "p_up_ex_draw": 0.553228,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "BRENT",
+    "event_match": "approx",
+    "h": "6m",
+    "n": 2390,
+    "n_independent": 18,
+    "p_up": 0.526778,
+    "p_up_ex_draw": 0.529672,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the UTC day's open and close, the event runs from the seal minute 24 h",
+    "asset": "BTC",
+    "event_match": "approx",
+    "h": "1d",
+    "n": 3653,
+    "n_independent": 3653,
+    "p_up": 0.528333,
+    "p_up_ex_draw": 0.532487,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the UTC day's open and close, the event runs from the seal minute 24 h",
+    "asset": "BTC",
+    "event_match": "approx",
+    "h": "1m",
+    "n": 3624,
+    "n_independent": 120,
+    "p_up": 0.572296,
+    "p_up_ex_draw": 0.581232,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the UTC day's open and close, the event runs from the seal minute 24 h",
+    "asset": "BTC",
+    "event_match": "approx",
+    "h": "1w",
+    "n": 3647,
+    "n_independent": 521,
+    "p_up": 0.548944,
+    "p_up_ex_draw": 0.552234,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the UTC day's open and close, the event runs from the seal minute 24 h",
+    "asset": "BTC",
+    "event_match": "approx",
+    "h": "6m",
+    "n": 3472,
+    "n_independent": 19,
+    "p_up": 0.68462,
+    "p_up_ex_draw": 0.696327,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "COPPER",
+    "event_match": "approx",
+    "h": "1d",
+    "n": 2514,
+    "n_independent": 2514,
+    "p_up": 0.499602,
+    "p_up_ex_draw": 0.516488,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "COPPER",
+    "event_match": "approx",
+    "h": "1m",
+    "n": 2494,
+    "n_independent": 118,
+    "p_up": 0.577386,
+    "p_up_ex_draw": 0.576286,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "COPPER",
+    "event_match": "approx",
+    "h": "1w",
+    "n": 2510,
+    "n_independent": 502,
+    "p_up": 0.53506,
+    "p_up_ex_draw": 0.537332,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "COPPER",
+    "event_match": "approx",
+    "h": "6m",
+    "n": 2389,
+    "n_independent": 18,
+    "p_up": 0.620762,
+    "p_up_ex_draw": 0.623951,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "DJI",
+    "event_match": "exact",
+    "h": "1d",
+    "n": 2514,
+    "n_independent": 2514,
+    "p_up": 0.536595,
+    "p_up_ex_draw": 0.539355,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "DJI",
+    "event_match": "exact",
+    "h": "1m",
+    "n": 2494,
+    "n_independent": 118,
+    "p_up": 0.661588,
+    "p_up_ex_draw": 0.665682,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "DJI",
+    "event_match": "exact",
+    "h": "1w",
+    "n": 2510,
+    "n_independent": 502,
+    "p_up": 0.588446,
+    "p_up_ex_draw": 0.591005,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "DJI",
+    "event_match": "exact",
+    "h": "6m",
+    "n": 2389,
+    "n_independent": 18,
+    "p_up": 0.774383,
+    "p_up_ex_draw": 0.782191,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "DXY",
+    "event_match": "approx",
+    "h": "1d",
+    "n": 2515,
+    "n_independent": 2515,
+    "p_up": 0.509742,
+    "p_up_ex_draw": 0.516253,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "DXY",
+    "event_match": "approx",
+    "h": "1m",
+    "n": 2495,
+    "n_independent": 118,
+    "p_up": 0.511022,
+    "p_up_ex_draw": 0.509821,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "DXY",
+    "event_match": "approx",
+    "h": "1w",
+    "n": 2511,
+    "n_independent": 502,
+    "p_up": 0.503385,
+    "p_up_ex_draw": 0.511558,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "DXY",
+    "event_match": "approx",
+    "h": "6m",
+    "n": 2390,
+    "n_independent": 18,
+    "p_up": 0.541841,
+    "p_up_ex_draw": 0.540976,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "GOLD",
+    "event_match": "approx",
+    "h": "1d",
+    "n": 2514,
+    "n_independent": 2514,
+    "p_up": 0.502784,
+    "p_up_ex_draw": 0.525416,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "GOLD",
+    "event_match": "approx",
+    "h": "1m",
+    "n": 2494,
+    "n_independent": 118,
+    "p_up": 0.579791,
+    "p_up_ex_draw": 0.58606,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "GOLD",
+    "event_match": "approx",
+    "h": "1w",
+    "n": 2510,
+    "n_independent": 502,
+    "p_up": 0.55498,
+    "p_up_ex_draw": 0.556448,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "GOLD",
+    "event_match": "approx",
+    "h": "6m",
+    "n": 2389,
+    "n_independent": 18,
+    "p_up": 0.745082,
+    "p_up_ex_draw": 0.753162,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "NDX",
+    "event_match": "exact",
+    "h": "1d",
+    "n": 2514,
+    "n_independent": 2514,
+    "p_up": 0.54813,
+    "p_up_ex_draw": 0.552891,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "NDX",
+    "event_match": "exact",
+    "h": "1m",
+    "n": 2494,
+    "n_independent": 118,
+    "p_up": 0.692462,
+    "p_up_ex_draw": 0.699456,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "NDX",
+    "event_match": "exact",
+    "h": "1w",
+    "n": 2510,
+    "n_independent": 502,
+    "p_up": 0.599602,
+    "p_up_ex_draw": 0.606888,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "NDX",
+    "event_match": "exact",
+    "h": "6m",
+    "n": 2389,
+    "n_independent": 18,
+    "p_up": 0.823357,
+    "p_up_ex_draw": 0.829642,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "SOX",
+    "event_match": "exact",
+    "h": "1d",
+    "n": 2514,
+    "n_independent": 2514,
+    "p_up": 0.523866,
+    "p_up_ex_draw": 0.529764,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "SOX",
+    "event_match": "exact",
+    "h": "1m",
+    "n": 2494,
+    "n_independent": 118,
+    "p_up": 0.645549,
+    "p_up_ex_draw": 0.654024,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "SOX",
+    "event_match": "exact",
+    "h": "1w",
+    "n": 2510,
+    "n_independent": 502,
+    "p_up": 0.581673,
+    "p_up_ex_draw": 0.58512,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "SOX",
+    "event_match": "exact",
+    "h": "6m",
+    "n": 2389,
+    "n_independent": 18,
+    "p_up": 0.793219,
+    "p_up_ex_draw": 0.805048,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "SPX",
+    "event_match": "exact",
+    "h": "1d",
+    "n": 2514,
+    "n_independent": 2514,
+    "p_up": 0.539777,
+    "p_up_ex_draw": 0.540693,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "SPX",
+    "event_match": "exact",
+    "h": "1m",
+    "n": 2494,
+    "n_independent": 118,
+    "p_up": 0.696872,
+    "p_up_ex_draw": 0.706054,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "SPX",
+    "event_match": "exact",
+    "h": "1w",
+    "n": 2510,
+    "n_independent": 502,
+    "p_up": 0.611554,
+    "p_up_ex_draw": 0.616611,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": null,
+    "asset": "SPX",
+    "event_match": "exact",
+    "h": "6m",
+    "n": 2389,
+    "n_independent": 18,
+    "p_up": 0.794893,
+    "p_up_ex_draw": 0.805279,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily close of ^TNX, the event ends at the 15:00 ET bar",
+    "asset": "US10Y",
+    "event_match": "approx",
+    "h": "1d",
+    "n": 2513,
+    "n_independent": 2513,
+    "p_up": 0.476323,
+    "p_up_ex_draw": 0.491845,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily close of ^TNX, the event ends at the 15:00 ET bar",
+    "asset": "US10Y",
+    "event_match": "approx",
+    "h": "1m",
+    "n": 2493,
+    "n_independent": 118,
+    "p_up": 0.525872,
+    "p_up_ex_draw": 0.525201,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily close of ^TNX, the event ends at the 15:00 ET bar",
+    "asset": "US10Y",
+    "event_match": "approx",
+    "h": "1w",
+    "n": 2509,
+    "n_independent": 501,
+    "p_up": 0.495018,
+    "p_up_ex_draw": 0.497475,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily close of ^TNX, the event ends at the 15:00 ET bar",
+    "asset": "US10Y",
+    "event_match": "approx",
+    "h": "6m",
+    "n": 2388,
+    "n_independent": 18,
+    "p_up": 0.556951,
+    "p_up_ex_draw": 0.560352,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of ^VIX ends at 16:15 ET, the event at the 16:00 ET bar",
+    "asset": "VIX",
+    "event_match": "approx",
+    "h": "1d",
+    "n": 2514,
+    "n_independent": 2514,
+    "p_up": 0.378282,
+    "p_up_ex_draw": 0.370119,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of ^VIX ends at 16:15 ET, the event at the 16:00 ET bar",
+    "asset": "VIX",
+    "event_match": "approx",
+    "h": "1m",
+    "n": 2494,
+    "n_independent": 118,
+    "p_up": 0.442261,
+    "p_up_ex_draw": 0.434649,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of ^VIX ends at 16:15 ET, the event at the 16:00 ET bar",
+    "asset": "VIX",
+    "event_match": "approx",
+    "h": "1w",
+    "n": 2510,
+    "n_independent": 502,
+    "p_up": 0.424701,
+    "p_up_ex_draw": 0.418575,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of ^VIX ends at 16:15 ET, the event at the 16:00 ET bar",
+    "asset": "VIX",
+    "event_match": "approx",
+    "h": "6m",
+    "n": 2389,
+    "n_independent": 18,
+    "p_up": 0.418167,
+    "p_up_ex_draw": 0.422874,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "WTI",
+    "event_match": "approx",
+    "h": "1d",
+    "n": 2514,
+    "n_independent": 2514,
+    "p_up": 0.52148,
+    "p_up_ex_draw": 0.527599,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "WTI",
+    "event_match": "approx",
+    "h": "1m",
+    "n": 2494,
+    "n_independent": 118,
+    "p_up": 0.537289,
+    "p_up_ex_draw": 0.538395,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "WTI",
+    "event_match": "approx",
+    "h": "1w",
+    "n": 2510,
+    "n_independent": 502,
+    "p_up": 0.534263,
+    "p_up_ex_draw": 0.538825,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   },
+   {
+    "approx_rule": "the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET",
+    "asset": "WTI",
+    "event_match": "approx",
+    "h": "6m",
+    "n": 2389,
+    "n_independent": 18,
+    "p_up": 0.518208,
+    "p_up_ex_draw": 0.524832,
+    "rule": "move > 0, ties by the band",
+    "window": [
+     "2016-01-01",
+     "2025-12-31"
+    ]
+   }
+  ],
+  "window": [
+   "2016-01-01",
+   "2025-12-31"
+  ]
+ },
+ "council": {
+  "brier": 0.2629,
+  "bss": {
+   "climatology": {
+    "brier": 0.2629,
+    "brier_ref": 0.2332,
+    "bss": -0.1271,
+    "hi": null,
+    "level": 0.95,
+    "lo": null,
+    "method": null,
+    "n": 34,
+    "sessions": 3
+   },
+   "climatology_fixed": {
+    "brier": 0.2629,
+    "brier_ref": 0.2415,
+    "bss": -0.0883,
+    "hi": null,
+    "level": 0.95,
+    "lo": null,
+    "method": null,
+    "n": 34,
+    "sessions": 3
+   },
+   "coin": {
+    "brier": 0.2629,
+    "brier_ref": 0.25,
+    "bss": -0.0514,
+    "hi": null,
+    "level": 0.95,
+    "lo": null,
+    "method": null,
+    "n": 34,
+    "sessions": 3
+   },
+   "crowd_kalshi": {
+    "brier": 0.2312,
+    "brier_ref": 0.164,
+    "bss": null,
+    "hi": null,
+    "level": 0.95,
+    "lo": null,
+    "method": null,
+    "n": 3,
+    "sessions": 1
+   },
+   "crowd_polymarket": {
+    "brier": 0.2737,
+    "brier_ref": 0.3033,
+    "bss": 0.0978,
+    "hi": null,
+    "level": 0.95,
+    "lo": null,
+    "method": null,
+    "n": 6,
+    "sessions": 1
+   }
+  },
+  "calibration": [
+   {
+    "came": null,
+    "hi": 10,
+    "lo": 0,
+    "n": 0,
+    "said": null
+   },
+   {
+    "came": null,
+    "hi": 20,
+    "lo": 10,
+    "n": 0,
+    "said": null
+   },
+   {
+    "came": null,
+    "hi": 30,
+    "lo": 20,
+    "n": 0,
+    "said": null
+   },
+   {
+    "came": null,
+    "hi": 40,
+    "lo": 30,
+    "n": 0,
+    "said": null
+   },
+   {
+    "came": 90.0,
+    "hi": 50,
+    "lo": 40,
+    "n": 10,
+    "said": 45.4
+   },
+   {
+    "came": 54.2,
+    "hi": 60,
+    "lo": 50,
+    "n": 24,
+    "said": 53.5
+   },
+   {
+    "came": null,
+    "hi": 70,
+    "lo": 60,
+    "n": 0,
+    "said": null
+   },
+   {
+    "came": null,
+    "hi": 80,
+    "lo": 70,
+    "n": 0,
+    "said": null
+   },
+   {
+    "came": null,
+    "hi": 90,
+    "lo": 80,
+    "n": 0,
+    "said": null
+   },
+   {
+    "came": null,
+    "hi": 100,
+    "lo": 90,
+    "n": 0,
+    "said": null
+   }
+  ],
+  "n": 34,
+  "sessions": 3
+ },
+ "counted_50_note": "cells left unanswered inside an answer that gave forecasts, counted as 50% (Brier 0.25, no side) from 2026-10-20; a stated 50% is not here",
+ "counted_50_total": 0,
+ "crowd_d": {
+  "crowd_kalshi": {
+   "council": {
+    "d": 0.0,
+    "differ": 0,
+    "n": 5
+   },
+   "models": {
+    "chatgpt": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 5
+    },
+    "claude": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 5
+    },
+    "deepseek": {
+     "d": 0.25,
+     "differ": 1,
+     "n": 4
+    },
+    "gemini": {
+     "d": 0.2,
+     "differ": 1,
+     "n": 5
+    },
+    "grok": {
+     "d": 0.4,
+     "differ": 2,
+     "n": 5
+    },
+    "kimi": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 1
+    },
+    "meta": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 1
+    },
+    "mimo": {
+     "d": 0.2,
+     "differ": 1,
+     "n": 5
+    },
+    "stepfun": {
+     "d": 0.25,
+     "differ": 1,
+     "n": 4
+    },
+    "wenxin": {
+     "d": 0.6667,
+     "differ": 2,
+     "n": 3
+    },
+    "zai": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 1
+    }
+   }
+  },
+  "crowd_polymarket": {
+   "council": {
+    "d": 0.3889,
+    "differ": 7,
+    "n": 18
+   },
+   "models": {
+    "chatgpt": {
+     "d": 0.4706,
+     "differ": 8,
+     "n": 17
+    },
+    "claude": {
+     "d": 0.3125,
+     "differ": 5,
+     "n": 16
+    },
+    "deepseek": {
+     "d": 0.4667,
+     "differ": 7,
+     "n": 15
+    },
+    "gemini": {
+     "d": 0.3333,
+     "differ": 6,
+     "n": 18
+    },
+    "grok": {
+     "d": 0.2308,
+     "differ": 3,
+     "n": 13
+    },
+    "kimi": {
+     "d": 0.4444,
+     "differ": 4,
+     "n": 9
+    },
+    "meta": {
+     "d": 0.625,
+     "differ": 5,
+     "n": 8
+    },
+    "mimo": {
+     "d": 0.1538,
+     "differ": 2,
+     "n": 13
+    },
+    "stepfun": {
+     "d": 0.4167,
+     "differ": 5,
+     "n": 12
+    },
+    "wenxin": {
+     "d": 0.75,
+     "differ": 6,
+     "n": 8
+    },
+    "zai": {
+     "d": 0.25,
+     "differ": 1,
+     "n": 4
+    }
+   }
+  },
+  "terms": [
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "ends": "2026-10-21T16:00:00Z",
+    "other_window": true,
+    "quote_at": null,
+    "rule_id": "r-64770b7792",
+    "rule_sha256": "64770b77923d6822e8a8d649a49a2690ae9c47e0ea3262c9786bd4dac6df43d2",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": 38.0
+   },
+   {
+    "asset": "DJI",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "DXY",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "NDX",
+    "crowd": "kalshi",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "SPX",
+    "crowd": "kalshi",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "US10Y",
+    "crowd": "kalshi",
+    "ends": "2026-10-20T19:30:00Z",
+    "other_window": false,
+    "quote_at": null,
+    "rule_id": "r-fe60cb8b5c",
+    "rule_sha256": "fe60cb8b5c18439970f4859f4b54e72de7e94085c59256c84b5d2cef9096a773",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-18",
+    "spread": null,
+    "thin": false,
+    "vol": 12
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-18",
+    "spread": null,
+    "thin": false,
+    "vol": 686
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-18",
+    "spread": null,
+    "thin": false,
+    "vol": 1969
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-18",
+    "spread": null,
+    "thin": false,
+    "vol": 823
+   },
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 59
+   },
+   {
+    "asset": "DXY",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 170
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 4338
+   },
+   {
+    "asset": "NDX",
+    "crowd": "kalshi",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 27449
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 11531
+   },
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": 292
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": 2185
+   },
+   {
+    "asset": "NDX",
+    "crowd": "kalshi",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": 13671
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": 3071
+   }
+  ]
+ },
+ "crowd_floor_usd": 1000,
+ "d_resolution": {
+  "crowd_kalshi": {
+   "d": 0.6667,
+   "differ": 2,
+   "n": 3,
+   "n_unresolved": 0
+  },
+  "crowd_polymarket": {
+   "d": 0.1667,
+   "differ": 1,
+   "n": 6,
+   "n_unresolved": 0
+  },
+  "note": "d_resolution = share of market-sessions where our 1d event (open -> close) and the crowd contract's event resolved with a different sign; side_disagreement (the former crowd_d, unchanged) = share where the forecast sides (p > 50) differ; run-line crowd cells carry no contract outcome and are not in d_resolution",
+  "pairs": [
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "crowd_outcome": 1,
+    "differ": 0,
+    "ends": "2026-10-21T16:00:00Z",
+    "other_window": true,
+    "our_outcome": 1,
+    "quote_at": null,
+    "rule_id": "r-64770b7792",
+    "rule_sha256": "64770b77923d6822e8a8d649a49a2690ae9c47e0ea3262c9786bd4dac6df43d2",
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   },
+   {
+    "asset": "DJI",
+    "crowd": "polymarket",
+    "crowd_outcome": 1,
+    "differ": 0,
+    "ends": null,
+    "other_window": null,
+    "our_outcome": 1,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   },
+   {
+    "asset": "DXY",
+    "crowd": "polymarket",
+    "crowd_outcome": 0,
+    "differ": 0,
+    "ends": null,
+    "other_window": null,
+    "our_outcome": 0,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "crowd_outcome": 0,
+    "differ": 1,
+    "ends": null,
+    "other_window": null,
+    "our_outcome": 1,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   },
+   {
+    "asset": "NDX",
+    "crowd": "kalshi",
+    "crowd_outcome": 0,
+    "differ": 1,
+    "ends": null,
+    "other_window": null,
+    "our_outcome": 1,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "crowd_outcome": 1,
+    "differ": 0,
+    "ends": null,
+    "other_window": null,
+    "our_outcome": 1,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   },
+   {
+    "asset": "SPX",
+    "crowd": "kalshi",
+    "crowd_outcome": 1,
+    "differ": 0,
+    "ends": null,
+    "other_window": null,
+    "our_outcome": 1,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   },
+   {
+    "asset": "US10Y",
+    "crowd": "kalshi",
+    "crowd_outcome": 0,
+    "differ": 1,
+    "ends": "2026-10-20T19:30:00Z",
+    "other_window": false,
+    "our_outcome": 1,
+    "quote_at": null,
+    "rule_id": "r-fe60cb8b5c",
+    "rule_sha256": "fe60cb8b5c18439970f4859f4b54e72de7e94085c59256c84b5d2cef9096a773",
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "crowd_outcome": 0,
+    "differ": 0,
+    "ends": null,
+    "other_window": null,
+    "our_outcome": 0,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "run_id": "2026-10-20-am",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false
+   }
+  ]
+ },
+ "data_as_of": "2026-10-22T02:33:16Z",
+ "data_through_session": "2026-10-21",
+ "draw_band": {
+  "brier_events": {
+   "brier": "the event \"up\" with draws left out — the second figure; the only one for the days published before 2026-10-21 (not recounted)",
+   "brier_all_rows": "the event \"close above the reference price (move > 0)\" on EVERY row, a draw included, with its true sign; the MAIN Brier for the sessions from 2026-10-21 (field `pall` of the score line)"
+  },
+  "draw": "|move| < band is a draw",
+  "estimator": "the mean absolute one-minute return (in %) over the minute bars before the reference price; x sqrt(390) scales a minute to a 390-minute session",
+  "formula": "band_% = k x mean(|1-minute return|, %) x sqrt(390)",
+  "in_score_line": "rows[*].1d.noise (the band, %), rows[*].1d.draw",
+  "k": 0.1,
+  "k_config_key": "thresholds.noise_sigma",
+  "longer_horizons": {
+   "N": {
+    "1d": 1,
+    "1m": 21,
+    "1w": 5,
+    "6m": 126
+   },
+   "N_btc_days": {
+    "1d": 1,
+    "1m": 30,
+    "1w": 7,
+    "6m": 182
+   },
+   "estimator": "the mean absolute close-to-close return of the last 60 New York days before the reference price (hourly bars, the last hourly close of each day), a session that holds a recorded change of contract left out; N = the horizon's sessions, BTC the horizon's calendar days",
+   "formula": "band_% = k x mean(|daily return|, %) x sqrt(N)",
+   "note": "a different estimator from the day's (daily closes, not minutes); score_h lines carry the band as `noise`"
+  },
+  "rolls": "futures: the minute moves across a recorded change of contract (its hour and the one before) are left out (№144)",
+  "what_it_is": "k times a scale of a day's move taken from the minute bars: mean(|1-minute return|) x sqrt(390) is about 0.8 of the day's standard deviation for normal returns, so the band is about 0.08 sigma_day (k is a factor, not a sigma)",
+  "window": "FIXED: the last 4 x 390 minute bars strictly before the reference price (4 sessions of minutes); under 100 minute moves there is no band (a late rescore keeps the run's first one)"
+ },
+ "first_session": "2026-10-19",
+ "forecasts": 303,
+ "horizon": "1d",
+ "kind": "council-calibration",
+ "last_session": "2026-10-21",
+ "method": {
+  "bins": "ten bins 0-10 ... 90-100, lower edge included (100 in the last)",
+  "bins_folded": "calibration_folded: four half-open bins [50,60) [60,70) [70,80) [80,100] of the chance folded to the backed side (lower edge included, 100 in the last); a stated 50 backs no side and is in none, so the first bin holds only chances above 50",
+  "bss": "1 - Brier(model) / Brier(reference)",
+  "calibration": "calibration and models[*].calibration: the stated chance of up against the share that went up, ten bins, 50 included, Council = its consensus. calibration_folded: the page's view (council_portfolio.calibration), the stated chance folded to the side it backs (100-p when p<50), four bins 50-60 60-70 70-80 80-100, 50 left out, all = the seats pooled, same numbers as the page; ci_lo/ci_hi 95% of the share that came, by sessions, from 20 sessions",
+  "council": "the Council against the crowd = the mean of its members' crowd_up against the mean crowd price at the same minutes, one pair per question; against coin and climatology = its consensus cw (Poly World)",
+  "counts": "sessions = distinct sessions, n = forecasts (several runs of a session each add their forecasts)",
+  "crowd_window": "one pair = one model and one question: the model's own answer to the crowd's question (crowd_up, asked with the crowd's own rule and window: SPX/NDX against the last close, Kalshi's extras against the last settlement — asked only for an asset Polymarket has not, Polymarket's BTC noon to noon) against the crowd's price at that model's own answer minute, both scored on the crowd's resolution; the model's prob_up (09:30 open to close) is never compared with the crowd; a question without such pairs is not compared (Kalshi's extra market of an asset Polymarket has: the model answered Polymarket's question there); from 5 questions, below it bss is null with n",
+  "d_resolution": "№477: d_resolution = share of market-sessions (run, asset, crowd) where our question (1d, open to close) and the crowd contract resolved with a different sign (outcomes known on both sides; a thin market is out); side_disagreement (= crowd_d, number unchanged) = share where the forecast sides (p > 50) differ - a disagreement of forecasts, not of resolutions",
+  "fields": {
+   "came": "share that came true, %",
+   "n": "forecasts",
+   "said": "mean stated probability of up, %"
+  },
+  "fifty": "a stated forecast of exactly 50% (the score line's p50) is in the Briers, the BSS and calibration (ten bins: 50 lies in 50-60, the lower edge included); only calibration_folded leaves it out (it backs no side), as the page does; a gap counted as 50 in the day's Brier (missing50) is no stated forecast and is not here. The stated 50s of sessions before 2026-10-21 are not in the calibration: their score lines were sealed without p50 (the CSV has them as explicit_50); method.fifty_missing_before_p50 gives sessions, n and by_seat, counted from council-forecasts.csv",
+  "fifty_missing_before_p50": {
+   "by_seat": {
+    "claude": 1,
+    "deepseek": 2,
+    "grok": 3,
+    "mimo": 1,
+    "stepfun": 1,
+    "wenxin": 1
+   },
+   "n": 9,
+   "sessions": [
+    "2026-10-20"
+   ]
+  },
+  "interval": "95%, percentile bootstrap drawing whole sessions, 2000 resamples, seed 20261019, from 5 sessions",
+  "references": {
+   "climatology": "by our sessions (rolling): share of up outcomes of all earlier sessions (strictly before the forecast session; 50% when none)",
+   "climatology_fixed": "per indicator, the share of up of the 1d event (open -> close, ties left out) over the FIXED sealed window 2016-01-01 .. 2025-12-31 (see climatology_fixed below: table and sha256); never moves with the days; 50% for an indicator the window lacks",
+   "coin": "50% on every question, Brier 0.25",
+   "crowd_kalshi": "Kalshi price at the answer minute on the same question, scored on the same resolution",
+   "crowd_polymarket": "Polymarket price at the answer minute on the same question, scored on the same resolution"
+  }
+ },
+ "models": {
+  "chatgpt": {
+   "brier": 0.2683,
+   "bss": {
+    "climatology": {
+     "brier": 0.2683,
+     "brier_ref": 0.2332,
+     "bss": -0.1506,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 34,
+     "sessions": 3
+    },
+    "climatology_fixed": {
+     "brier": 0.2683,
+     "brier_ref": 0.2415,
+     "bss": -0.111,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 34,
+     "sessions": 3
+    },
+    "coin": {
+     "brier": 0.2683,
+     "brier_ref": 0.25,
+     "bss": -0.0734,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 34,
+     "sessions": 3
+    },
+    "crowd_kalshi": {
+     "brier": 0.2198,
+     "brier_ref": 0.1729,
+     "bss": null,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 3,
+     "sessions": 1
+    },
+    "crowd_polymarket": {
+     "brier": 0.2521,
+     "brier_ref": 0.3052,
+     "bss": 0.174,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 6,
+     "sessions": 1
+    }
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 100.0,
+     "hi": 40,
+     "lo": 30,
+     "n": 1,
+     "said": 39.0
+    },
+    {
+     "came": 76.5,
+     "hi": 50,
+     "lo": 40,
+     "n": 17,
+     "said": 45.7
+    },
+    {
+     "came": 50.0,
+     "hi": 60,
+     "lo": 50,
+     "n": 16,
+     "said": 54.4
+    },
+    {
+     "came": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 34,
+   "sessions": 3
+  },
+  "claude": {
+   "brier": 0.2626,
+   "bss": {
+    "climatology": {
+     "brier": 0.2626,
+     "brier_ref": 0.234,
+     "bss": -0.1221,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 33,
+     "sessions": 3
+    },
+    "climatology_fixed": {
+     "brier": 0.2626,
+     "brier_ref": 0.2424,
+     "bss": -0.0832,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 33,
+     "sessions": 3
+    },
+    "coin": {
+     "brier": 0.2626,
+     "brier_ref": 0.25,
+     "bss": -0.0504,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 33,
+     "sessions": 3
+    },
+    "crowd_kalshi": {
+     "brier": 0.164,
+     "brier_ref": 0.1534,
+     "bss": null,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 3,
+     "sessions": 1
+    },
+    "crowd_polymarket": {
+     "brier": 0.2738,
+     "brier_ref": 0.2906,
+     "bss": 0.058,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 6,
+     "sessions": 1
+    }
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 40,
+     "lo": 30,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 77.8,
+     "hi": 50,
+     "lo": 40,
+     "n": 18,
+     "said": 46.7
+    },
+    {
+     "came": 46.7,
+     "hi": 60,
+     "lo": 50,
+     "n": 15,
+     "said": 51.9
+    },
+    {
+     "came": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 33,
+   "sessions": 3
+  },
+  "deepseek": {
+   "brier": 0.25,
+   "bss": {
+    "climatology": {
+     "brier": 0.25,
+     "brier_ref": 0.2349,
+     "bss": -0.0643,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 32,
+     "sessions": 3
+    },
+    "climatology_fixed": {
+     "brier": 0.25,
+     "brier_ref": 0.243,
+     "bss": -0.0289,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 32,
+     "sessions": 3
+    },
+    "coin": {
+     "brier": 0.25,
+     "brier_ref": 0.25,
+     "bss": 0.0001,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 32,
+     "sessions": 3
+    },
+    "crowd_kalshi": {
+     "brier": 0.2509,
+     "brier_ref": 0.1639,
+     "bss": null,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 3,
+     "sessions": 1
+    },
+    "crowd_polymarket": {
+     "brier": 0.2695,
+     "brier_ref": 0.3017,
+     "bss": 0.107,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 6,
+     "sessions": 1
+    }
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 40,
+     "lo": 30,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 75.0,
+     "hi": 50,
+     "lo": 40,
+     "n": 8,
+     "said": 44.0
+    },
+    {
+     "came": 54.5,
+     "hi": 60,
+     "lo": 50,
+     "n": 22,
+     "said": 53.6
+    },
+    {
+     "came": 100.0,
+     "hi": 70,
+     "lo": 60,
+     "n": 2,
+     "said": 60.0
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 32,
+   "sessions": 3
+  },
+  "gemini": {
+   "brier": 0.2667,
+   "bss": {
+    "climatology": {
+     "brier": 0.2667,
+     "brier_ref": 0.2332,
+     "bss": -0.1436,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 34,
+     "sessions": 3
+    },
+    "climatology_fixed": {
+     "brier": 0.2667,
+     "brier_ref": 0.2415,
+     "bss": -0.1042,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 34,
+     "sessions": 3
+    },
+    "coin": {
+     "brier": 0.2667,
+     "brier_ref": 0.25,
+     "bss": -0.0669,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 34,
+     "sessions": 3
+    },
+    "crowd_kalshi": {
+     "brier": 0.2499,
+     "brier_ref": 0.1704,
+     "bss": null,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 3,
+     "sessions": 1
+    },
+    "crowd_polymarket": {
+     "brier": 0.3049,
+     "brier_ref": 0.3199,
+     "bss": 0.047,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 6,
+     "sessions": 1
+    }
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 100.0,
+     "hi": 40,
+     "lo": 30,
+     "n": 2,
+     "said": 37.0
+    },
+    {
+     "came": 80.0,
+     "hi": 50,
+     "lo": 40,
+     "n": 5,
+     "said": 43.6
+    },
+    {
+     "came": 63.6,
+     "hi": 60,
+     "lo": 50,
+     "n": 22,
+     "said": 55.8
+    },
+    {
+     "came": 40.0,
+     "hi": 70,
+     "lo": 60,
+     "n": 5,
+     "said": 60.6
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 34,
+   "sessions": 3
+  },
+  "grok": {
+   "brier": 0.2471,
+   "bss": {
+    "climatology": {
+     "brier": 0.2471,
+     "brier_ref": 0.2329,
+     "bss": -0.0613,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 31,
+     "sessions": 3
+    },
+    "climatology_fixed": {
+     "brier": 0.2471,
+     "brier_ref": 0.2419,
+     "bss": -0.0215,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 31,
+     "sessions": 3
+    },
+    "coin": {
+     "brier": 0.2471,
+     "brier_ref": 0.25,
+     "bss": 0.0115,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 31,
+     "sessions": 3
+    },
+    "crowd_kalshi": {
+     "brier": 0.2474,
+     "brier_ref": 0.1677,
+     "bss": null,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 3,
+     "sessions": 1
+    },
+    "crowd_polymarket": {
+     "brier": 0.2612,
+     "brier_ref": 0.2997,
+     "bss": 0.1286,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 6,
+     "sessions": 1
+    }
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 0.0,
+     "hi": 40,
+     "lo": 30,
+     "n": 1,
+     "said": 38.0
+    },
+    {
+     "came": 80.0,
+     "hi": 50,
+     "lo": 40,
+     "n": 10,
+     "said": 44.1
+    },
+    {
+     "came": 52.9,
+     "hi": 60,
+     "lo": 50,
+     "n": 17,
+     "said": 53.4
+    },
+    {
+     "came": 100.0,
+     "hi": 70,
+     "lo": 60,
+     "n": 3,
+     "said": 63.3
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 31,
+   "sessions": 3
+  },
+  "kimi": {
+   "brier": 0.2986,
+   "bss": {
+    "climatology": {
+     "brier": 0.2986,
+     "brier_ref": 0.25,
+     "bss": -0.1943,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "climatology_fixed": {
+     "brier": 0.2986,
+     "brier_ref": 0.2725,
+     "bss": -0.0959,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "coin": {
+     "brier": 0.2986,
+     "brier_ref": 0.25,
+     "bss": -0.1943,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "crowd_kalshi": null,
+    "crowd_polymarket": null
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 100.0,
+     "hi": 40,
+     "lo": 30,
+     "n": 2,
+     "said": 36.5
+    },
+    {
+     "came": 100.0,
+     "hi": 50,
+     "lo": 40,
+     "n": 2,
+     "said": 48.0
+    },
+    {
+     "came": 28.6,
+     "hi": 60,
+     "lo": 50,
+     "n": 7,
+     "said": 54.4
+    },
+    {
+     "came": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 11,
+   "sessions": 1
+  },
+  "meta": {
+   "brier": 0.2124,
+   "bss": {
+    "climatology": {
+     "brier": 0.2124,
+     "brier_ref": 0.2434,
+     "bss": 0.1275,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 18,
+     "sessions": 2
+    },
+    "climatology_fixed": {
+     "brier": 0.2124,
+     "brier_ref": 0.2327,
+     "bss": 0.0872,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 18,
+     "sessions": 2
+    },
+    "coin": {
+     "brier": 0.2124,
+     "brier_ref": 0.25,
+     "bss": 0.1505,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 18,
+     "sessions": 2
+    },
+    "crowd_kalshi": null,
+    "crowd_polymarket": null
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 0.0,
+     "hi": 40,
+     "lo": 30,
+     "n": 2,
+     "said": 38.0
+    },
+    {
+     "came": 50.0,
+     "hi": 50,
+     "lo": 40,
+     "n": 4,
+     "said": 45.8
+    },
+    {
+     "came": 44.4,
+     "hi": 60,
+     "lo": 50,
+     "n": 9,
+     "said": 55.3
+    },
+    {
+     "came": 100.0,
+     "hi": 70,
+     "lo": 60,
+     "n": 2,
+     "said": 64.0
+    },
+    {
+     "came": 100.0,
+     "hi": 80,
+     "lo": 70,
+     "n": 1,
+     "said": 70.0
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 18,
+   "sessions": 2
+  },
+  "mimo": {
+   "brier": 0.2896,
+   "bss": {
+    "climatology": {
+     "brier": 0.2896,
+     "brier_ref": 0.2335,
+     "bss": -0.24,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 32,
+     "sessions": 3
+    },
+    "climatology_fixed": {
+     "brier": 0.2896,
+     "brier_ref": 0.2419,
+     "bss": -0.1969,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 32,
+     "sessions": 3
+    },
+    "coin": {
+     "brier": 0.2896,
+     "brier_ref": 0.25,
+     "bss": -0.1583,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 32,
+     "sessions": 3
+    },
+    "crowd_kalshi": {
+     "brier": 0.2443,
+     "brier_ref": 0.1659,
+     "bss": null,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 3,
+     "sessions": 1
+    },
+    "crowd_polymarket": {
+     "brier": 0.2756,
+     "brier_ref": 0.3138,
+     "bss": 0.1218,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 6,
+     "sessions": 1
+    }
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 100.0,
+     "hi": 40,
+     "lo": 30,
+     "n": 4,
+     "said": 35.0
+    },
+    {
+     "came": 85.7,
+     "hi": 50,
+     "lo": 40,
+     "n": 7,
+     "said": 45.7
+    },
+    {
+     "came": 52.6,
+     "hi": 60,
+     "lo": 50,
+     "n": 19,
+     "said": 54.5
+    },
+    {
+     "came": 0.0,
+     "hi": 70,
+     "lo": 60,
+     "n": 2,
+     "said": 61.0
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 32,
+   "sessions": 3
+  },
+  "stepfun": {
+   "brier": 0.2563,
+   "bss": {
+    "climatology": {
+     "brier": 0.2563,
+     "brier_ref": 0.226,
+     "bss": -0.1337,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 22,
+     "sessions": 2
+    },
+    "climatology_fixed": {
+     "brier": 0.2563,
+     "brier_ref": 0.2264,
+     "bss": -0.1318,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 22,
+     "sessions": 2
+    },
+    "coin": {
+     "brier": 0.2563,
+     "brier_ref": 0.25,
+     "bss": -0.0251,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 22,
+     "sessions": 2
+    },
+    "crowd_kalshi": {
+     "brier": 0.2663,
+     "brier_ref": 0.1704,
+     "bss": null,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 3,
+     "sessions": 1
+    },
+    "crowd_polymarket": {
+     "brier": 0.2764,
+     "brier_ref": 0.3068,
+     "bss": 0.099,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 6,
+     "sessions": 1
+    }
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 40,
+     "lo": 30,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 85.7,
+     "hi": 50,
+     "lo": 40,
+     "n": 7,
+     "said": 45.4
+    },
+    {
+     "came": 60.0,
+     "hi": 60,
+     "lo": 50,
+     "n": 15,
+     "said": 53.7
+    },
+    {
+     "came": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 22,
+   "sessions": 2
+  },
+  "wenxin": {
+   "brier": 0.3267,
+   "bss": {
+    "climatology": {
+     "brier": 0.3267,
+     "brier_ref": 0.2397,
+     "bss": -0.3629,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "climatology_fixed": {
+     "brier": 0.3267,
+     "brier_ref": 0.2289,
+     "bss": -0.4268,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "coin": {
+     "brier": 0.3267,
+     "brier_ref": 0.25,
+     "bss": -0.3066,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "crowd_kalshi": {
+     "brier": 0.2488,
+     "brier_ref": 0.1553,
+     "bss": null,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 3,
+     "sessions": 1
+    },
+    "crowd_polymarket": {
+     "brier": 0.2993,
+     "brier_ref": 0.2906,
+     "bss": -0.0298,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 6,
+     "sessions": 1
+    }
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 100.0,
+     "hi": 40,
+     "lo": 30,
+     "n": 1,
+     "said": 35.0
+    },
+    {
+     "came": 100.0,
+     "hi": 50,
+     "lo": 40,
+     "n": 3,
+     "said": 45.0
+    },
+    {
+     "came": 75.0,
+     "hi": 60,
+     "lo": 50,
+     "n": 4,
+     "said": 53.0
+    },
+    {
+     "came": 0.0,
+     "hi": 70,
+     "lo": 60,
+     "n": 2,
+     "said": 65.0
+    },
+    {
+     "came": 0.0,
+     "hi": 80,
+     "lo": 70,
+     "n": 1,
+     "said": 70.0
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 11,
+   "sessions": 1
+  },
+  "zai": {
+   "brier": 0.2302,
+   "bss": {
+    "climatology": {
+     "brier": 0.2302,
+     "brier_ref": 0.2124,
+     "bss": -0.0837,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "climatology_fixed": {
+     "brier": 0.2302,
+     "brier_ref": 0.2239,
+     "bss": -0.0279,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "coin": {
+     "brier": 0.2302,
+     "brier_ref": 0.25,
+     "bss": 0.0792,
+     "hi": null,
+     "level": 0.95,
+     "lo": null,
+     "method": null,
+     "n": 11,
+     "sessions": 1
+    },
+    "crowd_kalshi": null,
+    "crowd_polymarket": null
+   },
+   "calibration": [
+    {
+     "came": null,
+     "hi": 10,
+     "lo": 0,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 20,
+     "lo": 10,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 30,
+     "lo": 20,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 40,
+     "lo": 30,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": 100.0,
+     "hi": 50,
+     "lo": 40,
+     "n": 2,
+     "said": 48.0
+    },
+    {
+     "came": 66.7,
+     "hi": 60,
+     "lo": 50,
+     "n": 9,
+     "said": 55.4
+    },
+    {
+     "came": null,
+     "hi": 70,
+     "lo": 60,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 80,
+     "lo": 70,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 90,
+     "lo": 80,
+     "n": 0,
+     "said": null
+    },
+    {
+     "came": null,
+     "hi": 100,
+     "lo": 90,
+     "n": 0,
+     "said": null
+    }
+   ],
+   "counted_50": 0,
+   "n": 11,
+   "sessions": 1
+  }
+ },
+ "n_scored_sessions": 3,
+ "naive_rule": {
+  "beside": [
+   "coin (50%, Brier 0.25)",
+   "climatology",
+   "momentum (fixed p, kept as published)"
+  ],
+  "brier": 0.2486,
+  "brier_ci": null,
+  "chance_of_continuing": {
+   "BRENT": 0.4917,
+   "BTC": 0.4816,
+   "COPPER": 0.4817,
+   "DJI": 0.4927,
+   "DXY": 0.4887,
+   "GOLD": 0.4833,
+   "NDX": 0.4972,
+   "SOX": 0.4898,
+   "SPX": 0.4825,
+   "US10Y": 0.488,
+   "VIX": 0.4852,
+   "WTI": 0.4895
+  },
+  "hit": 0.4091,
+  "label": "naive rule",
+  "n": 22,
+  "name": "momentum_naive",
+  "note": "a fixed 55% against a fair coin has the expected Brier 0.5*0.45^2+0.5*0.55^2 = 0.2525, worse than the coin by construction",
+  "rule": "yesterday's direction of the same indicator at the share of days that continued their direction over a FIXED window of daily closes 2006-01-01 .. 2025-12-31 (before any forecast of the book), pulled to 50% as (continued + 500) / (transitions + 1000); an indicator under 200 transitions stays at 50%",
+  "sessions": 2,
+  "since": "2026-10-20",
+  "window_sha256": "55fea5def3d130d0c88faa011fce0df2fb7033963495cff930ff6efdc7ffe36e",
+  "window_transitions": {
+   "BRENT": 4558,
+   "BTC": 4122,
+   "COPPER": 5002,
+   "DJI": 5026,
+   "DXY": 4971,
+   "GOLD": 5005,
+   "NDX": 5028,
+   "SOX": 5027,
+   "SPX": 5027,
+   "US10Y": 4943,
+   "VIX": 5006,
+   "WTI": 5012
+  }
+ },
+ "sessions": 3,
+ "side_disagreement": {
+  "crowd_kalshi": {
+   "council": {
+    "d": 0.0,
+    "differ": 0,
+    "n": 5
+   },
+   "models": {
+    "chatgpt": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 5
+    },
+    "claude": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 5
+    },
+    "deepseek": {
+     "d": 0.25,
+     "differ": 1,
+     "n": 4
+    },
+    "gemini": {
+     "d": 0.2,
+     "differ": 1,
+     "n": 5
+    },
+    "grok": {
+     "d": 0.4,
+     "differ": 2,
+     "n": 5
+    },
+    "kimi": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 1
+    },
+    "meta": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 1
+    },
+    "mimo": {
+     "d": 0.2,
+     "differ": 1,
+     "n": 5
+    },
+    "stepfun": {
+     "d": 0.25,
+     "differ": 1,
+     "n": 4
+    },
+    "wenxin": {
+     "d": 0.6667,
+     "differ": 2,
+     "n": 3
+    },
+    "zai": {
+     "d": 0.0,
+     "differ": 0,
+     "n": 1
+    }
+   }
+  },
+  "crowd_polymarket": {
+   "council": {
+    "d": 0.3889,
+    "differ": 7,
+    "n": 18
+   },
+   "models": {
+    "chatgpt": {
+     "d": 0.4706,
+     "differ": 8,
+     "n": 17
+    },
+    "claude": {
+     "d": 0.3125,
+     "differ": 5,
+     "n": 16
+    },
+    "deepseek": {
+     "d": 0.4667,
+     "differ": 7,
+     "n": 15
+    },
+    "gemini": {
+     "d": 0.3333,
+     "differ": 6,
+     "n": 18
+    },
+    "grok": {
+     "d": 0.2308,
+     "differ": 3,
+     "n": 13
+    },
+    "kimi": {
+     "d": 0.4444,
+     "differ": 4,
+     "n": 9
+    },
+    "meta": {
+     "d": 0.625,
+     "differ": 5,
+     "n": 8
+    },
+    "mimo": {
+     "d": 0.1538,
+     "differ": 2,
+     "n": 13
+    },
+    "stepfun": {
+     "d": 0.4167,
+     "differ": 5,
+     "n": 12
+    },
+    "wenxin": {
+     "d": 0.75,
+     "differ": 6,
+     "n": 8
+    },
+    "zai": {
+     "d": 0.25,
+     "differ": 1,
+     "n": 4
+    }
+   }
+  },
+  "terms": [
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "ends": "2026-10-21T16:00:00Z",
+    "other_window": true,
+    "quote_at": null,
+    "rule_id": "r-64770b7792",
+    "rule_sha256": "64770b77923d6822e8a8d649a49a2690ae9c47e0ea3262c9786bd4dac6df43d2",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": 38.0
+   },
+   {
+    "asset": "DJI",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "DXY",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "NDX",
+    "crowd": "kalshi",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "SPX",
+    "crowd": "kalshi",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "US10Y",
+    "crowd": "kalshi",
+    "ends": "2026-10-20T19:30:00Z",
+    "other_window": false,
+    "quote_at": null,
+    "rule_id": "r-fe60cb8b5c",
+    "rule_sha256": "fe60cb8b5c18439970f4859f4b54e72de7e94085c59256c84b5d2cef9096a773",
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "ends": null,
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-20",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-18",
+    "spread": null,
+    "thin": false,
+    "vol": 12
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-18",
+    "spread": null,
+    "thin": false,
+    "vol": 686
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-18",
+    "spread": null,
+    "thin": false,
+    "vol": 1969
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-18",
+    "spread": null,
+    "thin": false,
+    "vol": 823
+   },
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 59
+   },
+   {
+    "asset": "DXY",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 170
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 4338
+   },
+   {
+    "asset": "NDX",
+    "crowd": "kalshi",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 27449
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-19",
+    "spread": null,
+    "thin": false,
+    "vol": 11531
+   },
+   {
+    "asset": "BTC",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": 292
+   },
+   {
+    "asset": "GOLD",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": 2185
+   },
+   {
+    "asset": "NDX",
+    "crowd": "kalshi",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": null
+   },
+   {
+    "asset": "SPX",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": 13671
+   },
+   {
+    "asset": "WTI",
+    "crowd": "polymarket",
+    "ends": null,
+    "from": "run_line",
+    "other_window": null,
+    "quote_at": null,
+    "rule_id": null,
+    "rule_sha256": null,
+    "session": "2026-10-21",
+    "spread": null,
+    "thin": false,
+    "vol": 3071
+   }
+  ]
+ },
+ "snapshot_id": "c3f2240ec5239253cd26f3dfd384e3273196a0fc752c521eb190cd9450ec1c1c",
+ "snapshot_run": "2026-10-21-am",
+ "thin_market": {
+  "below_usd": 1000,
+  "rule": "a crowd market with a sealed turnover under crowd_floor_usd dollars is thin: it is shown with the label «thin market» and is not in the AI-vs-crowd count; the rule applies to sessions from rule_from_session, earlier sessions are never thin; no sealed volume = no verdict",
+  "rule_from_session": "2026-10-22"
+ },
+ "version": 1
+}

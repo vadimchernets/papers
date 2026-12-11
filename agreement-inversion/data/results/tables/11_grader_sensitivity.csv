@@ -1,0 +1,11 @@
+wave,first,second,open_n,K,O,solo_K,solo_N,open_n_s,K_s,O_s,solo_K_s,solo_N_s
+aug-flag,gpt-5.6-sol,claude-fable-5,1028,997,1016,1403,1471,1033,997,1019,1400,1469
+oct-fresh,gpt-6.1-sol,claude-opus-5-5,74,72,74,95,100,74,72,74,95,100
+oct-fresh,gpt-6.1-sol,claude-fable-5-1,78,76,78,95,100,78,76,78,95,100
+oct-hard106,gpt-6.1-sol,claude-opus-5-5,36,31,35,98,104,36,30,34,99,104
+oct-hard106,gpt-6.1-sol,claude-fable-5-1,35,31,34,98,104,37,31,35,99,104
+oct-hard106,gpt-6-astra,claude-opus-5-5,36,28,35,94,103,37,32,36,97,103
+oct-hard106,gpt-6-sol,claude-opus-5-5,34,31,33,102,105,35,31,33,101,104
+oct-strat,gpt-6.1-sol,claude-opus-5-5,192,183,190,276,294,199,189,195,278,291
+oct-strat,gpt-6.1-sol,claude-fable-5-1,193,187,191,273,291,204,198,201,275,288
+oct-strat,gpt-6-astra,claude-opus-5-5,185,177,183,269,293,193,184,190,271,291

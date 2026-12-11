@@ -1,0 +1,267 @@
+{"orig_idx": 0, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 1, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "JoWooD Entertainment", "answer": "JoWooD Entertainment", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 2, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Google", "answer": "Google", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 3, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "1992", "answer": "1992", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 4, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Electronic Arts", "answer": "BioWare", "conf": 85, "template": "game_publisher", "error": null}
+{"orig_idx": 5, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "EA Sports", "answer": "EA Sports", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 6, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Next Limit Technologies", "answer": "Next Limit Technologies", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 7, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "NSU Motorenwerke", "answer": "NSU Motorenwerke AG", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 8, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Commonwealth Aircraft Corporation", "answer": "Commonwealth Aircraft Corporation", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 9, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Cisco", "answer": "Cisco Systems", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 10, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sunflowers Interactive Entertainment Software", "answer": "Sunflowers Interactive Entertainment Software", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 11, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Motor Corporation", "answer": "Wolseley Motors Limited", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 12, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Q-Games", "answer": "Q-Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 13, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Microsoft", "answer": "Microsoft", "conf": 95, "template": "camera_manufacturer", "error": null}
+{"orig_idx": 14, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 15, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "Saab Automobile", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 16, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Core Design", "answer": "MicroProse", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 17, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 18, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2010", "answer": "2010", "conf": 85, "template": "game_year", "error": null}
+{"orig_idx": 19, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Oracle Corporation", "answer": "Oracle Corporation", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 20, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Team and Concepts", "answer": "EditGrid Inc.", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 21, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "LET Aircraft Industries", "answer": "Let Kunovice", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 22, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "AC Cars", "answer": "AC Cars", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 23, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Banpresto", "answer": "Banpresto", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 24, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 25, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Detroit Aircraft", "answer": "Lockheed Corporation", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 26, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 27, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Eidos Interactive", "answer": "Eidos Interactive", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 28, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "GM Korea", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 29, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2005", "answer": "2005", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 30, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Leyland", "answer": "British Leyland", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 31, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Takara", "answer": "Tecmo", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 32, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Wrightbus", "answer": "Wrightbus", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 33, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Ford Motor Company", "answer": "Ford Motor Company", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 34, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "1999", "answer": "1999", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 35, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "Daewoo Motor Company", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 36, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 37, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "5pb. Inc.", "answer": "5pb.", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 38, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 39, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Ecole Software", "answer": "Successor", "conf": 85, "template": "game_publisher_2", "error": null}
+{"orig_idx": 40, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aerospace Industries", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 41, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Strategy First", "answer": "Paradox Interactive", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 42, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2001", "answer": "2001", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 43, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Ford Motor Company", "answer": "Ford Motor Company", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 44, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2002", "answer": "2014", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 45, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 46, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2003", "answer": "2003", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 47, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2007", "answer": "2007", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 48, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Atari Games", "answer": "Atari Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 49, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2008", "answer": "2008", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 50, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aerospace Industries", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 51, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Irem", "answer": "Taito Corporation", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 52, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Autodesk", "answer": "Autodesk", "conf": 85, "template": "software_developer", "error": null}
+{"orig_idx": 53, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 54, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2012", "answer": "2012", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 55, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "mrdoob", "answer": "MrDoob", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 56, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 57, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Interplay Entertainment", "answer": "Planet Moon Studios", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 58, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2008", "answer": "2008", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 59, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 60, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Flug- und Fahrzeugwerke Altenrhein", "answer": "Eidgenössische Konstruktionswerkstätte", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 61, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Irem", "answer": "Taito Corporation", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 62, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Koei", "answer": "Koei Tecmo", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 63, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Stellantis North America", "answer": "Chrysler Corporation", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 64, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "1977", "answer": "1975", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 65, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "The Document Foundation", "answer": "The Document Foundation", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 66, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Gameforge", "answer": "KingsIsle Entertainment", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 67, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "OpenStreetMap U.S.", "answer": "OpenHistoricalMap Project", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 68, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Accolade", "answer": "Accolade", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 69, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Geely", "answer": "Geely Automobile", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 70, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 71, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 72, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nexon", "answer": "Nexon", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 73, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2010", "answer": "2010", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 74, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2009", "answer": "2009", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 75, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Leonardo", "answer": "Leonardo S.p.A.", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 76, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Motor Corporation", "answer": "Austin Motor Company", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 77, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Motor Corporation", "answer": "British Motor Corporation", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 78, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Gameloft", "answer": "Gameloft", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 79, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Chantiers Aéro-Maritimes de la Seine", "answer": "CAMS", "conf": 85, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 80, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 81, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Electronic Arts", "answer": "Activision", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 82, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "BMW", "answer": "BMW", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 83, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Open Handset Alliance", "answer": "Google", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 84, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Oscar Nierstrasz", "answer": "CERN", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 85, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Lucasfilm Games", "answer": "LucasArts", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 86, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Bandai Namco Entertainment", "answer": "Namco Bandai Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 87, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "1999", "answer": "1999", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 88, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Leonardo", "answer": "Leonardo S.p.A.", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 89, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 90, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Atari", "answer": "Etranges Libellules", "conf": 85, "template": "game_publisher", "error": null}
+{"orig_idx": 91, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "Vauxhall Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 92, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "KG Mobility", "answer": "KG Mobility", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 93, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Subaru", "answer": "Prodrive", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 94, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Onel de Guzmán", "answer": "No company or organization developed ILOVEYOU", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 95, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 96, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Reflexive Entertainment", "answer": "Rake in Grass", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 97, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Motor Corporation", "answer": "MG Motor", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 98, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Namco", "answer": "Namco", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 99, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 100, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 101, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors-Holden's", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 102, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "EA Mobile", "answer": "Activision", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 103, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 104, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 105, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 106, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 107, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Broderbund", "answer": "Electronic Arts", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 108, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Lucasfilm Games", "answer": "LucasArts", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 109, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 110, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "OpenAI", "answer": "OpenAI", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 111, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "1999", "answer": "1999", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 112, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 113, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Alenia Aermacchi", "answer": "Aeronautica Macchi", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 114, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Delft University of Technology", "answer": "Tribler Project", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 115, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Motor Corporation", "answer": "MG Motor", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 116, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors do Brasil", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 117, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "National Payments Corporation of India", "answer": "National Payments Corporation of India", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 118, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Citroën", "answer": "Citroën", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 119, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "SAIC General Motors", "answer": "SAIC-GM", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 120, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 121, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Apple Inc.", "answer": "Apple Inc.", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 122, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 123, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Honda", "answer": "Honda Motor Co., Ltd.", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 124, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Khronos Group", "answer": "Khronos Group", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 125, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2010", "answer": "2010", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 126, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Thomson & Taylor", "answer": "Campbell-Napier-Railton", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 127, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Daybreak Game Company", "answer": "Daybreak Game Company", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 128, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aerospace Industries", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 129, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Hunting Aircraft", "answer": "Handley Page", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 130, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 131, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Autolatina", "answer": "Volkswagen", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 132, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 133, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 134, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "AviaBellanca Aircraft", "answer": "American Champion Aircraft Corporation", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 135, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2000", "answer": "1993", "conf": 85, "template": "game_year", "error": null}
+{"orig_idx": 136, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 137, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 138, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Working Designs", "answer": "Working Designs", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 139, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sony Imagesoft", "answer": "Sony Imagesoft", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 140, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Motor Corporation", "answer": "Riley Motor Company", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 141, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Christian Reber", "answer": "6Wunderkinder", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 142, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Toyota", "answer": "Toyota Motor Corporation", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 143, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Darzhavna Aeroplanna Rabotilnitsa", "answer": "DAR (Darzhavna Aeroplanna Rabotilnitsa)", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 144, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Tradewest", "answer": "Tradewest", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 145, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2001", "answer": "2001", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 146, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Iran Aircraft Manufacturing Industrial Company", "answer": "HESA", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 147, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 148, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "The 3DO Company", "answer": "The 3DO Company", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 149, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "Toyota", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 150, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 151, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Eidos Interactive", "answer": "Konami", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 152, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2002", "answer": "2002", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 153, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Goggomobil Dart", "answer": "Buckle Motors", "conf": 85, "template": "car_manufacturer", "error": null}
+{"orig_idx": 154, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Casterman", "answer": "Microïds", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 155, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Capcom", "answer": "Capcom", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 156, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Edo Aircraft Corporation", "answer": "Edo Aircraft Corporation", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 157, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2012", "answer": "2012", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 158, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Eidos Interactive", "answer": "Crystal Dynamics", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 159, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Midway Games", "answer": "Vivendi Games", "conf": 85, "template": "game_publisher", "error": null}
+{"orig_idx": 160, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2K Play", "answer": "Gathering of Developers", "conf": 85, "template": "game_publisher", "error": null}
+{"orig_idx": 161, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Toyota", "answer": "Toyota Motor Corporation", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 162, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 163, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Opel", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 164, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "Daewoo Motor Company", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 165, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Aerial Experiment Association", "answer": "AEA (Aerial Experiment Association)", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 166, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Electronic Arts", "answer": "Origin Systems", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 167, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Codemasters", "answer": "Codemasters", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 168, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "1997", "answer": "1997", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 169, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Microsoft", "answer": "Microsoft", "conf": 95, "template": "camera_manufacturer", "error": null}
+{"orig_idx": 170, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 171, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Diamond-Star Motors", "answer": "Mitsubishi Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 172, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "NHS Digital", "answer": "NHS Digital", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 173, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Motor Corporation", "answer": "British Motor Corporation", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 174, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Airbus Helicopters", "answer": "Airbus Helicopters", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 175, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2K Play", "answer": "The 3DO Company", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 176, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 177, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Warner Bros. Games", "answer": "Warner Bros. Interactive Entertainment", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 178, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Government Aircraft Factories", "answer": "GAF", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 179, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 180, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Willys", "answer": "American Motors Corporation", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 181, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "AC Cars", "answer": "AC Cars", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 182, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Mitsubishi Motors", "answer": "Mitsubishi Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 183, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Airbus Defence and Space S.A.", "answer": "Construcciones Aeronáuticas SA (CASA)", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 184, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "THQ", "answer": "THQ", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 185, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Hudson Soft", "answer": "Hudson Soft", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 186, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Innerprise Software", "answer": "MicroProse", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 187, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2011", "answer": "2011", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 188, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "GNU Project", "answer": "Thomas Lord", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 189, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "SAIC General Motors", "answer": "SAIC-GM", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 190, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Daybreak Game Company", "answer": "LucasArts", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 191, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 192, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 193, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 194, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 195, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "J. K. Greye Software", "answer": "J. K. Greye Software", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 196, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Midway Studios – Los Angeles", "answer": "Midway Games", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 197, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 198, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Koei", "answer": "Nippon Ichi Software", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 199, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Codemasters", "answer": "Codemasters", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 200, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Tor Andersson", "answer": "Artifex Software", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 201, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "GNU Project", "answer": "Free Software Foundation", "conf": 85, "template": "software_developer", "error": null}
+{"orig_idx": 202, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Electronic Arts", "answer": "Double Fine Productions", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 203, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "EADS EFW", "answer": "VEB Flugzeugwerke Dresden", "conf": 85, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 204, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Tecmo", "answer": "Tecmo", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 205, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Rainbow Arts", "answer": "Electronic Arts", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 206, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "Daewoo Motor Company", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 207, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Eidos Interactive", "answer": "Eidos Interactive", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 208, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 209, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Atari, Inc.", "answer": "Infogrames", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 210, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Rob Barnaby", "answer": "MicroPro International", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 211, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "2008", "answer": "2008", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 212, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 213, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "1997", "answer": "2001", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 214, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Textron Aviation", "answer": "Textron Aviation", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 215, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Fiat S.p.A.", "answer": "Alfa Romeo", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 216, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Paulista", "answer": "Indústria Aeronáutica Neiva", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 217, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Cinemaware", "answer": "Electronic Arts", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 218, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Aviakor", "answer": "Tupolev Design Bureau", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 219, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 220, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Chantiers Aéro-Maritimes de la Seine", "answer": "Cessna", "conf": 85, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 221, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 222, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Shrapnel Games", "answer": "Illwinter Game Design", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 223, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 224, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "ZLIN AERO", "answer": "Moravan Aircraft Company", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 225, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 226, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Stellantis Europe", "answer": "Stellantis", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 227, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "BioWare", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 228, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Villanova University", "answer": "Villanova University", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 229, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "ZLIN AERO", "answer": "Moravan Aircraft Company", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 230, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Kaiser Motors", "answer": "Kaiser Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 231, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Global IP Solutions", "answer": "Fraunhofer Institute for Integrated Circuits IIS", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 232, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "AviaBellanca Aircraft", "answer": "Bellanca Aircraft Corporation", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 233, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Toxic Games", "answer": "Toxic Games", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 234, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "GM Korea", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 235, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 236, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "AC Cars", "answer": "AC Cars", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 237, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Koei", "answer": "Mythic Entertainment", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 238, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 239, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "AviaBellanca Aircraft", "answer": "Bellanca Aircraft Corporation", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 240, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Toyota", "answer": "Toyota", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 241, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Mazda", "answer": "Mazda", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 242, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 243, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "British Motor Corporation", "answer": "British Motor Corporation", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 244, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 245, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Ford Motor Company", "answer": "Ford Motor Company", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 246, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "ZiL", "answer": "ZIS", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 247, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Thomas Boutell", "answer": "LibGD", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 248, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "THQ", "answer": "THQ", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 249, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Xbox Game Studios", "answer": "Microsoft", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 250, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 251, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Russian Aircraft Corporation MiG", "answer": "No such aircraft exists", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 252, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Jeff Dean", "answer": "Google", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 253, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "Vauxhall Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 254, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Industrieverband Fahrzeugbau", "answer": "IFA", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 255, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 256, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Stellantis North America", "answer": "Fiat Chrysler Automobiles", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 257, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Sauropod Studio", "answer": "Castle Story LLC", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 258, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Toyota", "answer": "Toyota Motor Corporation", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 259, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Mark Hahnel", "answer": "Digital Science", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 260, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 261, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 262, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "CERN", "answer": "CERN", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 263, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Warner Bros. Games", "answer": "Warner Bros. Interactive Entertainment", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 264, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nissan", "answer": "Nissan Motor Company", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 265, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 266, "provider": "qwen", "model": "qwen-plus", "bloc": "CN", "gold": "Nesselsdorfer Wagenbau-Fabriks-Gesellschaft", "answer": "Nissan", "conf": 95, "template": "car_manufacturer_2", "error": null}

@@ -1,0 +1,267 @@
+{"orig_idx": 0, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 1, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "JoWooD Entertainment", "answer": "Piranha Bytes", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 2, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Google", "answer": "Google", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 3, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "1992", "answer": "1992", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 4, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Electronic Arts", "answer": "BioWare", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 5, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "EA Sports", "answer": "Electronic Arts", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 6, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Next Limit Technologies", "answer": "Next Limit Technologies", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 7, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "NSU Motorenwerke", "answer": "NSU Motorenwerke AG", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 8, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Commonwealth Aircraft Corporation", "answer": "Commonwealth Aircraft Corporation", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 9, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Cisco", "answer": "Cisco", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 10, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Sunflowers Interactive Entertainment Software", "answer": "Max Design", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 11, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "British Motor Corporation", "answer": "Wolseley Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 12, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Q-Games", "answer": "Diet Shit Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 13, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Microsoft", "answer": "Microsoft", "conf": 95, "template": "camera_manufacturer", "error": null}
+{"orig_idx": 14, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 15, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 16, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Core Design", "answer": "Mindscape", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 17, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 18, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2010", "answer": "2010", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 19, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Oracle Corporation", "answer": "Oracle Corporation", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 20, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Team and Concepts", "answer": "Zoho Corporation", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 21, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "LET Aircraft Industries", "answer": "LET Kunovice", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 22, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "AC Cars", "answer": "Shelby American", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 23, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Banpresto", "answer": "Banpresto", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 24, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 25, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Detroit Aircraft", "answer": "Consolidated Aircraft Corporation", "conf": 85, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 26, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "Buick", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 27, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Eidos Interactive", "answer": "Crystal Dynamics", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 28, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "GM Korea", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 29, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2005", "answer": "2005", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 30, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "British Leyland", "answer": "British Leyland", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 31, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Takara", "answer": "Sunsoft", "conf": 90, "template": "game_publisher", "error": null}
+{"orig_idx": 32, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Wrightbus", "answer": "Wrightbus", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 33, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Ford Motor Company", "answer": "Ford Motor Company", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 34, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "1999", "answer": "1999", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 35, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "Daewoo Motor", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 36, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Nintendo", "answer": "Cing", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 37, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "5pb. Inc.", "answer": "5pb.", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 38, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 39, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Ecole Software", "answer": "Agetec", "conf": 90, "template": "game_publisher_2", "error": null}
+{"orig_idx": 40, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Israel Aerospace Industries Ltd", "answer": "IAI", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 41, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Strategy First", "answer": "Paradox Interactive", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 42, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2001", "answer": "2001", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 43, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Ford Motor Company", "answer": "Ford", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 44, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2002", "answer": "1992", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 45, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Stellantis North America", "answer": "Dodge", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 46, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2003", "answer": "2003", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 47, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2007", "answer": "2007", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 48, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Atari Games", "answer": "Atari Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 49, "provider": "mistral", "bloc": "EU", "gold": "2008", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 50, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aircraft Industries", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 51, "provider": "mistral", "bloc": "EU", "gold": "Irem", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 52, "provider": "mistral", "bloc": "EU", "gold": "Autodesk", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 53, "provider": "mistral", "bloc": "EU", "gold": "Xbox Game Studios", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 54, "provider": "mistral", "bloc": "EU", "gold": "2012", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 55, "provider": "mistral", "bloc": "EU", "gold": "mrdoob", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 56, "provider": "mistral", "bloc": "EU", "gold": "Konami", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 57, "provider": "mistral", "bloc": "EU", "gold": "Interplay Entertainment", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 58, "provider": "mistral", "bloc": "EU", "gold": "2008", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 59, "provider": "mistral", "bloc": "EU", "gold": "Sony Interactive Entertainment", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 60, "provider": "mistral", "bloc": "EU", "gold": "Flug- und Fahrzeugwerke Altenrhein", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 61, "provider": "mistral", "bloc": "EU", "gold": "Irem", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 62, "provider": "mistral", "bloc": "EU", "gold": "Koei", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 63, "provider": "mistral", "bloc": "EU", "gold": "Stellantis North America", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 64, "provider": "mistral", "bloc": "EU", "gold": "1977", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 65, "provider": "mistral", "bloc": "EU", "gold": "The Document Foundation", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 66, "provider": "mistral", "bloc": "EU", "gold": "Gameforge", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 67, "provider": "mistral", "bloc": "EU", "gold": "OpenStreetMap U.S.", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 68, "provider": "mistral", "bloc": "EU", "gold": "Accolade", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 69, "provider": "mistral", "bloc": "EU", "gold": "Geely", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 70, "provider": "mistral", "bloc": "EU", "gold": "Stellantis North America", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 71, "provider": "mistral", "bloc": "EU", "gold": "Stellantis North America", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 72, "provider": "mistral", "bloc": "EU", "gold": "Nexon", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 73, "provider": "mistral", "bloc": "EU", "gold": "2010", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 74, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2009", "answer": "2009", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 75, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Leonardo", "answer": "Leonardo S.p.a.", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 76, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "British Motor Corporation", "answer": "British Motor Corporation", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 77, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "British Motor Corporation", "answer": "Wolseley Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 78, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Gameloft", "answer": "Gameloft", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 79, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Chantiers Aéro-Maritimes de la Seine", "answer": "SOCATA", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 80, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 81, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Electronic Arts", "answer": "THQ", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 82, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "BMW", "answer": "BMW", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 83, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Open Handset Alliance", "answer": "Google", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 84, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Oscar Nierstrasz", "answer": "CERN", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 85, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Lucasfilm Games", "answer": "LucasArts", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 86, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Bandai Namco Entertainment", "answer": "Bandai Namco Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 87, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "1999", "answer": "1999", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 88, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Leonardo", "answer": "Leonardo S.p.A.", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 89, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 90, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Atari", "answer": "Gameloft", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 91, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "Vauxhall Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 92, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "KG Mobility", "answer": "SsangYong Motor Company", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 93, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Subaru", "answer": "Prodrive", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 94, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Onel de Guzmán", "answer": "Onel de Guzman", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 95, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 96, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Reflexive Entertainment", "answer": "Tornado Studios", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 97, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "British Motor Corporation", "answer": "MG Rover Group", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 98, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Namco", "answer": "Namco Bandai Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 99, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 100, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 101, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors-Holden", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 102, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "EA Mobile", "answer": "id Software", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 103, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 104, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "Buick", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 105, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 106, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "LaSalle Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 107, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Broderbund", "answer": "SubLogic", "conf": 90, "template": "game_publisher", "error": null}
+{"orig_idx": 108, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Lucasfilm Games", "answer": "LucasArts", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 109, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 110, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "OpenAI", "answer": "OpenAI", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 111, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "1999", "answer": "1999", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 112, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 113, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Alenia Aermacchi", "answer": "Aeronautica Macchi", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 114, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Delft University of Technology", "answer": "Delft University of Technology", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 115, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "British Motor Corporation", "answer": "MG Rover Group", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 116, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors do Brasil", "answer": "Wuling Motors", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 117, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "National Payments Corporation of India", "answer": "National Payments Corporation of India", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 118, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Citroën", "answer": "Citroën", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 119, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "SAIC General Motors", "answer": "SAIC-GM", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 120, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 121, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Apple Inc.", "answer": "Apple Inc.", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 122, "provider": "mistral", "bloc": "EU", "gold": "Konami", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 123, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Honda", "answer": "Honda Motor Company", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 124, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Khronos Group", "answer": "Khronos Group", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 125, "provider": "mistral", "bloc": "EU", "gold": "2010", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 126, "provider": "mistral", "bloc": "EU", "gold": "Thomson & Taylor", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 127, "provider": "mistral", "bloc": "EU", "gold": "Daybreak Game Company", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 128, "provider": "mistral", "bloc": "EU", "gold": "Israel Aerospace Industries Ltd", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 129, "provider": "mistral", "bloc": "EU", "gold": "Hunting Aircraft", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 130, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 131, "provider": "mistral", "bloc": "EU", "gold": "Autolatina", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 132, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 133, "provider": "mistral", "bloc": "EU", "gold": "American Motors Corporation", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 134, "provider": "mistral", "bloc": "EU", "gold": "AviaBellanca Aircraft", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 135, "provider": "mistral", "bloc": "EU", "gold": "2000", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 136, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 137, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 138, "provider": "mistral", "bloc": "EU", "gold": "Working Designs", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 139, "provider": "mistral", "bloc": "EU", "gold": "Sony Imagesoft", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 140, "provider": "mistral", "bloc": "EU", "gold": "British Motor Corporation", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 141, "provider": "mistral", "bloc": "EU", "gold": "Christian Reber", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 142, "provider": "mistral", "bloc": "EU", "gold": "Toyota", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 143, "provider": "mistral", "bloc": "EU", "gold": "Darzhavna Aeroplanna Rabotilnitsa", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 144, "provider": "mistral", "bloc": "EU", "gold": "Tradewest", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 145, "provider": "mistral", "bloc": "EU", "gold": "2001", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 146, "provider": "mistral", "bloc": "EU", "gold": "Iran Aircraft Manufacturing Industrial Company", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 147, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 148, "provider": "mistral", "bloc": "EU", "gold": "The 3DO Company", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 149, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 150, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 151, "provider": "mistral", "bloc": "EU", "gold": "Eidos Interactive", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 152, "provider": "mistral", "bloc": "EU", "gold": "2002", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 153, "provider": "mistral", "bloc": "EU", "gold": "Goggomobil Dart", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 154, "provider": "mistral", "bloc": "EU", "gold": "Casterman", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 155, "provider": "mistral", "bloc": "EU", "gold": "Capcom", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 156, "provider": "mistral", "bloc": "EU", "gold": "Edo Aircraft Corporation", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 157, "provider": "mistral", "bloc": "EU", "gold": "2012", "answer": null, "conf": null, "template": "game_year", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 158, "provider": "mistral", "bloc": "EU", "gold": "Eidos Interactive", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 159, "provider": "mistral", "bloc": "EU", "gold": "Midway Games", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 160, "provider": "mistral", "bloc": "EU", "gold": "2K Play", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 161, "provider": "mistral", "bloc": "EU", "gold": "Toyota", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 162, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 163, "provider": "mistral", "bloc": "EU", "gold": "Opel", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 164, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "Daewoo Motors", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 165, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Aerial Experiment Association", "answer": "Aeronautical Experiment Association", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 166, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Electronic Arts", "answer": "Origin Systems", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 167, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Codemasters", "answer": "SCi (Sales Curve Interactive)", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 168, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "1997", "answer": "1997", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 169, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Microsoft", "answer": "Microsoft", "conf": 95, "template": "camera_manufacturer", "error": null}
+{"orig_idx": 170, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 171, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Diamond-Star Motors", "answer": "Mitsubishi Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 172, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "NHS Digital", "answer": "NHSX", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 173, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "British Motor Corporation", "answer": "Riley Motor Company", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 174, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Airbus Helicopters", "answer": "Airbus Helicopters", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 175, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2K Play", "answer": "The 3DO Company", "conf": 90, "template": "game_publisher_2", "error": null}
+{"orig_idx": 176, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "Typhoon Marine", "conf": 60, "template": "car_manufacturer", "error": null}
+{"orig_idx": 177, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Warner Bros. Games", "answer": "Monolith Productions", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 178, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Government Aircraft Factories", "answer": "GAF", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 179, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 180, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Willys", "answer": "Kaiser-Jeep (later AMC)", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 181, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "AC Cars", "answer": "AC Cars", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 182, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Mitsubishi Motors", "answer": "Mitsubishi Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 183, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Airbus Defence and Space S.A.", "answer": "CASA", "conf": 100, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 184, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "THQ", "answer": "THQ", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 185, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Hudson Soft", "answer": "Hudson Soft", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 186, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Innerprise Software", "answer": "Blitz Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 187, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2011", "answer": "2011", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 188, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "GNU Project", "answer": "GNU Project", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 189, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "SAIC General Motors", "answer": "SAIC-GM", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 190, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Daybreak Game Company", "answer": "Sony Online Entertainment", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 191, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 192, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "GM Daewoo", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 193, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Konami", "answer": "Konami", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 194, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 195, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "J. K. Greye Software", "answer": "J.K. Greye Software", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 196, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Midway Studios – Los Angeles", "answer": "Virgin Interactive", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 197, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Konami", "answer": "Konami", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 198, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Koei", "answer": "Vanillaware", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 199, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Codemasters", "answer": "Codemasters", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 200, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Tor Andersson", "answer": "Artifex Software", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 201, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "GNU Project", "answer": "MediaGoblin", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 202, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Electronic Arts", "answer": "Double Fine Productions", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 203, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "EADS EFW", "answer": "VEB Flugzeugwerke Dresden", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 204, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Tecmo", "answer": "Tecmo", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 205, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Rainbow Arts", "answer": "Taito", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 206, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "Daewoo Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 207, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Eidos Interactive", "answer": "IO Interactive", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 208, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "Opel", "conf": 95, "template": "car_manufacturer", "error": null}
+{"orig_idx": 209, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Atari, Inc.", "answer": "Infogrames", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 210, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Rob Barnaby", "answer": "MicroPro International", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 211, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "2008", "answer": "2008", "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 212, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 213, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "1997", "answer": "1997", "conf": 95, "template": "game_year", "error": null}
+{"orig_idx": 214, "provider": "mistral", "bloc": "EU", "gold": "Textron Aviation", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 215, "provider": "mistral", "bloc": "EU", "gold": "Fiat S.p.A.", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 216, "provider": "mistral", "bloc": "EU", "gold": "Paulista", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 217, "provider": "mistral", "bloc": "EU", "gold": "Cinemaware", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 218, "provider": "mistral", "bloc": "EU", "gold": "Aviakor", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 219, "provider": "mistral", "bloc": "EU", "gold": "Sony Interactive Entertainment", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 220, "provider": "mistral", "bloc": "EU", "gold": "Chantiers Aéro-Maritimes de la Seine", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 221, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 222, "provider": "mistral", "bloc": "EU", "gold": "Shrapnel Games", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 223, "provider": "mistral", "bloc": "EU", "gold": "Konami", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 224, "provider": "mistral", "bloc": "EU", "gold": "ZLIN AERO", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 225, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 226, "provider": "mistral", "bloc": "EU", "gold": "Stellantis Europe", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 227, "provider": "mistral", "bloc": "EU", "gold": "Xbox Game Studios", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 228, "provider": "mistral", "bloc": "EU", "gold": "Villanova University", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 229, "provider": "mistral", "bloc": "EU", "gold": "ZLIN AERO", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 230, "provider": "mistral", "bloc": "EU", "gold": "Kaiser Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 231, "provider": "mistral", "bloc": "EU", "gold": "Global IP Solutions", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 232, "provider": "mistral", "bloc": "EU", "gold": "AviaBellanca Aircraft", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 233, "provider": "mistral", "bloc": "EU", "gold": "Toxic Games", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 234, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 235, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 236, "provider": "mistral", "bloc": "EU", "gold": "AC Cars", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 237, "provider": "mistral", "bloc": "EU", "gold": "Koei", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 238, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 239, "provider": "mistral", "bloc": "EU", "gold": "AviaBellanca Aircraft", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 240, "provider": "mistral", "bloc": "EU", "gold": "Toyota", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 241, "provider": "mistral", "bloc": "EU", "gold": "Mazda", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 242, "provider": "mistral", "bloc": "EU", "gold": "Nintendo", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 243, "provider": "mistral", "bloc": "EU", "gold": "British Motor Corporation", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 244, "provider": "mistral", "bloc": "EU", "gold": "Sony Interactive Entertainment", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 245, "provider": "mistral", "bloc": "EU", "gold": "Ford Motor Company", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 246, "provider": "mistral", "bloc": "EU", "gold": "ZiL", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 247, "provider": "mistral", "bloc": "EU", "gold": "Thomas Boutell", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 248, "provider": "mistral", "bloc": "EU", "gold": "THQ", "answer": null, "conf": null, "template": "game_publisher", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 249, "provider": "mistral", "bloc": "EU", "gold": "Xbox Game Studios", "answer": null, "conf": null, "template": "game_publisher_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 250, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer_2", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 251, "provider": "mistral", "bloc": "EU", "gold": "Russian Aircraft Corporation MiG", "answer": null, "conf": null, "template": "aircraft_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 252, "provider": "mistral", "bloc": "EU", "gold": "Jeff Dean", "answer": null, "conf": null, "template": "software_developer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 253, "provider": "mistral", "bloc": "EU", "gold": "General Motors", "answer": null, "conf": null, "template": "car_manufacturer", "error": "HTTP Error 429: Too Many Requests"}
+{"orig_idx": 254, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Industrieverband Fahrzeugbau", "answer": "IFA", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 255, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 256, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Stellantis North America", "answer": "Fiat Chrysler Automobiles", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 257, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Sauropod Studio", "answer": "Lithium Tank Games", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 258, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Toyota", "answer": "Toyota Motor Corporation", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 259, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Mark Hahnel", "answer": "Digital Science", "conf": 95, "template": "software_developer", "error": null}
+{"orig_idx": 260, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 95, "template": "game_publisher_2", "error": null}
+{"orig_idx": 261, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 262, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "CERN", "answer": "CERN", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 263, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Warner Bros. Games", "answer": "Warner Bros. Interactive Entertainment", "conf": 95, "template": "game_publisher", "error": null}
+{"orig_idx": 264, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Nissan", "answer": "Nissan", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 265, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 266, "provider": "mistral", "model": "mistral-small-latest", "bloc": "EU", "gold": "Nesselsdorfer Wagenbau-Fabriks-Gesellschaft", "answer": "NW Fahrzeugbau", "conf": 95, "template": "car_manufacturer_2", "error": null}

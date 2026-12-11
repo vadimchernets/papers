@@ -1,0 +1,569 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import re
+import threading
+import time
+
+try:
+    from engine import council as C
+    from engine import council_arena as AR
+except ImportError:
+    import council as C
+    import council_arena as AR
+
+RULES = 'ver-2'
+FROM = '2026-10-20'
+SETTINGS = os.path.join(C.ENGINE_DIR, 'council-oldver.json')
+DEFAULTS = {'enabled': False, 'seats': [], 'versions_back': 1, 'prefer': ['cli', 'web'], 'flags': {}, 'guess_cli': True,
+            'kinds': ['am', 'eve', 'btc', 'radar'], 'max_age_h': 20, 'min_secs': 420, 'every_s': 1800, 'start_minutes': [11, 25],
+            'hard_end_minute': 40, 'tries': 2, 'last_runs': 3,
+
+            'blocked': [[[1, 2, 3, 4, 5], '06:30', '10:00'], [[6], '08:30', '11:00'], [[7], '17:00', '19:30']]}
+KIND = 'portfolio_oldver'
+PREFIX = '_ver:'
+PID = 'oldver.pid'
+ROUTES = ('cli', 'web')
+CUT_RE = re.compile(r'не успел|timeout|timed out', re.I)
+
+def settings():
+    s = dict(DEFAULTS)
+    got = C.read_json(SETTINGS, {})
+    if isinstance(got, dict):
+        s.update({k: v for k, v in got.items() if k in DEFAULTS})
+    s['prefer'] = [r for r in s.get('prefer') or [] if r in ROUTES]
+    return s
+
+def state_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'oldver.json')
+
+def pid_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), PID)
+
+def _md():
+    try:
+        from engine import council_arena_modal as MD
+    except ImportError:
+        import council_arena_modal as MD
+    return MD
+
+def _ru():
+    try:
+        from engine import council_runs as RU
+    except ImportError:
+        import council_runs as RU
+    return RU
+
+def _k():
+    try:
+        from engine import council_kick as K
+    except ImportError:
+        import council_kick as K
+    return K
+
+def _more():
+    try:
+        from engine import council_arena_more as MORE
+    except ImportError:
+        import council_arena_more as MORE
+    return MORE
+
+def say(line, issues_dir=C.ISSUES_DIR):
+    C.log(line, issues_dir)
+    return line
+
+def pids():
+    try:
+        try:
+            from engine.council_talk import PIDS
+        except ImportError:
+            from council_talk import PIDS
+        out = tuple(PIDS)
+    except Exception:
+        out = ('guard.pid', 'repeats.pid', 'intraday.pid', 'sp100.pid', 'talk.pid', 'modal.pid', 'roles.pid')
+    return out if PID in out else out + (PID,)
+
+def name(m):
+    return _more().model_name(m)
+
+def history(books, seat):
+    mv = list(((books or {}).get(seat) or {}).get('models') or [])
+    return [x for i, x in enumerate(mv) if not i or name(x[1]) != name(mv[i - 1][1])]
+
+def old_versions(books, seat, current=None, back=1):
+    mv = history(books, seat)
+    if not mv:
+        return []
+    cur = name(current) if current else name(mv[-1][1])
+    olds = mv if cur != name(mv[-1][1]) else mv[:-1]
+    out, seen = [], {cur}
+    for i in range(len(olds) - 1, -1, -1):
+        nm = name(olds[i][1])
+        if nm in seen:
+            continue
+        seen.add(nm)
+        out.append((i + 1, olds[i][1]))
+        if len(out) >= int(back):
+            break
+    return out
+
+def account(seat, m):
+    return f'{PREFIX}{seat}:{int(m)}'
+
+def _slug(x):
+    return re.sub(r'\s+', '-', name(x)).strip('-')
+
+def guess_flag(seat, model):
+    s = _slug(model)
+    if not s:
+        return None
+    if seat == 'chatgpt' and s.startswith('gpt-'):
+        return s
+    if seat == 'grok' and s.startswith('grok-'):
+        return s
+    if seat == 'claude' and s.startswith('claude-'):
+        return s.replace('.', '-')
+    if seat == 'kimi' and s.startswith('kimi-'):
+        return 'kimi-code/' + s[len('kimi-'):]
+    if seat == 'mimo' and s.startswith('mimo-'):
+        return 'mimotp/' + s
+    return None
+
+def flag_of(seat, model, s=None):
+    s = s or settings()
+    got = {name(k): v for k, v in (((s.get('flags') or {}).get(seat)) or {}).items() if isinstance(v, dict)}.get(name(model))
+    if got:
+        return {'cli': got.get('cli') or None, 'web': got.get('web') or None, 'from': 'settings'}
+    g = guess_flag(seat, model) if s.get('guess_cli') else None
+    return {'cli': g, 'web': None, 'from': 'guess' if g else None}
+
+def has_cli(seat, D=None):
+    try:
+        return seat in dict(((D.ratings if D is not None else _ratings()).SEATS))
+    except Exception:
+        return seat in _ru().CLI_MODEL
+
+def _ratings():
+    try:
+        from engine import ratings
+    except ImportError:
+        import ratings
+    return ratings
+
+def route_of(seat, flag, s, scfg, lim):
+    whys = []
+    for r in s['prefer']:
+        if not flag.get(r):
+            whys.append(f'no {r} flag')
+            continue
+        if r == 'cli' and not has_cli(seat):
+            whys.append('no command line')
+            continue
+        if r == 'web' and not _md().has_route(seat, 'web', scfg):
+            whys.append('no website')
+            continue
+        way = r if r in (lim.get(seat) or {}) else None
+        if way:
+            whys.append(f'limit ({way}): {lim[seat][way]}')
+            continue
+        return r, ''
+    return None, '; '.join(whys) or 'no way'
+
+def any_change(books, s=None):
+    s = s or settings()
+    return any(len(history(books, k)) >= 2 for k in (books or {}) if not k.startswith('_') and (not s.get('seats') or k in s['seats']))
+
+def blocked(t, s=None):
+    s = s or settings()
+    hm = f'{t.hour:02d}:{t.minute:02d}'
+    return any(t.isoweekday() in days and lo <= hm < hi for days, lo, hi in s.get('blocked') or [])
+
+def own_pid_free(alive=None):
+    base = alive or _k().alive
+    return lambda p: bool(base(p)) and int((C.read_json(p, {}) or {}).get('pid') or 0) != os.getpid()
+
+def busy(issues_dir, alive):
+    try:
+        runs = sorted(x for x in os.listdir(C.root(issues_dir)) if x[:4].isdigit())[-6:]
+    except OSError:
+        runs = []
+    for r in runs:
+        if alive(os.path.join(C.run_dir(r, issues_dir), 'run.pid')):
+            return f'идёт выпуск {r}'
+    for f in pids():
+        if alive(os.path.join(C.root(issues_dir), f)):
+            return f'жив {f}'
+    return ''
+
+def _books(issues_dir):
+    return (C.read_json(AR.arena_path(issues_dir), {}) or {}).get('books') or {}
+
+def _issue_models(rid, issues_dir):
+    iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+    return {k: (v or {}).get('model') for k, v in (iss.get('metas') or {}).items() if (v or {}).get('model')}
+
+def _issues(issues_dir, s=None):
+    s = s or settings()
+    kinds = '|'.join(re.escape(k) for k in s['kinds'])
+    try:
+        names = [x for x in os.listdir(C.root(issues_dir)) if re.match(rf'^\d{{4}}-\d{{2}}-\d{{2}}-({kinds})$', x)]
+    except OSError:
+        return []
+    return sorted(names, key=C.issue_order) if hasattr(C, 'issue_order') else sorted(names)
+
+def issue_run(issues_dir=C.ISSUES_DIR, now=None, s=None):
+    s = s or settings()
+    t = (now or C.now_utc()).timestamp()
+    for rid in reversed(_issues(issues_dir, s)):
+        if rid[:10] < FROM:
+            return None
+        iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+        seal = iss.get('seal') if isinstance(iss.get('seal'), dict) else {}
+        if not iss.get('answers') or not seal:
+            continue
+        at = C._ts(seal.get('at')) or 0
+        return rid if at and t - at <= float(s['max_age_h']) * 3600 else None
+    return None
+
+def confirmed(books, seat, rid, issues_dir, s=None):
+    cur = _issue_models(rid, issues_dir).get(seat)
+    mv = history(books, seat)
+    if not cur or not mv or name(cur) == name(mv[-1][1]) or name(cur) in {name(x[1]) for x in mv}:
+        return None
+    names = _issues(issues_dir, s)
+    prev = None
+    for r in reversed(names[:names.index(rid)] if rid in names else []):
+        prev = _issue_models(r, issues_dir).get(seat)
+        if prev:
+            break
+    return cur if prev and name(prev) == name(cur) else None
+
+def due(now=None, issues_dir=C.ISSUES_DIR, alive=None, due_run=None):
+    return _due(now, issues_dir, alive, due_run)[0]
+
+def _due(now, issues_dir, alive, due_run):
+    s = settings()
+    if not s.get('enabled'):
+        return None, 'выключено в council-oldver.json'
+    if not AR.A():
+        return None, 'нет лиги'
+    t = (now or C.now_utc()).astimezone(C.zone())
+    lo, hi = s['start_minutes']
+    if not lo <= t.minute <= hi:
+        return None, f'минута :{t.minute:02d} вне :{lo}–:{hi}'
+    if blocked(t, s):
+        return None, 'утро выпуска / радар'
+    rid = issue_run(issues_dir, now, s)
+    if not rid:
+        return None, 'нет свежего готового выпуска'
+    books = _books(issues_dir)
+    cur = _issue_models(rid, issues_dir)
+    if not any(old_versions(books, k, confirmed(books, k, rid, issues_dir, s), s['versions_back']) for k in set(books) | set(cur)
+               if not k.startswith('_') and (not s.get('seats') or k in s['seats'])):
+        return None, 'версия ещё ни у кого не менялась — ждём первой смены'
+    st = (C.read_json(state_path(issues_dir), {}) or {}).get('runs', {}).get(rid) or {}
+    if st.get('done') or len(st.get('rounds') or []) >= s['tries']:
+        return None, f'{rid}: сделано'
+    if time.time() - float(st.get('at') or 0) < s['every_s']:
+        return None, f'{rid}: рано после прошлого раунда'
+    why = busy(issues_dir, alive or _k().alive)
+    if why:
+        return None, why
+    if (due_run or _k().due_run)(now, issues_dir):
+        return None, 'выпуск по расписанию'
+    return (rid, len(st.get('rounds') or []) + 1), ''
+
+def secs_left(t, s=None):
+    s = s or settings()
+    end = t.replace(minute=s['hard_end_minute'], second=0, microsecond=0)
+    return int(max(0, (end - t).total_seconds()))
+
+def pick(rid, issues_dir=C.ISSUES_DIR, s=None, now=None):
+    s = s or settings()
+    MD = _md()
+    book = C.read_jsonl(C.book_path(issues_dir))
+    books = _books(issues_dir)
+    iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+    cur = _issue_models(rid, issues_dir)
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    lim = MD.route_limits(issues_dir, rid, None, book)
+    done = {(r.get('seat'), r.get('version')) for r in book if r.get('kind') == KIND and r.get('issue_run') == rid and _counted(r)}
+    out, skipped = [], {}
+    for seat in sorted(set(books) | set(cur)):
+        if seat.startswith('_') or (s.get('seats') and seat not in s['seats']):
+            continue
+        olds = [x for x in old_versions(books, seat, confirmed(books, seat, rid, issues_dir, s),
+                                        s['versions_back']) if (seat, x[0]) not in done]
+        if not olds:
+            continue
+        if seat not in (iss.get('answers') or {}) or not MD.answer_line(book, rid, seat):
+            skipped[seat] = 'did not answer the issue'
+            continue
+        why = MD.saved_question(rid, seat, issues_dir, book)[3]
+        if why:
+            skipped[seat] = why
+            continue
+        whys = []
+        for m, model in olds:
+            flag = flag_of(seat, model, s)
+            route, w = route_of(seat, flag, s, scfg, lim)
+            if route:
+                out.append({'seat': seat, 'version': m, 'model': model, 'route': route, 'flag': flag[route], 'flag_from': flag['from'],
+                            'current': cur.get(seat) or ((books.get(seat) or {}).get('models') or [[None, None]])[-1][1]})
+                break
+            whys.append(f'{model}: {w}')
+        else:
+            skipped[seat] = '; '.join(whys)
+    return out, skipped
+
+class OldBrain:
+
+    def __init__(self, D, secs, model):
+        self.D, self.secs, self.model = D, secs, model
+
+    def with_model(self, model, timeout_s=None, effort=None):
+        b = self.D.Brain(self.model, ('WebSearch', 'WebFetch'), timeout_s=int(timeout_s or self.secs), effort='max')
+        b.insure = False
+        return b
+
+class pinned:
+
+    def __init__(self, D, flags):
+        self.D, self.flags, self.saved = D, dict(flags), []
+
+    def __enter__(self):
+        D = self.D
+        cells = getattr(D, 'CLI_CELLS', None)
+        seats = dict(getattr(getattr(D, 'ratings', None), 'SEATS', None) or {})
+        for seat, flag in self.flags.items():
+            for cell in seats.get(seat) or ():
+                if isinstance(cells, dict) and cell in cells:
+                    self.saved.append((cells, cell, cells[cell]))
+                    prog, var, home, _ = cells[cell]
+                    cells[cell] = (prog, var, home, flag)
+                    for box, key in ((getattr(D, 'CLI_MODEL_OVERRIDE', None), 'codex' if prog == 'codex' else None),
+                                     (getattr(D, 'CLI_EFFORT', None), 'agy_model' if prog == 'agy' else None)):
+                        if key and box is not None:
+                            self.saved.append((box, key, box.get(key) if key in box else KeyError))
+                            box.update({key: flag})
+        return self
+
+    def __exit__(self, *exc):
+        for box, key, was in reversed(self.saved):
+            if was is KeyError:
+                box.pop(key, None)
+            elif isinstance(box, dict):
+                box[key] = was
+            else:
+                box.update({key: was})
+        self.saved = []
+        return False
+
+def ask_round(rid, k, asks, D, brain_of, web, folder, issues_dir=C.ISSUES_DIR, secs=900, ask_all=None, labels=None):
+    MD, RU = _md(), _ru()
+    try:
+        from engine.council_arena_roles import shown_weights
+    except ImportError:
+        from council_arena_roles import shown_weights
+    sub = os.path.join(folder, 'oldver', f'k{k}')
+    os.makedirs(sub, exist_ok=True)
+    book = C.read_jsonl(C.book_path(issues_dir))
+    iss = C.read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    roster = iss.get('roster') or {}
+    qs, shas, owns, miss0, srcs, held = {}, {}, {}, {}, {}, {}
+    for x in asks:
+        seat = x['seat']
+        srcs[seat] = {}
+        qs[seat], shas[seat], owns[seat], why0 = MD.saved_question(rid, seat, issues_dir, book, srcs[seat])
+        if why0:
+            miss0[seat] = why0
+            continue
+        held[seat] = shown_weights(qs[seat])
+        with open(os.path.join(sub, f'ask-{seat}-v{x["version"]}-{shas[seat][:12]}.md'), 'w', encoding='utf-8') as f:
+            f.write(qs[seat])
+    asks = [x for x in asks if x['seat'] not in miss0]
+    if not asks:
+        C.write_json(os.path.join(sub, 'misses.json'), {x: {'why': w, 'at': C.iso(C.now_utc())} for x, w in miss0.items()})
+        return [], miss0
+    by = {x['seat']: x for x in asks}
+    route = {x['seat']: x['route'] for x in asks}
+    used_web = set()
+
+    def web2(seat, text, name_, folder_, secs_, required):
+        if route.get(seat) != 'web':
+            return None, 'старая версия — только командной строкой с её флагом'
+        if web is None:
+            return None, 'нет браузера'
+        d_, w_ = web(seat, text, name_, folder_, secs_, required)
+        if d_:
+            used_web.add(seat)
+        return d_, w_
+    part = {side: [x for x in (roster.get(side) or []) if x in route] for side in ('US', 'CN')}
+    part['US'] += [x for x in route if not any(x in v for v in part.values())]
+    cli = D.ratings.CLI
+    saved = dict(cli)
+    for x, r in route.items():
+        if r == 'cli':
+            cli[x] = dict(D.ratings.SEATS).get(x)
+        else:
+            cli.pop(x, None)
+    cli_at_ask = {x for x in route if x in cli}
+    claude_flag = by['claude']['flag'] if 'claude' in by and route['claude'] == 'cli' else None
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    t_ask = C.iso(C.now_utc())
+    try:
+        with pinned(D, {x: by[x]['flag'] for x in route if route[x] == 'cli' and x != 'claude'}):
+            brain = OldBrain(D, secs, claude_flag) if claude_flag else brain_of(D, secs)
+            got, why = (ask_all or D.ratings._all_ten)(brain, 'council-oldver', lambda seat: qs[seat], sub, secs, ('portfolio',), part, web2)
+    finally:
+        cli.clear()
+        cli.update(saved)
+    out = []
+    for seat, data in (got or {}).items():
+        if seat not in route or not isinstance(data, dict):
+            continue
+        pf = AR.clean_portfolio(data['portfolio']) if isinstance(data.get('portfolio'), dict) else AR.FEED.bad_shape(data, 'portfolio')
+        if not pf:
+            continue
+        pf['rules'] = AR.RULES
+        C.write_json(os.path.join(sub, f'answer-{seat}.json'), data)
+        x = by[seat]
+        via = 'web' if seat in used_web else 'cli' if seat in cli_at_ask else 'unknown'
+        if via == 'web':
+            seen = RU.receipt_model(sub, seat)
+            mode = RU.receipt_mode(sub, seat, (labels or {}).get(seat) or '')
+            ok = bool(seen) and bool(MD.same_model(seen, x['model']))
+            model_from = 'site receipt'
+        else:
+            seen, mode, ok = x['model'], (RU.CLI_MODEL.get(seat) or ('', ''))[1], via == 'cli'
+            model_from = 'command line flag'
+        if not ok:
+            C.log(f'{rid}: старая версия {seat} v{x["version"]}: ответила не та модель ({seen or "?"}) — не в счёт (внутри)', issues_dir)
+        ln = MD.answer_line(book, rid, seat) or {}
+        ans_ = (((C.read_json(os.path.join(sub, 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {}).get('at')
+        D.seals.append(C.book_path(issues_dir), {
+            'kind': KIND, 'issue_run': rid, 'k': k, 'seat': seat, 'version': x['version'], 'old_model': x['model'],
+            'current_model': x.get('current'), 'account': account(seat, x['version']), 'at': C.iso(C.now_utc()), 'rules': RULES,
+            'portfolio': pf, 'side': next((s_ for s_, v in part.items() if seat in v and s_ in (roster or {})), None),
+            'route': {'wanted': route[seat], 'got': via}, 'route_ok': via == route[seat],
+            'flag': {'value': x['flag'], 'from': x.get('flag_from')}, 'model': seen, 'mode': mode, 'model_from': model_from,
+            'version_ok': ok, 'first': {'n': ln.get('n'), 'at': ln.get('at'), 'model': ln.get('model'), 'mode': ln.get('mode')},
+            'ask_source': srcs.get(seat) or {}, 'ask_sha256': shas.get(seat), 'own_sha256': owns.get(seat),
+            'hold_weights': held.get(seat), 'hold_from': 'question' if held.get(seat) is not None else 'own account at the open',
+            **({'answered_at': ans_} if ans_ and str(ans_) >= t_ask else {})},
+            same=lambda r, s_=seat: r.get('kind') == KIND and r.get('issue_run') == rid and r.get('k') == k and r.get('seat') == s_,
+            name='daily/council/book.jsonl')
+        if ok:
+            out.append(seat)
+        else:
+            miss0[seat] = 'not the old version'
+    miss = {**miss0, **{x: str((why or {}).get(x) or 'no_answer')[:200] for x in route if x not in out and x not in miss0}}
+    C.write_json(os.path.join(sub, 'misses.json'), {x: dict({'why': w, 'at': t_ask, 'secs': secs, 'way': route.get(x),
+                                                            'version': (by.get(x) or {}).get('version')},
+                                                           **({'cut': True} if CUT_RE.search(w) else {})) for x, w in miss.items()})
+    C.write_json(os.path.join(sub, 'route.json'), {'wanted': route, 'versions': {x: by[x]['version'] for x in by},
+                                                   'flags': {x: by[x]['flag'] for x in by}, 'cli_at_ask': sorted(cli_at_ask),
+                                                   'web_answered': sorted(used_web), 'at': t_ask})
+    return out, miss
+
+def live_ask(rid, k, asks, secs, issues_dir=C.ISSUES_DIR):
+    RU = _ru()
+    try:
+        from engine import modes
+    except ImportError:
+        import modes
+    D = C.dl()
+    dcfg = D.load_config()
+    scfg = C.read_json(os.path.join(RU.ENGINE_DIR, 'seats.json'), {}) or {}
+    folder = C.run_dir(rid, issues_dir)
+    sub = os.path.join(folder, 'oldver')
+    os.makedirs(sub, exist_ok=True)
+    with modes.market_max(rid, scfg, issues_dir, sub, D) as mcfg:
+        _, labels = modes.overlay(scfg)
+        for x in asks:
+            rec = ((mcfg.get('seats') or {}).get(x['seat']))
+            if x['route'] == 'web' and isinstance(rec, dict):
+                rec['model_ladder'] = [x['flag']]
+        web = RU.web_asker(D, dcfg, mcfg, sub, {'lock': threading.Lock()})
+        try:
+            return ask_round(rid, k, asks, D, RU.MaxBrain, web, folder, issues_dir, secs, labels=labels)
+        finally:
+            try:
+                D.pool.release()
+            except Exception:
+                pass
+
+def run(issues_dir=C.ISSUES_DIR, now=None, ask=None, alive=None, due_run=None):
+    now = now or C.now_utc()
+    s = settings()
+    d, why = _due(now, issues_dir, own_pid_free(alive), due_run)
+    if not d:
+        return say('старые версии: не сейчас — ' + why, issues_dir)
+    rid, k = d
+    secs = secs_left(now.astimezone(C.zone()), s)
+    if secs < s['min_secs']:
+        return say(f'старые версии: до конца окна {secs} с — рано', issues_dir)
+    asks, skipped = pick(rid, issues_dir, s, now)
+    for x, w in skipped.items():
+        say(f'старые версии {rid}: {x} не спрошена — {w}; её счёт держит позиции', issues_dir)
+    allst = C.read_json(state_path(issues_dir), {}) or {}
+    st = (allst.setdefault('runs', {})).setdefault(rid, {'rounds': [], 'started_at': C.iso(now), 'rules': RULES})
+    st['at'] = time.time()
+    C.write_json(state_path(issues_dir), allst)
+    if not asks:
+        st['rounds'].append({'k': k, 'at': C.iso(now), 'asked': [], 'answered': [], 'skipped': skipped, 'why': 'no old version to ask'})
+        st['done'] = True
+        C.write_json(state_path(issues_dir), allst)
+        return say(f'старые версии {rid}: некого спрашивать; ' + json.dumps(skipped, ensure_ascii=False), issues_dir)
+    try:
+        answered, miss = (ask or live_ask)(rid, k, asks, secs, issues_dir)
+    except Exception as e:
+        answered, miss = [], {'_': f'{type(e).__name__}: {e}'}
+    allst = C.read_json(state_path(issues_dir), {}) or allst
+    st = allst.setdefault('runs', {}).setdefault(rid, st)
+    st.setdefault('rounds', []).append({'k': k, 'at': C.iso(now), 'asked': [dict(x) for x in asks], 'answered': answered, 'missed': miss,
+                                        'skipped': skipped, 'secs': secs, 'cut': sorted(x for x, w in miss.items() if CUT_RE.search(str(w)))})
+    st['done'] = not miss or len(st['rounds']) >= s['tries']
+    st['at'] = time.time()
+    C.write_json(state_path(issues_dir), allst)
+    return say(f'старые версии {rid} #{k}: спросили {[x["seat"] + ":v" + str(x["version"]) + ":" + x["route"] for x in asks]}, '
+               f'ответили {answered}' + (f'; нет: {miss}' if miss else ''), issues_dir)
+
+def _counted(r):
+    return r.get('kind') == KIND and r.get('route_ok') and r.get('version_ok') and (r.get('portfolio') or {}).get('ok') \
+        and isinstance(r.get('version'), int) and r.get('seat')
+
+def shadow_targets(sd, prev, books, issues_dir=C.ISSUES_DIR, book=None, out=None, dec=None):
+    z = C.zone()
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=z).timestamp())
+    lo = int(datetime.datetime(prev.year, prev.month, prev.day, 9, 30, tzinfo=z).timestamp()) if prev else 0
+    book = C.read_jsonl(C.book_path(issues_dir)) if book is None else book
+    codes = set((AR.A().get('instruments') or {}))
+    last = {}
+    for r in book:
+        if _counted(r) and lo < (C._ts(r.get('at')) or 0) <= t_open:
+            key = account(r['seat'], r['version'])
+            if key not in last or (r.get('at') or '') >= (last[key].get('at') or ''):
+                last[key] = r
+    res = {}
+    for key, r in last.items():
+        mv = history(books, r['seat'])
+        if not mv or r['version'] > len(mv) or name(mv[r['version'] - 1][1]) != name(r.get('old_model')):
+            continue
+        now_ = ((dec or {}).get(r['seat']) or {}).get('model') or r.get('current_model') or mv[-1][1]
+        if name(r.get('old_model')) == name(now_):
+            continue
+        if (out or {}).get(key) is not None:
+            continue
+        pf = r['portfolio']
+        if pf.get('hold'):
+            held = r.get('hold_weights') if isinstance(r.get('hold_weights'), dict) else (books.get(key) or {}).get('now_w')
+            if held is None:
+                continue
+            res[key] = {c: float(v) for c, v in held.items() if c in codes and v}
+        else:
+            res[key] = {c: float(v) for c, v in (pf.get('weights') or {}).items() if c in codes}
+    return res

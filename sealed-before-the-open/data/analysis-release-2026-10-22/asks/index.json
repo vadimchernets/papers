@@ -1,0 +1,611 @@
+{
+ "01defe9aae8a6d66154f1db9d97d48a1ff999a319bfe25ba422ed6af58914a81": {
+  "file": "asks/01defe9aae8a6d66154f1db9d97d48a1ff999a319bfe25ba422ed6af58914a81.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "02577f9c8dee9864f6604b4f2ee04a070a5ea8efed1f0e33a031bee8dae7b6a5": {
+  "file": "asks/02577f9c8dee9864f6604b4f2ee04a070a5ea8efed1f0e33a031bee8dae7b6a5.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am"
+  ]
+ },
+ "03c7ada52fd97253418020f125eb2fbd9c7578f19df6baea513c4f2aaeee2a61": {
+  "file": "asks/03c7ada52fd97253418020f125eb2fbd9c7578f19df6baea513c4f2aaeee2a61.md",
+  "part": "leading lines",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "03e140287aa1d8b176cac90bc47cbde60363c33fc198aeaa50ab2abbc74e9e12": {
+  "file": "asks/03e140287aa1d8b176cac90bc47cbde60363c33fc198aeaa50ab2abbc74e9e12.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "089dcffe34c2fad10cb5b2e02e670273c52aa447dfe4b41794edaf26731274f7": {
+  "file": "asks/089dcffe34c2fad10cb5b2e02e670273c52aa447dfe4b41794edaf26731274f7.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "09c0bd5ec71a48d8e7dc21089a80adda18c419489e6935a89445ea2432a58378": {
+  "file": "asks/09c0bd5ec71a48d8e7dc21089a80adda18c419489e6935a89445ea2432a58378.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am",
+   "2026-10-21-am"
+  ]
+ },
+ "0f51331bdd8a4e18bfead6d4380dea1ca55f05c9a0eb52e8bcba6dc22b789147": {
+  "file": "asks/0f51331bdd8a4e18bfead6d4380dea1ca55f05c9a0eb52e8bcba6dc22b789147.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "11609dd072ad4152456e4ffedfee014224ed6e2d080ef63ff98ed28796ce7e23": {
+  "file": "asks/11609dd072ad4152456e4ffedfee014224ed6e2d080ef63ff98ed28796ce7e23.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-16-eve"
+  ]
+ },
+ "15fdc4b90e52318d1006332cf0e0b21759fce8482f9cbe020d727244baa815f5": {
+  "file": "asks/15fdc4b90e52318d1006332cf0e0b21759fce8482f9cbe020d727244baa815f5.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "160adb34705477dcb0d2b0665d3614a37046cae4724735ef14bcf5aa5f5861c8": {
+  "file": "asks/160adb34705477dcb0d2b0665d3614a37046cae4724735ef14bcf5aa5f5861c8.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "1640f5c9427ae5291a2c22737c97935a427dfe7b260bed840dbda8da708ff7b3": {
+  "file": "asks/1640f5c9427ae5291a2c22737c97935a427dfe7b260bed840dbda8da708ff7b3.md",
+  "part": "whole",
+  "runs": [
+   "talk/2026-10-18-radar"
+  ]
+ },
+ "1d017af38473d94e1f63db9a004f29f64f40eb077cc951c07c85b578a3cba0f2": {
+  "file": "asks/1d017af38473d94e1f63db9a004f29f64f40eb077cc951c07c85b578a3cba0f2.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-17-btc"
+  ]
+ },
+ "211633d9eaec1c56da940cbc538e9281651e9c65a3690c5dedc37277fba0564f": {
+  "file": "asks/211633d9eaec1c56da940cbc538e9281651e9c65a3690c5dedc37277fba0564f.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "24733109a318223e2433588d1ec17de83b6c166a8475ca489b741832cb34e354": {
+  "file": "asks/24733109a318223e2433588d1ec17de83b6c166a8475ca489b741832cb34e354.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "296a7ab7f2418e5a5c988e8c7c4715d192b7a7e2386f0baa2998f13df083a674": {
+  "file": "asks/296a7ab7f2418e5a5c988e8c7c4715d192b7a7e2386f0baa2998f13df083a674.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "29b07ea9e46ffe36f149dc16e604024e7074ab9c2724e79778e00fd64e78de63": {
+  "file": "asks/29b07ea9e46ffe36f149dc16e604024e7074ab9c2724e79778e00fd64e78de63.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "2ffbac5d59b5f5262f0ff1a909202b7ca84df8b402c8f8bc8acf2e4b39889e72": {
+  "file": "asks/2ffbac5d59b5f5262f0ff1a909202b7ca84df8b402c8f8bc8acf2e4b39889e72.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am"
+  ]
+ },
+ "30aa7f4dbd30dd8d5eaf0511a3114621b2c964782e95a051f61c9a6343a70869": {
+  "file": "asks/30aa7f4dbd30dd8d5eaf0511a3114621b2c964782e95a051f61c9a6343a70869.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "329648d0dda46b73da32f16134d8f379c69a8487be09e030f70741535af9d286": {
+  "file": "asks/329648d0dda46b73da32f16134d8f379c69a8487be09e030f70741535af9d286.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "34438758b8be1146c68130a9c928023f83c2ed8c87a3ec4cc69dffe813336ab2": {
+  "file": "asks/34438758b8be1146c68130a9c928023f83c2ed8c87a3ec4cc69dffe813336ab2.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "37afccbc7567f94853b085540cd08659c41f156c2c6c1c368ba513d046ca38b3": {
+  "file": "asks/37afccbc7567f94853b085540cd08659c41f156c2c6c1c368ba513d046ca38b3.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "3a6e62d958d4657ea9a1f41d387c9147b1d660e0095ff5aee666951bf796d217": {
+  "file": "asks/3a6e62d958d4657ea9a1f41d387c9147b1d660e0095ff5aee666951bf796d217.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "3e10d9e51bafd07737dea48f42655cd48d02d1312bf9d1daf88bc4a6f7408ee5": {
+  "file": "asks/3e10d9e51bafd07737dea48f42655cd48d02d1312bf9d1daf88bc4a6f7408ee5.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "3ff66309abd57b9092b8445a413c63466f3d8e4f030ecc78e89bf8ac2a989d4d": {
+  "file": "asks/3ff66309abd57b9092b8445a413c63466f3d8e4f030ecc78e89bf8ac2a989d4d.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "441ece911e701d617306ab6e69128ad5d349c45c60056943b27d45b3b82c9949": {
+  "file": "asks/441ece911e701d617306ab6e69128ad5d349c45c60056943b27d45b3b82c9949.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "46e77f91817fe74c6026bad681ef0c558f0d4407baa2ffe20acd7986aaa4a97a": {
+  "file": "asks/46e77f91817fe74c6026bad681ef0c558f0d4407baa2ffe20acd7986aaa4a97a.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am"
+  ]
+ },
+ "48f9e469b8138b6aeae99a15579872f8a4ea6d66a9fd083e34a895e68cff1fe2": {
+  "file": "asks/48f9e469b8138b6aeae99a15579872f8a4ea6d66a9fd083e34a895e68cff1fe2.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am"
+  ]
+ },
+ "4fff1d587a96aaec1822840b8bcd1fce515d5ca90e1234b640f54b28763c931e": {
+  "file": "asks/4fff1d587a96aaec1822840b8bcd1fce515d5ca90e1234b640f54b28763c931e.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "5117fe35ecfdae43e7803b0cdf4043026dfb7dbb30455c7eea68a69a0865c2ac": {
+  "file": "asks/5117fe35ecfdae43e7803b0cdf4043026dfb7dbb30455c7eea68a69a0865c2ac.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "535201bb422862cde85228176664f22638a9f568619d36ae9c86ec33eeda8e4f": {
+  "file": "asks/535201bb422862cde85228176664f22638a9f568619d36ae9c86ec33eeda8e4f.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "5720beffe0162812c786c156a3789cc81dc98cb8c2c8e7d2b01d5da72d6c88c5": {
+  "file": "asks/5720beffe0162812c786c156a3789cc81dc98cb8c2c8e7d2b01d5da72d6c88c5.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "57736d8dc06d85df500dfa2f1d17c6ae6c9c5f609b35d0d51b72c4cc60ce756f": {
+  "file": "asks/57736d8dc06d85df500dfa2f1d17c6ae6c9c5f609b35d0d51b72c4cc60ce756f.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "57a4989d4d685f2465e523edc5dd4d3821ed866d252cb407143ea6e4cf27d62d": {
+  "file": "asks/57a4989d4d685f2465e523edc5dd4d3821ed866d252cb407143ea6e4cf27d62d.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "5d28f23d9a292bb68bc0612f7cb04356b6108b3229cd20eb4052eae406563cef": {
+  "file": "asks/5d28f23d9a292bb68bc0612f7cb04356b6108b3229cd20eb4052eae406563cef.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "5eda226c66107019dda851eceb446843d9b053393d53ffdf2e791a868adfd04e": {
+  "file": "asks/5eda226c66107019dda851eceb446843d9b053393d53ffdf2e791a868adfd04e.md",
+  "part": "leading lines",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "5f1383af015c5e0884845d7efe5a12e82da80a555548a112be443d99048748f3": {
+  "file": "asks/5f1383af015c5e0884845d7efe5a12e82da80a555548a112be443d99048748f3.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "5fdc181eeb4f1defda33c2d99f2d838ddb179be9d355e6e277ab5c74c598562f": {
+  "file": "asks/5fdc181eeb4f1defda33c2d99f2d838ddb179be9d355e6e277ab5c74c598562f.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "61b7a1d2b7113950242b33adbe88f7665c874cb1dcd8a21b34e68132fd56601d": {
+  "file": "asks/61b7a1d2b7113950242b33adbe88f7665c874cb1dcd8a21b34e68132fd56601d.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-18-radar"
+  ]
+ },
+ "74be1c8480c2c03539dee961d90b4f27fe6cd76aef4ef22b216b6bb4b92d75bf": {
+  "file": "asks/74be1c8480c2c03539dee961d90b4f27fe6cd76aef4ef22b216b6bb4b92d75bf.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "77d3c627c7c69d2f6e740ccd89113872b1ac08053554a4651bc2d3064b4e6f07": {
+  "file": "asks/77d3c627c7c69d2f6e740ccd89113872b1ac08053554a4651bc2d3064b4e6f07.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "7a4b154bad40aa2a4ef627e3abcd85e5b69a611d6e4653aedd3f912358430449": {
+  "file": "asks/7a4b154bad40aa2a4ef627e3abcd85e5b69a611d6e4653aedd3f912358430449.md",
+  "part": "leading lines",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "7eb2cdf646ba31e1449ad0fbe2455c64a8b9848962269f5d41e10cc55b920215": {
+  "file": "asks/7eb2cdf646ba31e1449ad0fbe2455c64a8b9848962269f5d41e10cc55b920215.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am",
+   "2026-10-20-am"
+  ]
+ },
+ "80aa49905759ac8beb61df24d120c5570159227277f270a31ae675404fe6b315": {
+  "file": "asks/80aa49905759ac8beb61df24d120c5570159227277f270a31ae675404fe6b315.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "83a5cd74b77f4f57238e3fc4a28c35b98d727879ee67ccd9ae7fdcc0b791c749": {
+  "file": "asks/83a5cd74b77f4f57238e3fc4a28c35b98d727879ee67ccd9ae7fdcc0b791c749.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "857fdcf0a46076f18d18c33820abad866c07371ef35ed47f32a11e86f1fc5b90": {
+  "file": "asks/857fdcf0a46076f18d18c33820abad866c07371ef35ed47f32a11e86f1fc5b90.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "8a7f0a0a0a8bb4823ef3376736e9fbabc00391eb2be2f74cf4f5287bc723b229": {
+  "file": "asks/8a7f0a0a0a8bb4823ef3376736e9fbabc00391eb2be2f74cf4f5287bc723b229.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "90561b1a3a6850d9218744ea67a6ce9b99218c291232c48171f07025900d421d": {
+  "file": "asks/90561b1a3a6850d9218744ea67a6ce9b99218c291232c48171f07025900d421d.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "91827a83eaedb883ef098ebb4770078ece62772f7a7c5df2483f4092aa636f2c": {
+  "file": "asks/91827a83eaedb883ef098ebb4770078ece62772f7a7c5df2483f4092aa636f2c.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "931d4381539d76e815d4e669909eb4ed024311dd7b40904ab9225cbafb68b702": {
+  "file": "asks/931d4381539d76e815d4e669909eb4ed024311dd7b40904ab9225cbafb68b702.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am",
+   "2026-10-20-am"
+  ]
+ },
+ "960bcad437046351f2d93d8195703183f21d74ad40049710b8b576cdb2a7a8d5": {
+  "file": "asks/960bcad437046351f2d93d8195703183f21d74ad40049710b8b576cdb2a7a8d5.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "960f9ba280a989ab9dc6470fb33c77b2d25ed5eababee097bea1ee025a4b664a": {
+  "file": "asks/960f9ba280a989ab9dc6470fb33c77b2d25ed5eababee097bea1ee025a4b664a.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "968868433f7462f135725d63dea77c98615939de38075a0b387f0b15b718deb0": {
+  "file": "asks/968868433f7462f135725d63dea77c98615939de38075a0b387f0b15b718deb0.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "9a7a56875053febc76af2194b815d138c8b0d22ab56ea68bf1442f6aa94883df": {
+  "file": "asks/9a7a56875053febc76af2194b815d138c8b0d22ab56ea68bf1442f6aa94883df.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-18-radar"
+  ]
+ },
+ "9eb13232a2bd910d26a3ec7a706db3e0203e5772222e313e9d7bebdcdab0ca02": {
+  "file": "asks/9eb13232a2bd910d26a3ec7a706db3e0203e5772222e313e9d7bebdcdab0ca02.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am",
+   "2026-10-20-am"
+  ]
+ },
+ "a07ac38b461f1756bc6bb061a4abb852629275cc717dcc24ba7423f7420939e3": {
+  "file": "asks/a07ac38b461f1756bc6bb061a4abb852629275cc717dcc24ba7423f7420939e3.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "a9d2dfe5b1950f8779a3c445f290221b8e07dfb0681c900619c7659abc019818": {
+  "file": "asks/a9d2dfe5b1950f8779a3c445f290221b8e07dfb0681c900619c7659abc019818.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "acfad0fb439b5304f4d93640d6cdbbfb93998bac89d4053cfd1d5edd329c1c76": {
+  "file": "asks/acfad0fb439b5304f4d93640d6cdbbfb93998bac89d4053cfd1d5edd329c1c76.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "adc4f7b314694cd25e5c3c542ab7e0fc7a7feff7dd7af0a0e9e6cac322a23d06": {
+  "file": "asks/adc4f7b314694cd25e5c3c542ab7e0fc7a7feff7dd7af0a0e9e6cac322a23d06.md",
+  "part": "leading lines",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "b3af46391dcb77c3e6f8fd0b50b3206dd57026ccc5122f98539f2b38b1ac9724": {
+  "file": "asks/b3af46391dcb77c3e6f8fd0b50b3206dd57026ccc5122f98539f2b38b1ac9724.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "b981899de34ccff3b66834b6557272c2ed267d6571d961cfe697ac1268b1ba09": {
+  "file": "asks/b981899de34ccff3b66834b6557272c2ed267d6571d961cfe697ac1268b1ba09.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "bb4823a645320875ed92fa4ea534c4b8e0ad6f9d7991a02d9f164fba3869b00f": {
+  "file": "asks/bb4823a645320875ed92fa4ea534c4b8e0ad6f9d7991a02d9f164fba3869b00f.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "bb70d0fe600bc78141970fae3d0ffa59d03966895671120cb6e4f5fafb2ad929": {
+  "file": "asks/bb70d0fe600bc78141970fae3d0ffa59d03966895671120cb6e4f5fafb2ad929.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "bbc1bea92996192356346cdc505ddb03bf0d891776e396e29a49f2c01c74e84c": {
+  "file": "asks/bbc1bea92996192356346cdc505ddb03bf0d891776e396e29a49f2c01c74e84c.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "c1c0c9bb2bffca015cc7948ca1d8155a5ed76312ce15b37a232c2879d791a2c1": {
+  "file": "asks/c1c0c9bb2bffca015cc7948ca1d8155a5ed76312ce15b37a232c2879d791a2c1.md",
+  "part": "leading lines",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "c23009ca29a6dd7ef1e12378f3a8c0393a2bca61cf4ec8b51975e9090dbc0f57": {
+  "file": "asks/c23009ca29a6dd7ef1e12378f3a8c0393a2bca61cf4ec8b51975e9090dbc0f57.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "c27bdc1ce0e36b6f0cc03b59943689a0855c4992d3289975423172b71d954ba6": {
+  "file": "asks/c27bdc1ce0e36b6f0cc03b59943689a0855c4992d3289975423172b71d954ba6.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "c28fbd2d18ce78709d573c84c79edfa203c214e3622bff30ab59651cbfbca5fe": {
+  "file": "asks/c28fbd2d18ce78709d573c84c79edfa203c214e3622bff30ab59651cbfbca5fe.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am"
+  ]
+ },
+ "c2b462f340da9cd1654abf24863aebc81c7dbe017c59981829f873aa1fd19bbc": {
+  "file": "asks/c2b462f340da9cd1654abf24863aebc81c7dbe017c59981829f873aa1fd19bbc.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "c477f5871990df8bde9d022277bb89f1d297c7f5bdc23e6d6f31a20e2b12c242": {
+  "file": "asks/c477f5871990df8bde9d022277bb89f1d297c7f5bdc23e6d6f31a20e2b12c242.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am"
+  ]
+ },
+ "c754423680c443dfec5fc3042f4382e818eb5d854b16a0786567efe0dc1a82d0": {
+  "file": "asks/c754423680c443dfec5fc3042f4382e818eb5d854b16a0786567efe0dc1a82d0.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "cec72686078ffca3d2e5fe036f3fd5ec116506ea699e1a3e5f50d4c1e15c9be7": {
+  "file": "asks/cec72686078ffca3d2e5fe036f3fd5ec116506ea699e1a3e5f50d4c1e15c9be7.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "d809deeb5ac7eb51d03e9189f927b69cdde38cfad2147d9bc69394fc9f744caf": {
+  "file": "asks/d809deeb5ac7eb51d03e9189f927b69cdde38cfad2147d9bc69394fc9f744caf.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "d8d4278385758a89f3080bf4353dadb9b22dc11eb59300f5bb659478090db41f": {
+  "file": "asks/d8d4278385758a89f3080bf4353dadb9b22dc11eb59300f5bb659478090db41f.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "da81fb2a434566e782c66769c01f2317955bd72febfabf3134210a99a0203fb6": {
+  "file": "asks/da81fb2a434566e782c66769c01f2317955bd72febfabf3134210a99a0203fb6.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-19-am"
+  ]
+ },
+ "dc8b66d702048f7dffeaa433d5e8d67f905fb4aa3e6324e20ae20e8046dcb5a0": {
+  "file": "asks/dc8b66d702048f7dffeaa433d5e8d67f905fb4aa3e6324e20ae20e8046dcb5a0.md",
+  "part": "whole",
+  "runs": [
+   "talk/2026-10-18-radar"
+  ]
+ },
+ "dcdaf979591a7815bace2c998b287efc04b9e615da67c63314c12184215ab33f": {
+  "file": "asks/dcdaf979591a7815bace2c998b287efc04b9e615da67c63314c12184215ab33f.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "de57249627d34833029d0c21bac64818cddb57da8b778bdfdfeca2dbe66a9de4": {
+  "file": "asks/de57249627d34833029d0c21bac64818cddb57da8b778bdfdfeca2dbe66a9de4.md",
+  "part": "whole",
+  "runs": [
+   "sp100/asks"
+  ]
+ },
+ "df8c8e9b176828f809ac7c7322628d34b1be6e1a1a44078df65c9868ca320bb7": {
+  "file": "asks/df8c8e9b176828f809ac7c7322628d34b1be6e1a1a44078df65c9868ca320bb7.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "e48f6383ae4ee978f8bef4fc7335f9ce42dab24509124f2538d81e5d07a86393": {
+  "file": "asks/e48f6383ae4ee978f8bef4fc7335f9ce42dab24509124f2538d81e5d07a86393.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "e566665a3d7207273e1670a68322f2949ea5434628681b4009fea888907d4638": {
+  "file": "asks/e566665a3d7207273e1670a68322f2949ea5434628681b4009fea888907d4638.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "e7b3ba7c04eebf8519fb282186a7078c4cbf2e429e0ba0d63fe5efcce43408c8": {
+  "file": "asks/e7b3ba7c04eebf8519fb282186a7078c4cbf2e429e0ba0d63fe5efcce43408c8.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-16-eve",
+   "2026-10-17-btc",
+   "2026-10-18-radar",
+   "2026-10-19-am"
+  ]
+ },
+ "e832c0ab4f12d7df33364164e342a0950c83154d90e76eb47754d93528dee4b9": {
+  "file": "asks/e832c0ab4f12d7df33364164e342a0950c83154d90e76eb47754d93528dee4b9.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "f2413e6a195bdc9525f619a7a595aea161e80e0bf7fa568081711fff16a136f5": {
+  "file": "asks/f2413e6a195bdc9525f619a7a595aea161e80e0bf7fa568081711fff16a136f5.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-20-am"
+  ]
+ },
+ "f3e3792af4270bb31f97d50eedc425b15a1b0517ea171192391350cb8ff37e7f": {
+  "file": "asks/f3e3792af4270bb31f97d50eedc425b15a1b0517ea171192391350cb8ff37e7f.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "fe71876467d9b014ef8af811db2cbd49675985662efcc2a6c12b41eaa8d72f2d": {
+  "file": "asks/fe71876467d9b014ef8af811db2cbd49675985662efcc2a6c12b41eaa8d72f2d.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ },
+ "ff168a755d3fa6ba590f3df5b1632c7a76dadcdd19ce81f7e55663f6d1555a24": {
+  "file": "asks/ff168a755d3fa6ba590f3df5b1632c7a76dadcdd19ce81f7e55663f6d1555a24.md",
+  "part": "whole",
+  "runs": [
+   "2026-10-21-am"
+  ]
+ }
+}

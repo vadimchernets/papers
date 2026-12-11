@@ -1,0 +1,535 @@
+from __future__ import annotations
+
+import csv
+import datetime
+import io
+import json
+import os
+import random
+
+try:
+    from engine import council as C
+    from engine import council_stats as S
+    from engine import council_crowd as CR
+    from engine import council_portfolio as PF
+    from engine import council_event as EV
+except ImportError:
+    import council as C
+    import council_stats as S
+    import council_crowd as CR
+    import council_portfolio as PF
+    import council_event as EV
+try:
+    from engine import council_clim_window as CW
+except ImportError:
+    import council_clim_window as CW
+
+VERSION = 1
+FILE = 'council-calibration.json'
+CSV = 'council-calibration.csv'
+BINS = tuple((i * 10, i * 10 + 10) for i in range(10))
+COUNCIL = '_council'
+CROWD_MIN = 5
+
+def _sq(p, o):
+    return (p / 100 - o) ** 2
+
+def bin_index(p):
+    return min(int(p // 10), 9)
+
+def rows(issues_dir=C.ISSUES_DIR):
+    lines = sorted(C.score_lines(issues_dir), key=lambda r: (r.get('session') or '', r.get('run_id') or ''))
+    sessions = sorted({r.get('session') or r.get('run_id') for r in lines})
+    outcomes = {}
+    for r in lines:
+        s = r.get('session') or r.get('run_id')
+        for row in r.get('rows') or []:
+            o = S._outcome(row.get('1d') or {})
+            if o is not None:
+                outcomes.setdefault(s, {})[row.get('asset')] = o
+    out = []
+    win = CW.load()
+    fixed = {c: ((a.get('horizons') or {}).get('1d') or {}).get('p_up_ex_draw') for c, a in ((win or {}).get('assets') or {}).items()}
+    for r in lines:
+        s = r.get('session') or r.get('run_id')
+        prior = [o for t in sessions if t < s for o in outcomes.get(t, {}).values()]
+        clim = sum(prior) / len(prior) if prior else 0.5
+        for row in r.get('rows') or []:
+            d = row.get('1d') or {}
+            a = row.get('asset')
+            late = set(d.get('late_ref') or {})
+            for seat, v in {**(d.get('p50') or {}), **(d.get('p') or {})}.items():
+                if v and v[1] is not None:
+                    out.append({'who': seat, 'session': s, 'asset': a, 'p': float(v[0]), 'o': int(v[1]), 'clim': clim, 'clim_fixed': fixed.get(a) if fixed.get(a) is not None else 0.5, 'run_id': r.get('run_id')})
+            o = S._outcome(d)
+            if o is not None and d.get('cw') is not None and any(k not in late for k in d.get('p') or {}):
+                out.append({'who': COUNCIL, 'session': s, 'asset': a, 'p': float(d['cw']), 'o': o, 'clim': clim, 'clim_fixed': fixed.get(a) if fixed.get(a) is not None else 0.5, 'run_id': r.get('run_id')})
+    return out, sessions
+
+def crowd_rows(issues_dir=C.ISSUES_DIR):
+    try:
+        from engine.council_base import read_jsonl
+    except ImportError:
+        from council_base import read_jsonl
+    last = {}
+    for r in read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'crowd':
+            last[r.get('run_id')] = r
+    out = {}
+    for rid, r in last.items():
+        for key, x in (r.get('rows') or {}).items():
+            by = x.get('by') if isinstance(x.get('by'), dict) else {}
+            by = {k: v for k, v in by.items() if isinstance(v, dict) and v.get('ai') is not None and v.get('crowd') is not None}
+            if x.get('up') is None or not by:
+                continue
+            src = x.get('src') or ('kalshi' if key.endswith('@kalshi') else 'polymarket')
+            code = key.split('@')[0]
+            if src == 'kalshi' and code in CR.KALSHI_EXTRA and code in (r.get('rows') or {}):
+                continue
+            out.setdefault((rid, code), {})[src] = {
+                'terms': x.get('terms') or {}, 'vol': x.get('vol'), 'thin': bool(x.get('thin') or CR.thin_market(r.get('session') or str(rid)[:10], x.get('vol'))),
+                'up': int(x['up']), 'session': r.get('session') or str(rid)[:10],
+                'by': {k: {'ai': float(v['ai']), 'crowd': float(v['crowd'])} for k, v in by.items()},
+                'ai': sum(float(v['ai']) for v in by.values()) / len(by), 'crowd': sum(float(v['crowd']) for v in by.values()) / len(by)}
+    return out
+
+def _side(p):
+    return None if p == 50 else int(p > 50)
+
+def crowd_d(crowd, run_cells=None, outcomes=None):
+    out = {'crowd_polymarket': {'council': None, 'models': {}}, 'crowd_kalshi': {'council': None, 'models': {}}}
+    acc = {}
+    terms = []
+    for (rid, code), by_src in sorted(crowd.items()):
+        for src, x in by_src.items():
+            t = x.get('terms') or {}
+            ref = 'crowd_' + src
+            terms.append({'session': x['session'], 'asset': code, 'crowd': src, 'rule_id': t.get('rule_id'), 'rule_sha256': t.get('rule_sha256'), 'ends': t.get('ends'),
+                          'quote_at': t.get('quote_at'), 'spread': t.get('spread'), 'other_window': t.get('other_window'),
+                          'vol': x.get('vol'), 'thin': bool(x.get('thin')),
+                          **({'refs': x['refs']} if x.get('refs') else {})})
+            if x.get('thin'):
+                continue
+            who = [(COUNCIL, x['ai'], x['crowd'])] + [(k, v['ai'], v['crowd']) for k, v in sorted(x['by'].items())]
+            for w, ai, cr in who:
+                a = acc.setdefault((ref, w), {'n': 0, 'differ': 0})
+                sa, sc = _side(ai), _side(cr)
+                if sa is None or sc is None:
+                    continue
+                a['n'] += 1
+                a['differ'] += int(sa != sc)
+    for r in run_cells or []:
+        if any(rid == r['run_id'] for rid, _ in crowd):
+            continue
+        for m, mk in sorted(r['markets'].items()):
+            ref = 'crowd_' + mk['src']
+            thin = CR.thin_market(r['session'], mk.get('vol'))
+            ais = {k: v[m] for k, v in r['seats'].items() if m in v}
+            if not ais:
+                continue
+            terms.append({'session': r['session'], 'asset': m, 'crowd': mk['src'], 'rule_id': None, 'rule_sha256': None, 'ends': None,
+                          'quote_at': None, 'spread': None, 'other_window': None, 'from': 'run_line', 'vol': mk.get('vol'), 'thin': thin})
+            if thin:
+                continue
+            for w, ai in [(COUNCIL, sum(ais.values()) / len(ais))] + sorted(ais.items()):
+                a = acc.setdefault((ref, w), {'n': 0, 'differ': 0})
+                sa, sc = _side(ai), _side(mk['p'])
+                if sa is None or sc is None:
+                    continue
+                a['n'] += 1
+                a['differ'] += int(sa != sc)
+    for (ref, w), a in acc.items():
+        a['d'] = round(a['differ'] / a['n'], 4) if a['n'] else None
+        if w == COUNCIL:
+            out[ref]['council'] = a
+        else:
+            out[ref]['models'][w] = a
+    out['terms'] = terms
+    return out
+
+DRAW_SIGN_FROM = '2026-10-21'
+
+def our_outcomes(issues_dir=C.ISSUES_DIR):
+    out = {}
+    try:
+        for r in C.score_lines(issues_dir):
+            sess = str(r.get('session') or r.get('run_id') or '')
+            for row in r.get('rows') or []:
+                d = row.get('1d') or {}
+                o = S._outcome(d)
+                if o is None and sess[:10] >= DRAW_SIGN_FROM and d.get('draw') and d.get('actual_pct') is not None:
+                    o = 1 if d['actual_pct'] > 0 else 0
+                if o is not None:
+                    out[(r.get('run_id'), row.get('asset'))] = o
+    except Exception:
+        return {}
+    return out
+
+def resolution_d(crowd, outcomes):
+    blank = lambda: {'n': 0, 'differ': 0, 'd': None, 'n_unresolved': 0}
+    out = {'crowd_polymarket': blank(), 'crowd_kalshi': blank(), 'pairs': []}
+    for (rid, code), by_src in sorted(crowd.items()):
+        for src, x in by_src.items():
+            t = x.get('terms') or {}
+            a = out.setdefault('crowd_' + src, blank())
+            ours, theirs = (outcomes or {}).get((rid, code)), x.get('up')
+            thin = bool(x.get('thin'))
+            pair = {'run_id': rid, 'session': x['session'], 'asset': code, 'crowd': src, 'rule_id': t.get('rule_id'), 'rule_sha256': t.get('rule_sha256'),
+                    'ends': t.get('ends'), 'quote_at': t.get('quote_at'), 'spread': t.get('spread'), 'other_window': t.get('other_window'),
+                    'thin': thin, 'our_outcome': ours, 'crowd_outcome': theirs, 'differ': None,
+                    **({'refs': x['refs']} if x.get('refs') else {})}
+            if not thin:
+                if ours is None or theirs is None:
+                    a['n_unresolved'] += 1
+                else:
+                    pair['differ'] = int(int(ours) != int(theirs))
+                    a['n'] += 1
+                    a['differ'] += pair['differ']
+            out['pairs'].append(pair)
+    for ref in ('crowd_polymarket', 'crowd_kalshi'):
+        a = out[ref]
+        a['d'] = round(a['differ'] / a['n'], 4) if a['n'] else None
+    out['note'] = ('d_resolution = share of market-sessions where our 1d event (open -> close) and the crowd contract\'s event resolved with a different sign; '
+                   'side_disagreement (the former crowd_d, unchanged) = share where the forecast sides (p > 50) differ; '
+                   'run-line crowd cells carry no contract outcome and are not in d_resolution')
+    return out
+
+def crowd_pairs(crowd, who):
+    out = {'crowd_polymarket': {}, 'crowd_kalshi': {}}
+    for (_, _), by_src in sorted(crowd.items()):
+        for src, x in by_src.items():
+            if x.get('thin'):
+                continue
+            if who == COUNCIL:
+                pr = (x['ai'], x['crowd'])
+            elif who in x['by']:
+                pr = (x['by'][who]['ai'], x['by'][who]['crowd'])
+            else:
+                continue
+            out.setdefault('crowd_' + src, {}).setdefault(x['session'], []).append((_sq(pr[0], x['up']), _sq(pr[1], x['up'])))
+    return out
+
+def bss_interval(pairs_by_session, resamples=S.RESAMPLES, level=S.LEVEL, seed=S.SEED):
+    cl = [v for _, v in sorted(pairs_by_session.items()) if v]
+    n = sum(len(c) for c in cl)
+    if not n:
+        return None
+    sums = [(sum(a for a, _ in c), sum(b for _, b in c)) for c in cl]
+    bm, br = sum(a for a, _ in sums) / n, sum(b for _, b in sums) / n
+    res = {'n': n, 'sessions': len(cl), 'brier': round(bm, 4), 'brier_ref': round(br, 4),
+           'bss': round(1 - bm / br, 4) if br else None, 'lo': None, 'hi': None, 'level': level, 'method': None}
+    k = len(cl)
+    if br and k >= S.MIN_SESSIONS:
+        rng = random.Random(seed)
+        counts = [len(c) for c in cl]
+        draws = []
+        for _ in range(resamples):
+            idx = [rng.randrange(k) for _ in range(k)]
+            m = sum(sums[i][0] for i in idx)
+            r = sum(sums[i][1] for i in idx)
+            if r:
+                draws.append(1 - m / r)
+        a = (1 - level) / 2
+        res.update(lo=round(S.quantile(draws, a), 4), hi=round(S.quantile(draws, 1 - a), 4), resamples=len(draws),
+                   method='cluster_bootstrap_by_session')
+    return res
+
+def calibration(fs):
+    acc = [[0, 0.0, 0] for _ in BINS]
+    for p, o in fs:
+        b = acc[bin_index(p)]
+        b[0] += 1
+        b[1] += p
+        b[2] += o
+    return [{'lo': lo, 'hi': hi, 'n': b[0], 'said': round(b[1] / b[0], 1) if b[0] else None,
+             'came': round(100 * b[2] / b[0], 1) if b[0] else None} for (lo, hi), b in zip(BINS, acc)]
+
+def _crowd_gate(x):
+    if x and x['n'] < CROWD_MIN:
+        return dict(x, bss=None, lo=None, hi=None, method=None)
+    return x
+
+def participant(fs, crowd):
+    refs = {'coin': {}, 'climatology': {}, 'climatology_fixed': {}}
+    for f in fs:
+        loss = _sq(f['p'], f['o'])
+        refs['coin'].setdefault(f['session'], []).append((loss, 0.25))
+        refs['climatology'].setdefault(f['session'], []).append((loss, _sq(100 * f['clim'], f['o'])))
+        refs['climatology_fixed'].setdefault(f['session'], []).append((loss, _sq(100 * f['clim_fixed'], f['o'])))
+    refs.update(crowd_pairs(crowd, fs[0]['who']) if fs else {'crowd_polymarket': {}, 'crowd_kalshi': {}})
+    n = len(fs)
+    return {'n': n, 'sessions': len({f['session'] for f in fs}),
+            'brier': round(sum(_sq(f['p'], f['o']) for f in fs) / n, 4) if n else None,
+            'bss': {k: (_crowd_gate(bss_interval(v)) if k.startswith('crowd') else bss_interval(v)) for k, v in refs.items()}}
+
+def folded(issues_dir=C.ISSUES_DIR):
+    base = PF.calibration(issues_dir)
+    per = {}
+    for r in C.score_lines(issues_dir):
+        if r.get('kind') != 'score':
+            continue
+        s = r.get('session') or r.get('run_id')
+        for row in r.get('rows') or []:
+            for seat, (pu, o) in ((row.get('1d') or {}).get('p') or {}).items():
+                if o is None or pu is None or pu == 50:
+                    continue
+                f, ok = (pu, o == 1) if pu > 50 else (100 - pu, o == 0)
+                i = 3 if f >= 80 else int((f - 50) // 10)
+                for key in ('all', seat):
+                    per.setdefault(key, {}).setdefault(i, {}).setdefault(s, []).append(int(ok))
+    out = {}
+    for key, bins in base.items():
+        out[key] = []
+        for i, b in enumerate(bins):
+            cl = [v for _, v in sorted(per.get(key, {}).get(i, {}).items())]
+            ci = S.cluster_bootstrap(cl, S.pooled_mean, min_clusters=S.MIN_SESSIONS) if cl else None
+            if ci and ci['method'] != 'cluster_bootstrap_by_session':
+                ci = None
+            b = dict(b, sessions=len(cl), ci_lo=round(100 * ci['lo'], 1) if ci else None, ci_hi=round(100 * ci['hi'], 1) if ci else None)
+            out[key].append(b)
+    return out
+
+EXACT_WINDOW = ('SPX', 'NDX', 'DJI', 'SOX')
+_APPROX = {'US10Y': 'the daily close of ^TNX, the event ends at the 15:00 ET bar',
+           'VIX': 'the daily bar of ^VIX ends at 16:15 ET, the event at the 16:00 ET bar',
+           'BTC': 'the UTC day\'s open and close, the event runs from the seal minute 24 h',
+           'DXY': 'the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET',
+           'GOLD': 'the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET',
+           'WTI': 'the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET',
+           'BRENT': 'the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET',
+           'COPPER': 'the daily bar of the contract (nearly 24 h), the event is 09:30 -> 16:00 ET'}
+
+def event_match():
+    out = {}
+    for a in C.cfg()['assets']:
+        c = a['code']
+        out[c] = ({'event_match': 'exact', 'approx_rule': None} if c in EXACT_WINDOW
+                  else {'event_match': 'approx', 'approx_rule': _APPROX.get(c, 'the daily bar of the series, not the event\'s own window')})
+    return out
+
+def _clim_fixed():
+    w = CW.load()
+    if not w:
+        return None
+    em = event_match()
+    table = [{**r, 'event_match': em[r['asset']]['event_match'], 'approx_rule': em[r['asset']]['approx_rule']} for r in CW.table(w)]
+    return {'window': w['window'], 'sha256': w['sha256'], 'sha256_ok': CW.verify(w), 'rule': w['rule'], 'band': w['band'], 'method': w['method'],
+            'bss_reference': 'p_up_ex_draw of the indicator\'s 1d row (the book\'s outcome rows leave ties out)',
+            'event_match': {'what': '№579: per indicator, whether the climatology\'s window is the Council event\'s window. The history is Yahoo daily bars: the window '
+                                    'is the bar of the start day, from ITS open (not from the previous close) to the close of the horizon\'s last day. exact = the start bar '
+                                    '(open 09:30 ET of the start day) and the end day (close 16:00 ET) are the event\'s own session times; on 1w, 1m and 6m the window spans several '
+                                    'days (5, 21, 126 sessions), so there the match is of the start and the end only, not of one session; approx = the bar covers another span (approx_rule). The registered sensitivity analysis '
+                                    '(sensitivity_exact_window) takes the exact indicators only. The method and the sealed table are unchanged',
+                            'exact': sorted(a for a, v in em.items() if v['event_match'] == 'exact'),
+                            'approx': sorted(a for a, v in em.items() if v['event_match'] == 'approx'),
+                            'by_asset': em},
+            'table': table}
+
+def _run_cells(issues_dir=C.ISSUES_DIR):
+    try:
+        try:
+            from engine import council_sharp
+        except ImportError:
+            import council_sharp
+        return council_sharp.run_crowd_cells(C.read_jsonl(C.book_path(issues_dir)))
+    except Exception:
+        return []
+
+P50_FROM = '2026-10-21'
+
+def fifty_missing(issues_dir=C.ISSUES_DIR):
+    try:
+        try:
+            from engine.council_horizons import dataset_csv
+        except ImportError:
+            from council_horizons import dataset_csv
+        have = set()
+        for r in C.score_lines(issues_dir):
+            for row in r.get('rows') or []:
+                for seat in (row.get('1d') or {}).get('p50') or {}:
+                    have.add((r.get('run_id'), seat, row.get('asset')))
+        sess, by = set(), {}
+        for r in csv.DictReader(io.StringIO(dataset_csv(issues_dir))):
+            if (r.get('cell_status') != 'explicit_50' or r.get('status') != 'counted' or r.get('horizon') != '1d' or r.get('run_role') != 'session_run'
+                    or r.get('line_kind', 'issue') != 'issue' or str(r.get('draw')) == 'True' or r.get('actual_pct') in (None, '')):
+                continue
+            if str(r.get('session') or r.get('run_id'))[:10] >= P50_FROM and str(r.get('same_event')) == 'False':
+                continue
+            if (r.get('run_id'), r.get('seat'), r.get('asset')) in have:
+                continue
+            sess.add(r.get('session'))
+            by[r.get('seat')] = by.get(r.get('seat'), 0) + 1
+        return {'sessions': sorted(sess), 'n': sum(by.values()), 'by_seat': dict(sorted(by.items()))}
+    except Exception:
+        return None
+
+def build(issues_dir=C.ISSUES_DIR):
+    fs, sessions = rows(issues_dir)
+    crowd = crowd_rows(issues_dir)
+    by = {}
+    for f in fs:
+        by.setdefault(f['who'], []).append(f)
+    models = {k: participant(v, crowd) for k, v in sorted(by.items()) if k != COUNCIL}
+    council = participant(by[COUNCIL], crowd) if COUNCIL in by else None
+    cal = {'council': calibration([(f['p'], f['o']) for f in by.get(COUNCIL, [])]),
+           'models': {k: calibration([(f['p'], f['o']) for f in v]) for k, v in sorted(by.items()) if k != COUNCIL}}
+    c50 = S.counted_50(issues_dir)
+    for k, m in models.items():
+        m['calibration'] = cal['models'][k]
+        m['counted_50'] = c50['seats'].get(k, 0)
+    if council:
+        council['calibration'] = cal['council']
+    fold = folded(issues_dir)
+    cd = crowd_d(crowd, _run_cells(issues_dir))
+    try:
+        dres = resolution_d(crowd, our_outcomes(issues_dir))
+    except Exception as ex:
+        dres = {'error': type(ex).__name__}
+    return {'version': VERSION, 'kind': 'council-calibration', 'as_of': datetime.date.today().isoformat(), 'horizon': '1d',
+            'sessions': len(sessions), 'forecasts': len(fs),
+            'calibration_view': 'by direction of up, ten bins', 'calibration_folded_view': 'folded to the backed side, four bins 50-100 (the page)',
+            'calibration_folded': {'all': fold.get('all'), 'models': {k: v for k, v in sorted(fold.items()) if k != 'all'}}, 'first_session': sessions[0] if sessions else None, 'last_session': sessions[-1] if sessions else None,
+            'method': {'fifty_missing_before_p50': fifty_missing(issues_dir),
+                       'bss': '1 - Brier(model) / Brier(reference)',
+                       'references': {'coin': '50% on every question, Brier 0.25',
+                                      'climatology': 'by our sessions (rolling): share of up outcomes of all earlier sessions (strictly before the forecast session; 50% when none)',
+                                      'climatology_fixed': 'per indicator, the share of up of the 1d event (open -> close, ties left out) over the FIXED sealed window 2016-01-01 .. 2025-12-31 '
+                                                           '(see climatology_fixed below: table and sha256); never moves with the days; 50% for an indicator the window lacks',
+                                      'crowd_polymarket': 'Polymarket price at the answer minute on the same question, scored on the same resolution',
+                                      'crowd_kalshi': 'Kalshi price at the answer minute on the same question, scored on the same resolution'},
+                       'interval': '95%, percentile bootstrap drawing whole sessions, 2000 resamples, seed 20261019, from 5 sessions',
+                       'bins': 'ten bins 0-10 ... 90-100, lower edge included (100 in the last)',
+                       'bins_folded': 'calibration_folded: four half-open bins [50,60) [60,70) [70,80) [80,100] of the chance folded to the backed side '
+                                      '(lower edge included, 100 in the last); a stated 50 backs no side and is in none, so the first bin holds only chances above 50',
+                       'calibration': 'calibration and models[*].calibration: the stated chance of up against the share that went up, ten bins, 50 included, '
+                                      'Council = its consensus. calibration_folded: the page\'s view (council_portfolio.calibration), the stated chance folded to the '
+                                      'side it backs (100-p when p<50), four bins 50-60 60-70 70-80 80-100, 50 left out, all = the seats pooled, same numbers as the page; '
+                                      'ci_lo/ci_hi 95% of the share that came, by sessions, from 20 sessions',
+                       'crowd_window': 'one pair = one model and one question: the model\'s own answer to the crowd\'s question (crowd_up, asked with the '
+                                       'crowd\'s own rule and window: SPX/NDX against the last close, Kalshi\'s extras against the last settlement — asked only for an asset '
+                                       'Polymarket has not, Polymarket\'s BTC noon to noon) '
+                                       'against the crowd\'s price at that model\'s own answer minute, both scored on the crowd\'s resolution; the model\'s '
+                                       'prob_up (09:30 open to close) is never compared with the crowd; a question without such pairs is not compared (Kalshi\'s '
+                                       'extra market of an asset Polymarket has: the model answered Polymarket\'s question there); '
+                                       'from 5 questions, below it bss is null with n',
+                       'council': 'the Council against the crowd = the mean of its members\' crowd_up against the mean crowd price at the same '
+                                  'minutes, one pair per question; against coin and climatology = its consensus cw (Poly World)',
+                       'fifty': 'a stated forecast of exactly 50% (the score line\'s p50) is in the Briers, the BSS and calibration (ten bins: 50 lies '
+                                'in 50-60, the lower edge included); only calibration_folded leaves it out (it backs no side), as the page does; a gap '
+                                'counted as 50 in the day\'s Brier (missing50) is no stated forecast and is not here. The stated 50s of sessions before 2026-10-21 are '
+                                'not in the calibration: their score lines were sealed without p50 (the CSV has them as explicit_50); '
+                                'method.fifty_missing_before_p50 gives sessions, n and by_seat, counted from council-forecasts.csv',
+                       'd_resolution': '№477: d_resolution = share of market-sessions (run, asset, crowd) where our question (1d, open to close) and the crowd contract '
+                                       'resolved with a different sign (outcomes known on both sides; a thin market is out); side_disagreement (= crowd_d, number unchanged) = '
+                                       'share where the forecast sides (p > 50) differ - a disagreement of forecasts, not of resolutions',
+                       'counts': 'sessions = distinct sessions, n = forecasts (several runs of a session each add their forecasts)',
+                       'fields': {'n': 'forecasts', 'said': 'mean stated probability of up, %', 'came': 'share that came true, %'}},
+            'climatology_fixed': _clim_fixed(),
+            'counted_50_total': c50['total'], 'counted_50_note': c50['note'], 'draw_band': S.draw_band(), 'naive_rule': S.momentum_naive(issues_dir),
+            'crowd_d': cd, 'side_disagreement': cd, 'd_resolution': dres, 'council': council, 'models': models}
+
+def to_csv(d):
+    cols = ['table', 'participant', 'key', 'n', 'sessions', 'said', 'came', 'brier', 'brier_ref', 'bss', 'lo', 'hi']
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator='\n')
+    w.writerow(cols)
+    parts = ([(COUNCIL.strip('_'), d['council'])] if d.get('council') else []) + sorted(d['models'].items())
+    for name, p in parts:
+        for ref, x in p['bss'].items():
+            if x:
+                w.writerow(['bss', name, ref, x['n'], x['sessions'], '', '', x['brier'], x['brier_ref'], x['bss'], x['lo'], x['hi']])
+        for b in p['calibration']:
+            w.writerow(['calibration', name, f"{b['lo']}-{b['hi']}", b['n'], '', b['said'], b['came'], '', '', '', '', ''])
+    return buf.getvalue()
+
+def _floor(issues_dir=C.ISSUES_DIR):
+    try:
+        from engine import council_open_fields as OF
+    except ImportError:
+        import council_open_fields as OF
+    return {**OF.crowd_floor(), **OF.scored(issues_dir)}
+
+def write(site_dir, issues_dir=C.ISSUES_DIR):
+    d = build(issues_dir)
+    d.update(_floor(issues_dir))
+    try:
+        try:
+            from engine import council_snapshot_open as SO
+        except ImportError:
+            import council_snapshot_open as SO
+        si = SO.latest_id(issues_dir)
+        if si and si.get('snapshot_id') and isinstance(d, dict):
+            d['snapshot_id'], d['snapshot_run'] = si['snapshot_id'], si['run_id']
+    except Exception:
+        pass
+    base = os.path.join(site_dir, 'api', 'v1')
+    os.makedirs(base, exist_ok=True)
+    for name, text in ((FILE, json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True)), (CSV, to_csv(d))):
+        tmp = os.path.join(base, name + '.tmp')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            f.write(text)
+        os.replace(tmp, os.path.join(base, name))
+    write_pairs(site_dir, issues_dir)
+    EV.write_public(site_dir)
+    try:
+        try:
+            from engine import council_analysis_kit as AK
+        except ImportError:
+            import council_analysis_kit as AK
+        AK.write(site_dir, issues_dir)
+    except Exception:
+        pass
+    return os.path.join(base, FILE)
+
+PAIRS_COLS = ['session', 'a', 'b', 'n', 'brier_a', 'brier_b', 'diff', 'diff_sum', 'methodology_version', 'event_ids', 'kind']
+
+def pairs_csv(rows):
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator='\n')
+    w.writerow(PAIRS_COLS)
+    for r in rows:
+        w.writerow([(';'.join(r.get(c) or []) if isinstance(r.get(c), list) else r.get(c, '')) for c in PAIRS_COLS])
+    return buf.getvalue()
+
+def write_pairs(site_dir, issues_dir=C.ISSUES_DIR):
+    cells = S.pair_cells(issues_dir)
+    vers_ = S.session_versions(cells)
+    eids = S.pair_event_ids(issues_dir)
+    rows_ = S.pair_rows(cells=cells, event_ids=eids)
+    for r_ in rows_:
+        r_['kind'] = 'model_pair'
+    try:
+        rws, _ = rows(issues_dir)
+        clim = {(x['run_id'], x['asset']): x['clim'] for x in rws}
+        crowd = {}
+        for k_, srcs in crowd_rows(issues_dir).items():
+            x = srcs.get('polymarket') or next(iter(srcs.values()), None)
+            if x:
+                crowd[k_] = (x['crowd'] / 100, x['up'], x['ai'] / 100)
+        base = S.baseline_pair_rows(issues_dir, clim=clim, crowd=crowd, event_ids=eids)
+        for r_ in base:
+            r_['kind'] = 'consensus_vs_baseline'
+        rows_ = rows_ + base
+    except Exception as e:
+        C.log(f'council-pairs baselines: {type(e).__name__}: {e}', issues_dir)
+    for r_ in rows_:
+        r_['methodology_version'] = vers_.get(r_['session']) or EV.methodology_version(r_['session'])
+    d = {'license': 'CC BY 4.0', 'version': VERSION, 'kind': 'council-pairs', 'metric': S.MAIN_METRIC, 'unit': 'session',
+         'what': 'one row = one session and one pair of models: n cells both counted on the same event (own-reference answers left out), the '
+                 'mean Brier of each, diff = brier_a - brier_b (below 0: a is better), diff_sum = the sum of the cell differences. The pooled '
+                 'mean difference of a pair = sum(diff_sum) / sum(n); its interval is drawn by whole sessions. №468: event_ids = the ids of the events of the '
+                 'row\'s cells (separated by ;); kind consensus_vs_baseline: a = consensus (the mean stated probability of the cell), b = coin (50%) / '
+                 'climatology (share of up before the session) / crowd (Polymarket, else Kalshi; its own question and outcome: a = the models\' mean answer to the crowd\'s question)',
+         'columns': PAIRS_COLS, 'rows': rows_}
+    S.with_snapshot_id(d, issues_dir)
+    base = os.path.join(site_dir, 'api', 'v1')
+    os.makedirs(base, exist_ok=True)
+    for name, text in ((S.PAIRS_FILE + '.json', json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True)), (S.PAIRS_FILE + '.csv', pairs_csv(rows_))):
+        tmp = os.path.join(base, name + '.tmp')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            f.write(text)
+        os.replace(tmp, os.path.join(base, name))
+    return os.path.join(base, S.PAIRS_FILE + '.csv')
+
+if __name__ == '__main__':
+    print(json.dumps(build(), ensure_ascii=False, indent=1, sort_keys=True))

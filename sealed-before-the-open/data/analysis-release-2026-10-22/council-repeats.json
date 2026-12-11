@@ -1,0 +1,375 @@
+{
+ "enabled": true,
+ "formulas": {
+  "dir_share": "of the markets held in any sample or by the account, the share where the samples disagree in direction (raise / cut / keep against the account the week began with, ±1.0 p.p.)",
+  "flip_share": "of the markets held in any sample, the share held in some samples and not in others",
+  "heat_between_models": "the same heat of the models' week decisions among themselves",
+  "heat_self": "the page's heat (100 × the mean split of the actions) of ONE model's samples, raise / cut / keep as buy / trim / hold, averaged over the models: the lower bar of the heat",
+  "hold": "a repeat answered \"hold\" keeps the weights of the week's decision (a hold in the decision itself: the account the week began with)",
+  "mad_pp": "the mean over the markets of the mean absolute deviation of a model's weights from their mean over its samples (the week's accepted decision and its repeats), p.p.",
+  "self_spread": "the mean pairwise distance of a model's portfolios (half the sum of |Δweight| with the cash; 0 = the same)"
+ },
+ "from": "2026-10-18",
+ "kind": "council-repeats",
+ "latest": {
+  "rounds": [
+   {
+    "answered": [
+     "gemini"
+    ],
+    "asked": [
+     "claude",
+     "gemini",
+     "meta",
+     "wenxin"
+    ],
+    "at": "2026-10-20T04:11:24Z",
+    "k": 1,
+    "missed": {
+     "claude": "positions unchanged",
+     "meta": "positions unchanged",
+     "wenxin": "positions unchanged"
+    },
+    "secs": 900
+   },
+   {
+    "answered": [
+     "gemini"
+    ],
+    "asked": [
+     "gemini"
+    ],
+    "at": "2026-10-20T05:11:28Z",
+    "k": 2,
+    "missed": {},
+    "secs": 900
+   },
+   {
+    "answered": [
+     "gemini"
+    ],
+    "asked": [
+     "gemini"
+    ],
+    "at": "2026-10-20T06:11:39Z",
+    "k": 3,
+    "missed": {},
+    "secs": 900
+   }
+  ],
+  "seats": [
+   {
+    "decision_in_week": true,
+    "repeats": 0,
+    "samples": 1,
+    "seat": "claude",
+    "weights_pp": {
+     "week": {
+      "BRENT": 8.0,
+      "COPPER": 7.0,
+      "DJI": 10.0,
+      "GOLD": 10.0,
+      "SOX": 10.0,
+      "SPX": 15.0,
+      "US10Y": 15.0
+     }
+    }
+   },
+   {
+    "decision_in_week": true,
+    "dir_share": 0.889,
+    "flip_share": 0.889,
+    "heat_self": 15,
+    "mad_pp": 5.057,
+    "markets": 9,
+    "repeats": 3,
+    "samples": 4,
+    "seat": "gemini",
+    "self_spread": 0.45,
+    "weights_pp": {
+     "r1": {
+      "COPPER": 15.0,
+      "DJI": 20.0,
+      "GOLD": 15.0,
+      "NDX": 10.0,
+      "SPX": 10.0,
+      "US10Y": 20.0
+     },
+     "r2": {
+      "GOLD": 20.0,
+      "SPX": 20.0,
+      "US10Y": 20.0,
+      "WTI": 20.0
+     },
+     "r3": {
+      "BRENT": 15.0,
+      "DJI": 20.0,
+      "DXY": 15.0,
+      "GOLD": 15.0,
+      "SPX": 10.0,
+      "US10Y": 10.0
+     },
+     "week": {
+      "BRENT": 15.0,
+      "DJI": 20.0,
+      "DXY": 15.0,
+      "GOLD": 10.0,
+      "WTI": 15.0
+     }
+    }
+   },
+   {
+    "decision_in_week": true,
+    "repeats": 0,
+    "samples": 1,
+    "seat": "meta",
+    "weights_pp": {
+     "week": {
+      "BRENT": 10.0,
+      "COPPER": 15.0,
+      "DJI": 15.0,
+      "DXY": 10.0,
+      "GOLD": 10.0,
+      "SPX": 10.0,
+      "WTI": 15.0
+     }
+    }
+   },
+   {
+    "decision_in_week": true,
+    "repeats": 0,
+    "samples": 1,
+    "seat": "wenxin",
+    "weights_pp": {
+     "week": {
+      "BRENT": 15.0,
+      "BTC": 11.0,
+      "COPPER": 12.0,
+      "DJI": 15.0,
+      "GOLD": 12.0,
+      "VIX": 10.0,
+      "WTI": 15.0
+     }
+    }
+   }
+  ],
+  "skipped": {
+   "chatgpt": "positions unchanged",
+   "claude": "positions unchanged",
+   "grok": "positions unchanged",
+   "kimi": "positions unchanged",
+   "meta": "positions unchanged",
+   "stepfun": "positions unchanged",
+   "wenxin": "positions unchanged"
+  },
+  "summary": {
+   "dir_share": 0.889,
+   "flip_share": 0.889,
+   "mad_pp": 5.057,
+   "models": 1,
+   "noise_floor": {
+    "floor_share_of_heat": 1.154,
+    "heat_between_models": 13,
+    "heat_published": 39,
+    "heat_self": 15.0,
+    "spread_between_models": 0.383,
+    "spread_floor_share": 1.175,
+    "spread_self": 0.45
+   },
+   "repeats_per_model": 3.0,
+   "self_spread": 0.45
+  },
+  "week_run": "2026-10-18-radar"
+ },
+ "plan": {
+  "chosen_by": "their latest accepted answers; a seat with no accepted answer keeps its positions",
+  "not_a_decision": true,
+  "repeats": 3,
+  "seats": "3–4",
+  "when": "once a week after the radar; each repeat in minutes :11–:25 of an hour, ended by :40"
+ },
+ "question": "how much does one model disagree with itself when asked the same weekly-review portfolio question again?",
+ "rules": "rep-1",
+ "summary": {
+  "dir_share": 0.889,
+  "flip_share": 0.889,
+  "floor_share_of_heat": 1.154,
+  "heat_between_models": 13.0,
+  "heat_self": 15.0,
+  "mad_pp": 5.057,
+  "weeks": 1
+ },
+ "version": 1,
+ "weeks": [
+  {
+   "rounds": [
+    {
+     "answered": [
+      "gemini"
+     ],
+     "asked": [
+      "claude",
+      "gemini",
+      "meta",
+      "wenxin"
+     ],
+     "at": "2026-10-20T04:11:24Z",
+     "k": 1,
+     "missed": {
+      "claude": "positions unchanged",
+      "meta": "positions unchanged",
+      "wenxin": "positions unchanged"
+     },
+     "secs": 900
+    },
+    {
+     "answered": [
+      "gemini"
+     ],
+     "asked": [
+      "gemini"
+     ],
+     "at": "2026-10-20T05:11:28Z",
+     "k": 2,
+     "missed": {},
+     "secs": 900
+    },
+    {
+     "answered": [
+      "gemini"
+     ],
+     "asked": [
+      "gemini"
+     ],
+     "at": "2026-10-20T06:11:39Z",
+     "k": 3,
+     "missed": {},
+     "secs": 900
+    }
+   ],
+   "seats": [
+    {
+     "decision_in_week": true,
+     "repeats": 0,
+     "samples": 1,
+     "seat": "claude",
+     "weights_pp": {
+      "week": {
+       "BRENT": 8.0,
+       "COPPER": 7.0,
+       "DJI": 10.0,
+       "GOLD": 10.0,
+       "SOX": 10.0,
+       "SPX": 15.0,
+       "US10Y": 15.0
+      }
+     }
+    },
+    {
+     "decision_in_week": true,
+     "dir_share": 0.889,
+     "flip_share": 0.889,
+     "heat_self": 15,
+     "mad_pp": 5.057,
+     "markets": 9,
+     "repeats": 3,
+     "samples": 4,
+     "seat": "gemini",
+     "self_spread": 0.45,
+     "weights_pp": {
+      "r1": {
+       "COPPER": 15.0,
+       "DJI": 20.0,
+       "GOLD": 15.0,
+       "NDX": 10.0,
+       "SPX": 10.0,
+       "US10Y": 20.0
+      },
+      "r2": {
+       "GOLD": 20.0,
+       "SPX": 20.0,
+       "US10Y": 20.0,
+       "WTI": 20.0
+      },
+      "r3": {
+       "BRENT": 15.0,
+       "DJI": 20.0,
+       "DXY": 15.0,
+       "GOLD": 15.0,
+       "SPX": 10.0,
+       "US10Y": 10.0
+      },
+      "week": {
+       "BRENT": 15.0,
+       "DJI": 20.0,
+       "DXY": 15.0,
+       "GOLD": 10.0,
+       "WTI": 15.0
+      }
+     }
+    },
+    {
+     "decision_in_week": true,
+     "repeats": 0,
+     "samples": 1,
+     "seat": "meta",
+     "weights_pp": {
+      "week": {
+       "BRENT": 10.0,
+       "COPPER": 15.0,
+       "DJI": 15.0,
+       "DXY": 10.0,
+       "GOLD": 10.0,
+       "SPX": 10.0,
+       "WTI": 15.0
+      }
+     }
+    },
+    {
+     "decision_in_week": true,
+     "repeats": 0,
+     "samples": 1,
+     "seat": "wenxin",
+     "weights_pp": {
+      "week": {
+       "BRENT": 15.0,
+       "BTC": 11.0,
+       "COPPER": 12.0,
+       "DJI": 15.0,
+       "GOLD": 12.0,
+       "VIX": 10.0,
+       "WTI": 15.0
+      }
+     }
+    }
+   ],
+   "skipped": {
+    "chatgpt": "positions unchanged",
+    "claude": "positions unchanged",
+    "grok": "positions unchanged",
+    "kimi": "positions unchanged",
+    "meta": "positions unchanged",
+    "stepfun": "positions unchanged",
+    "wenxin": "positions unchanged"
+   },
+   "summary": {
+    "dir_share": 0.889,
+    "flip_share": 0.889,
+    "mad_pp": 5.057,
+    "models": 1,
+    "noise_floor": {
+     "floor_share_of_heat": 1.154,
+     "heat_between_models": 13,
+     "heat_published": 39,
+     "heat_self": 15.0,
+     "spread_between_models": 0.383,
+     "spread_floor_share": 1.175,
+     "spread_self": 0.45
+    },
+    "repeats_per_model": 3.0,
+    "self_spread": 0.45
+   },
+   "week_run": "2026-10-18-radar"
+  }
+ ]
+}

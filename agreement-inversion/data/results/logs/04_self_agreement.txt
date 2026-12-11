@@ -1,0 +1,46 @@
+arms and channels: {'deepseek-v4-pro': ['api'], 'ernie-4.5-vl-424b-a47b': ['openrouter-novita-pinned'], 'gemini-3.1-pro-preview': ['openrouter-google-pinned-lowreason'], 'glm-5.2': ['anthropic-compat-subscription'], 'gpt-5.6-sol': ['api'], 'grok-4.5': ['openrouter-xai-pinned'], 'kimi-k3': ['openrouter-moonshot-pinned'], 'mistral-medium-3.5': ['cli-subscription'], 'qwen-max': ['api']}
+deepseek-v4-pro records 283 questions with all 3: 89
+ernie-4.5-vl-424b-a47b records 299 questions with all 3: 99
+gemini-3.1-pro-preview records 300 questions with all 3: 100
+glm-5.2 records 299 questions with all 3: 99
+gpt-5.6-sol records 300 questions with all 3: 100
+grok-4.5 records 300 questions with all 3: 100
+kimi-k3 records 300 questions with all 3: 100
+mistral-medium-3.5 records 300 questions with all 3: 100
+qwen-max records 300 questions with all 3: 100
+
+self-agreement is wider more often: 72 of 72 pairs M,N (when cross is wider there is no thinning, compared with self-agreement as is)
+
+Model M | acc. of all samples | self-agreement: coverage, PPV (K/O) | best partner by PPV | cross on average: coverage, PPV | self-agreement thinned to cross coverage: PPV | cross minus self at equal coverage
+deepseek-v4-pro          | 0.510 | 0.485, 0.747 (189/253) | gemini-3.1-pro-preview 0.431, 0.932 | 0.310, 0.852 (553/649) | 0.815 | +0.037
+ernie-4.5-vl-424b-a47b   | 0.331 | 0.822, 0.385 (164/426) | gemini-3.1-pro-preview 0.278, 0.948 | 0.235, 0.831 (408/491) | 0.611 | +0.220
+gemini-3.1-pro-preview   | 0.695 | 0.793, 0.791 (349/441) | ernie-4.5-vl-424b-a47b 0.278, 0.962 | 0.331, 0.909 (681/749) | 0.966 | -0.057
+glm-5.2                  | 0.254 | 0.621, 0.352 (119/338) | gemini-3.1-pro-preview 0.231, 0.853 | 0.203, 0.757 (343/453) | 0.585 | +0.172
+gpt-5.6-sol              | 0.511 | 0.797, 0.573 (250/436) | gemini-3.1-pro-preview 0.463, 0.908 | 0.321, 0.824 (585/710) | 0.696 | +0.127
+grok-4.5                 | 0.585 | 0.670, 0.784 (298/380) | qwen-max 0.087, 0.957 | 0.335, 0.879 (652/742) | 0.907 | -0.028
+kimi-k3                  | 0.502 | 0.623, 0.686 (234/341) | gemini-3.1-pro-preview 0.433, 0.934 | 0.310, 0.846 (565/668) | 0.723 | +0.123
+mistral-medium-3.5       | 0.199 | 0.357, 0.408 (80/196) | gemini-3.1-pro-preview 0.187, 0.865 | 0.202, 0.688 (297/432) | 0.474 | +0.214
+qwen-max                 | 0.116 | 0.533, 0.199 (58/292) | gemini-3.1-pro-preview 0.093, 0.962 | 0.109, 0.702 (160/228) | 0.481 | +0.220
+
+== Pool of 9 models, 2 calls per gate, t=0,7, 100 questions (20 per quintile) ==
+self-agreement: coverage 0.635 [0.535;0.733], PPV 0.561 [0.417;0.701]
+two labs: coverage 0.261 [0.160;0.392], PPV 0.829 [0.676;0.920]
+self-agreement at cross coverage: PPV 0.739 [0.590;0.840]
+difference PPV cross minus self (as is): +0.268 [+0.166;+0.346]
+difference PPV cross minus self at equal coverage: +0.090 question x model [+0.005;+0.174], question only [+0.030;+0.150]
+errors caught M: two labs 10546/11424 = 0.923; self_consistency 1507/2869 = 0.525 (coverages differ, compare only together with coverage)
+3 calls: self-agreement 3/3 coverage 0.547 PPV 0.600; three labs coverage 0.141 PPV 0.916
+
+Top by accuracy in the arm (>=40%): ['deepseek-v4-pro', 'gemini-3.1-pro-preview', 'gpt-5.6-sol', 'grok-4.5', 'kimi-k3']
+  deepseek-v4-pro+gemini-3.1-pro-preview: coverage 0.431, PPV 0.932 (release deepseek-v4-pro); 0.924 (release gemini-3.1-pro-preview)
+  deepseek-v4-pro+gpt-5.6-sol: coverage 0.396, PPV 0.846 (release deepseek-v4-pro); 0.854 (release gpt-5.6-sol)
+  deepseek-v4-pro+grok-4.5: coverage 0.449, PPV 0.890 (release deepseek-v4-pro); 0.898 (release grok-4.5)
+  deepseek-v4-pro+kimi-k3: coverage 0.357, PPV 0.892 (release deepseek-v4-pro); 0.891 (release kimi-k3)
+  gemini-3.1-pro-preview+gpt-5.6-sol: coverage 0.463, PPV 0.900 (release gemini-3.1-pro-preview); 0.908 (release gpt-5.6-sol)
+  gemini-3.1-pro-preview+grok-4.5: coverage 0.533, PPV 0.901 (release gemini-3.1-pro-preview); 0.908 (release grok-4.5)
+  gemini-3.1-pro-preview+kimi-k3: coverage 0.433, PPV 0.927 (release gemini-3.1-pro-preview); 0.934 (release kimi-k3)
+  gpt-5.6-sol+grok-4.5: coverage 0.413, PPV 0.885 (release gpt-5.6-sol); 0.878 (release grok-4.5)
+  gpt-5.6-sol+kimi-k3: coverage 0.430, PPV 0.814 (release gpt-5.6-sol); 0.807 (release kimi-k3)
+  grok-4.5+kimi-k3: coverage 0.423, PPV 0.908 (release grok-4.5); 0.913 (release kimi-k3)
+
+Done. Limits: 100 questions, 20 per quintile, t=0,7; GPT here via API at effort none, Claude not in the arm.

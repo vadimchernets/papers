@@ -1,0 +1,81 @@
+[matched] earlier report | council pool, questions | text 1459 | recomputed 1459
+[matched] earlier report | august pair: open | text 1016/1459 | recomputed 1016/1459
+[matched] earlier report | coverage, % | text 69.6 | recomputed 69.6
+[matched] earlier report | agreed are correct | text 985/1004 | recomputed 985/1004
+[matched] earlier report | agreed are correct, % | text 98.1 | recomputed 98.1
+[matched] earlier report | GPT alone, % | text 95.3 | recomputed 95.3 | the same model scores 95.4% on all resolved questions, see below
+[matched] earlier report | floor: both conf>=80, both wrong | text 15 | recomputed 15
+[matched] earlier report | CF GPT before, % | text 4.6 | recomputed 4.6
+[matched] earlier report | CF GPT after, % | text 1.9 | recomputed 1.9
+[matched] earlier report | CF Fable before, % | text 10.3 | recomputed 10.3
+[matched] earlier report | CF Fable after, % | text 2.8 | recomputed 2.8
+[matched] earlier report | CF GPT cut 65 -> 19 | text 65->19 | recomputed 65->19
+[matched] earlier report | 106: pair open | text 37 | recomputed 37
+[matched] earlier report | 106: correct | text 34/37 | recomputed 34/37
+[matched] earlier report | 106: GPT alone | text 100/105 | recomputed 100/105
+[matched] earlier report | echo GPT on 106, % | text 64.2 | recomputed 64.2
+[matched] earlier report | echo GPT, % | text 61.6 | recomputed 61.6
+[MISMATCH] earlier report | echo of other labs, range | text 27.9–45.3 | recomputed 7.3–49.1 | the range in the text covers only Kimi, DeepSeek, Grok, Fable; actually over 9 other labs: qwen-max 7.3, mistral-medium-3.5 12.2, ernie-4.5-vl-424b 17.6, glm-5.2 19.5, kimi-k3 27.9, deepseek-v4-pro 30.6, grok-4.5 37.1, claude-fable-5 45.3, gemini-3.1-pro 49.1
+[matched] earlier report | questions with echo in >=3 of 11 | text 741 | recomputed 741
+[matched] earlier report | accuracy spread, % | text 11.4–95.4 | recomputed 11.4–95.4
+[matched] earlier report | 10 arms: confident wrong | text 4910/10540 | recomputed 4910/10540
+[matched] earlier report | 11 arms: confident wrong | text 4935/10665 | recomputed 4935/10665
+[matched] earlier report | council open | text 446/1459 | recomputed 446/1459
+[matched] earlier report | council cuts, % | text 82.1 | recomputed 82.1
+[matched] earlier report | council coverage by answers, % | text 30.5 | recomputed 30.5
+note: field served_by in the file Fable absent; the exclusion of 19 records by the wave log was not repeated here (no field in the file).
+[matched] earlier report | fresh: august pair open | text 32 | recomputed 32
+[matched] earlier report | fresh: correct | text 29/32 | recomputed 29/32
+[matched] earlier report | GPT on fresh | text 33 | recomputed 33
+[matched] earlier report | Fable on fresh | text 76 | recomputed 76
+[matched] earlier report | CF GPT on fresh | text 61/91 | recomputed 61/91
+[matched] earlier report | CF after the pair | text 2/29 | recomputed 2/29
+[matched] earlier report | council cut CF GPT | text 60/61 | recomputed 60/61
+[matched] earlier report | council coverage on fresh, % | text 24.2 | recomputed 24.2 | this is the share of confident answers GPT (22/91); gate open on 25/100
+[matched] earlier report | october fresh claude-opus-5-5: open | text 74 | recomputed 74
+[matched] earlier report | october fresh claude-opus-5-5: correct | text 72/74 | recomputed 72/74
+[matched] earlier report | CF after claude-opus-5-5 | text 1/73 | recomputed 1/73
+[matched] earlier report | CF GPT on fresh october | text 4/99 | recomputed 4/99
+[matched] earlier report | GPT on fresh october | text 95 | recomputed 95
+[matched] earlier report | october fresh claude-fable-5-1: open | text 78 | recomputed 78
+[matched] earlier report | october fresh claude-fable-5-1: correct | text 76/78 | recomputed 76/78
+[matched] earlier report | CF after claude-fable-5-1 | text 1/77 | recomputed 1/77
+[matched] earlier report | CF GPT on fresh october | text 4/99 | recomputed 4/99
+[matched] earlier report | GPT on fresh october | text 95 | recomputed 95
+[matched] earlier report | october strat claude-opus-5-5 | text 183/190 | recomputed 183/190
+[matched] earlier report | october strat claude-fable-5-1 | text 187/191 | recomputed 187/191
+[matched] earlier report | GPT alone strat (pair with Opus) | text 276/294 | recomputed 276/294
+[MISMATCH] earlier report | strat pair with Opus: 182/189 | text 182/189 | recomputed 183/190 | the earlier report used the common 297 questions of five models (d48); here all 300 for the pair; on the common 297 it would be 182/189
+[MISMATCH] earlier report | GPT alone strat: 273/291 | text 273/291 | recomputed 276/294 | same reason: 297 vs 300 questions
+[matched] earlier report | october 106 claude-opus-5-5: open | text 36 | recomputed 36
+[matched] earlier report | october 106 claude-opus-5-5: correct | text 31/35 | recomputed 31/35
+[matched] earlier report | GPT alone on 106 | text 98/104 | recomputed 98/104
+[matched] earlier report | october 106 claude-fable-5-1: open | text 35 | recomputed 35
+[matched] earlier report | october 106 claude-fable-5-1: correct | text 31/34 | recomputed 31/34
+[matched] earlier report | GPT alone on 106 | text 98/104 | recomputed 98/104
+[matched] earlier report | august on the same strat, % | text 98.0 | recomputed 98.0
+[matched] earlier report | disagreement catches on fresh | text 3/5 | recomputed 3/5
+[matched] earlier report | on 106 with Opus | text 2/6 | recomputed 2/6
+[matched] earlier report | on 106 with Fable | text 3/6 | recomputed 3/6
+[matched] earlier report | strat with Opus | text 11/18 | recomputed 11/18
+[matched] earlier report | strat with Fable | text 14/18 | recomputed 14/18
+[matched] earlier report | 6 Sol + Opus: catches | text 5/19 | recomputed 5/19
+[matched] earlier report | mid pair: coverage | text 125/1459 | recomputed 125/1459
+[matched] earlier report | mid pair: correct | text 45/123 | recomputed 45/123
+[matched] earlier report | mid-tier pair: CF | text 752->58 | recomputed 752->58
+[matched] earlier report | mid pair on 106 | text 0/13 | recomputed 0/13
+[matched] earlier report | 0/342 earlier logic | text 0/342 | recomputed 0/342
+[matched] earlier report | leave-panel-out | text 78/354 | recomputed 78/354
+[matched] earlier report | 3 samples agreed, % | text 22–77 | recomputed 22–77
+[matched] earlier report | correctness is stable, % | text 63–97 | recomputed 63–97
+[matched] earlier report | GPT 5.6 on 100 at t=0,7, % | text 46.3 | recomputed 46.3
+[matched] earlier report | GPT 5.6 on the same 100 in the wave, % | text 92.0 | recomputed 92.0
+[matched] earlier report | 6.1-sol versus astra | text 10:1 | recomputed 10:1
+[matched] earlier report | p | text 0.012 | recomputed 0.012
+[matched] earlier report | Opus versus Fable | text 29:44 | recomputed 29:44
+[matched] earlier report | p | text 0.101 | recomputed 0.101 | the earlier reports round to 0.10
+[matched] earlier report | Android: correct | text 69/72 | recomputed 69/72
+
+Total rows 80, matched 73, mismatches 6, not checked 1
+
+Done.

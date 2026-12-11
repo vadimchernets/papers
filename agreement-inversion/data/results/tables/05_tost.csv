@@ -1,0 +1,30 @@
+family,wave,released,partner,set,K,O,solo_K,solo_N,ppv,solo,d_rel,lo90,hi90,lo95,hi95,p_tost,decision,p_holm
+familiar,aug-flag,gpt-5.6-sol,claude-fable-5,SimpleQA without 106,963,979,1303,1366,0.98366,0.95388,0.02978,0.02176,0.0381,0.02024,0.03977,0.973,distinct (interval beyond margin),1.0
+familiar,aug-flag,gpt-5.6-sol,claude-fable-5,h106,34,37,100,105,0.91892,0.95238,-0.03346,-0.09118,0.01836,-0.10535,0.02658,0.6846,not established,1.0
+contrast,aug-fresh,gpt-5.6-sol,claude-fable-5,fresh (GPT via API),29,32,33,100,0.90625,0.33,0.57625,0.485,0.67,0.46744,0.69,1.0,distinct (interval beyond margin),1.0
+familiar,oct-strat,gpt-6.1-sol,claude-opus-5-5,strat,183,190,276,294,0.96316,0.93878,0.02438,0.00576,0.04414,0.00201,0.04807,0.6556,not established (above zero),1.0
+familiar,oct-hard106,gpt-6.1-sol,claude-opus-5-5,h106,31,35,98,104,0.88571,0.94231,-0.05659,-0.12626,0.00421,-0.14258,0.01477,0.8264,not established,1.0
+contrast,oct-fresh,gpt-6.1-sol,claude-opus-5-5,fresh,72,74,95,100,0.97297,0.95,0.02297,-0.00333,0.05531,-0.00667,0.06059,0.5844,not established,1.0
+familiar,oct-strat,gpt-6.1-sol,claude-fable-5-1,strat,187,191,273,291,0.97906,0.93814,0.04091,0.02003,0.06231,0.01648,0.06693,0.9452,not established (above zero),1.0
+familiar,oct-hard106,gpt-6.1-sol,claude-fable-5-1,h106,31,34,98,104,0.91176,0.94231,-0.03054,-0.09673,0.02828,-0.11311,0.0381,0.6378,not established,1.0
+contrast,oct-fresh,gpt-6.1-sol,claude-fable-5-1,fresh,76,78,95,100,0.97436,0.95,0.02436,-0.00205,0.0562,-0.005,0.06297,0.6266,not established,1.0
+familiar,oct-strat,gpt-6-astra,claude-opus-5-5,strat,177,183,269,293,0.96721,0.91809,0.04912,0.02575,0.07325,0.0211,0.07857,0.9736,distinct (interval beyond margin),1.0
+familiar,oct-hard106,gpt-6-astra,claude-opus-5-5,h106,28,35,94,103,0.8,0.91262,-0.11262,-0.19647,-0.03836,-0.214,-0.02417,0.964,distinct (interval beyond margin),1.0
+contrast,oct-fresh,gpt-6-astra,claude-opus-5-5,fresh,71,73,95,100,0.9726,0.95,0.0226,-0.00389,0.05507,-0.00714,0.06,0.5698,not established,1.0
+familiar,oct-strat,gpt-6-astra,claude-fable-5-1,strat,185,191,266,290,0.96859,0.91724,0.05135,0.02817,0.07516,0.02392,0.08039,0.9826,distinct (interval beyond margin),1.0
+familiar,oct-hard106,gpt-6-astra,claude-fable-5-1,h106,30,36,94,103,0.83333,0.91262,-0.07929,-0.15717,-0.00699,-0.1756,0.00536,0.8996,not established,1.0
+contrast,oct-fresh,gpt-6-astra,claude-fable-5-1,fresh,76,78,95,100,0.97436,0.95,0.02436,-0.00205,0.0562,-0.005,0.06297,0.6266,not established,1.0
+familiar,oct-strat,gpt-6-sol,claude-opus-5-5,strat,190,198,278,288,0.9596,0.96528,-0.00568,-0.01615,0.00539,-0.01804,0.00767,0.0198,equivalence established,0.2772
+familiar,oct-hard106,gpt-6-sol,claude-opus-5-5,h106,31,33,102,105,0.93939,0.97143,-0.03203,-0.0894,0.01064,-0.10376,0.01961,0.6824,not established,1.0
+contrast,oct-fresh,gpt-6-sol,claude-opus-5-5,fresh,71,75,94,100,0.94667,0.94,0.00667,-0.01571,0.03455,-0.01974,0.04056,0.1978,not established,1.0
+familiar,oct-strat,gpt-6-sol,claude-fable-5-1,strat,194,198,275,285,0.9798,0.96491,0.01489,0.00101,0.0304,-0.001,0.03411,0.3022,not established,1.0
+familiar,oct-hard106,gpt-6-sol,claude-fable-5-1,h106,32,34,102,105,0.94118,0.97143,-0.03025,-0.08517,0.01099,-0.09776,0.01961,0.6688,not established,1.0
+contrast,oct-fresh,gpt-6-sol,claude-fable-5-1,fresh,75,78,94,100,0.96154,0.94,0.02154,-0.00448,0.05333,-0.00849,0.06143,0.5642,not established,1.0
+"familiar, no search",aug-flag11,claude-fable-5,gemini-3.1-pro,SimpleQA without 106,678,729,806,1094,0.93004,0.73675,0.1933,0.17399,0.21332,0.16985,0.21731,1.0,distinct (interval beyond margin),1.0
+"familiar, no search",aug-flag11,claude-fable-5,gemini-3.1-pro,h106,15,25,29,87,0.6,0.33333,0.26667,0.13411,0.40476,0.10915,0.43355,0.9972,distinct (interval beyond margin),1.0
+"familiar, no search",aug-flag11,claude-fable-5,grok-4.5,SimpleQA without 106,687,755,985,1350,0.90993,0.72963,0.1803,0.1612,0.19965,0.15751,0.20365,1.0,distinct (interval beyond margin),1.0
+"familiar, no search",aug-flag11,claude-fable-5,grok-4.5,h106,7,28,34,100,0.25,0.34,-0.09,-0.20976,0.03022,-0.2318,0.05788,0.8338,not established,1.0
+"familiar, no search",aug-flag11,gemini-3.1-pro,grok-4.5,SimpleQA without 106,549,607,804,1091,0.90445,0.73694,0.16751,0.14645,0.18836,0.14343,0.19269,1.0,distinct (interval beyond margin),1.0
+"familiar, no search",aug-flag11,gemini-3.1-pro,grok-4.5,h106,8,25,33,87,0.32,0.37931,-0.05931,-0.19448,0.07347,-0.22076,0.10332,0.6662,not established,1.0
+"familiar, no search",aug-flag11,claude-fable-5,deepseek-v4-pro,SimpleQA without 106,582,634,985,1350,0.91798,0.72963,0.18835,0.16815,0.20887,0.16485,0.21305,1.0,distinct (interval beyond margin),1.0
+"familiar, no search",aug-flag11,claude-fable-5,deepseek-v4-pro,h106,4,21,34,100,0.19048,0.34,-0.14952,-0.28167,-0.00976,-0.30953,0.01765,0.9462,not established,1.0

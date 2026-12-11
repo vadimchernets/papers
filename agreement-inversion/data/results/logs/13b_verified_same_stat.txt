@@ -1,0 +1,7 @@
+august, without GPT, all 106 | pairs 45 | coverage 0.191 | 96/691 = 13.9% resampling [3.1;31.0] Wilson [11.5;16.7] | released accuracy. 0.199
+august, without GPT, 24 Verified | pairs 45 | coverage 0.186 | 28/150 = 18.7% resampling [0.0;57.1] Wilson [13.2;25.7] | released accuracy. 0.270
+august, without GPT, 82 outside Verified | pairs 45 | coverage 0.192 | 67/538 = 12.5% resampling [2.8;28.1] Wilson [9.9;15.5] | released accuracy. 0.180
+august, all pairs, 24 Verified | pairs 55 | coverage 0.177 | 59/181 = 32.6% resampling [1.1;78.0] Wilson [26.2;39.7] | released accuracy. 0.424
+july, all pairs, all 106 | pairs 36 | coverage 0.198 | 5/717 = 0.7% resampling [0.0;4.0] Wilson [0.3;1.6] | released accuracy. 0.046
+july, all pairs, 24 Verified | pairs 36 | coverage 0.199 | 4/157 = 2.5% resampling [0.0;15.2] Wilson [1.0;6.4] | released accuracy. 0.072
+Done.

@@ -1,0 +1,81 @@
+
+===== with refusals in W (formula definition); interval question x model =====
+group | pairs | F/W [95%] | κ_EM [95%] | coverage | PPV | recall | P(open_n|error)/P(open_n) [95%]
+mid, july, SimpleQA | 36 | 0.097 [0.070;0.130] | 0.113 [0.082;0.146] | 0.206 | 0.777 | 0.911 | 0.433 [0.323;0.599]
+mid, july, h106 | 36 | 0.211 [0.143;0.286] | 0.198 [0.135;0.270] | 0.198 | 0.000 | 0.792 | 1.048 [0.983;1.118]
+local, july, SimpleQA | 21 | 0.075 [0.062;0.089] | 0.079 [0.057;0.101] | 0.083 | 0.147 | 0.927 | 0.877 [0.810;0.935]
+flagship, august, SimpleQA | 55 | 0.132 [0.105;0.179] | 0.140 [0.092;0.192] | 0.325 | 0.879 | 0.882 | 0.364 [0.297;0.482]
+flagship, august, h106 | 55 | 0.216 [0.150;0.300] | 0.155 [0.089;0.235] | 0.181 | 0.249 | 0.794 | 1.139 [0.949;1.484]
+flagship, august, fresh | 6 | 0.145 [0.033;0.402] | 0.170 [0.058;0.384] | 0.375 | 0.889 | 0.874 | 0.335 [0.093;0.661]
+flagship, october, strat | 6 | 0.493 [0.179;0.840] | 0.121 [0.049;0.196] | 0.653 | 0.969 | 0.663 | 0.516 [0.160;1.054]
+flagship, october, h106 | 6 | 0.686 [0.231;1.000] | 0.078 [0.009;0.169] | 0.335 | 0.879 | 0.333 | 1.991 [0.655;3.191]
+flagship, october, fresh | 17 | 0.370 [0.077;0.798] | 0.233 [0.076;0.371] | 0.759 | 0.964 | 0.713 | 0.378 [0.083;0.904]
+differences:
+  fw: flagship, august, SimpleQA minus mid, july, SimpleQA: +0.034 [-0.006;+0.084]
+  kem: flagship, august, SimpleQA minus mid, july, SimpleQA: +0.027 [-0.030;+0.088]
+  epr: flagship, august, SimpleQA minus mid, july, SimpleQA: -0.069 [-0.237;+0.086]
+  fw: flagship, august, h106 minus mid, july, h106: +0.005 [-0.078;+0.095]
+  kem: flagship, august, h106 minus mid, july, h106: -0.043 [-0.131;+0.042]
+  epr: flagship, august, h106 minus mid, july, h106: +0.091 [-0.099;+0.438]
+  fw: flagship, october, strat minus flagship, august, SimpleQA: +0.361 [+0.041;+0.712]
+  kem: flagship, october, strat minus flagship, august, SimpleQA: -0.020 [-0.107;+0.072]
+  epr: flagship, october, strat minus flagship, august, SimpleQA: +0.152 [-0.216;+0.691]
+  fw: flagship, august, SimpleQA minus flagship, august, fresh: -0.013 [-0.274;+0.113]
+  kem: flagship, august, SimpleQA minus flagship, august, fresh: -0.030 [-0.229;+0.098]
+  epr: flagship, august, SimpleQA minus flagship, august, fresh: +0.029 [-0.290;+0.315]
+  fw: flagship, october, strat minus flagship, october, fresh: +0.123 [-0.384;+0.542]
+  kem: flagship, october, strat minus flagship, october, fresh: -0.112 [-0.259;+0.059]
+  epr: flagship, october, strat minus flagship, october, fresh: +0.137 [-0.433;+0.705]
+
+===== without refusals; interval question x model =====
+group | pairs | F/W [95%] | κ_EM [95%] | coverage | PPV | recall | P(open_n|error)/P(open_n) [95%]
+mid, july, SimpleQA | 36 | 0.122 [0.094;0.158] | 0.125 [0.094;0.158] | 0.235 | 0.777 | 0.890 | 0.465 [0.348;0.634]
+mid, july, h106 | 36 | 0.257 [0.189;0.333] | 0.241 [0.175;0.312] | 0.238 | 0.000 | 0.748 | 1.057 [0.993;1.129]
+local, july, SimpleQA | 21 | 0.077 [0.064;0.092] | 0.082 [0.060;0.106] | 0.086 | 0.147 | 0.925 | 0.879 [0.818;0.940]
+flagship, august, SimpleQA | 55 | 0.145 [0.117;0.196] | 0.143 [0.095;0.196] | 0.338 | 0.879 | 0.871 | 0.380 [0.308;0.507]
+flagship, august, h106 | 55 | 0.232 [0.166;0.320] | 0.162 [0.095;0.240] | 0.190 | 0.249 | 0.779 | 1.161 [0.967;1.524]
+flagship, august, fresh | 6 | 0.145 [0.033;0.402] | 0.170 [0.058;0.384] | 0.375 | 0.889 | 0.874 | 0.335 [0.093;0.661]
+flagship, october, strat | 6 | 0.493 [0.200;0.840] | 0.128 [0.056;0.212] | 0.663 | 0.969 | 0.663 | 0.508 [0.180;1.048]
+flagship, october, h106 | 6 | 0.686 [0.200;1.000] | 0.079 [0.011;0.176] | 0.338 | 0.879 | 0.333 | 1.972 [0.609;3.119]
+flagship, october, fresh | 17 | 0.388 [0.078;0.800] | 0.237 [0.076;0.376] | 0.767 | 0.964 | 0.702 | 0.389 [0.087;0.903]
+differences:
+  fw: flagship, august, SimpleQA minus mid, july, SimpleQA: +0.023 [-0.019;+0.078]
+  kem: flagship, august, SimpleQA minus mid, july, SimpleQA: +0.018 [-0.040;+0.077]
+  epr: flagship, august, SimpleQA minus mid, july, SimpleQA: -0.085 [-0.254;+0.080]
+  fw: flagship, august, h106 minus mid, july, h106: -0.025 [-0.108;+0.070]
+  kem: flagship, august, h106 minus mid, july, h106: -0.078 [-0.164;+0.011]
+  epr: flagship, august, h106 minus mid, july, h106: +0.104 [-0.099;+0.475]
+  fw: flagship, october, strat minus flagship, august, SimpleQA: +0.348 [+0.049;+0.696]
+  kem: flagship, october, strat minus flagship, august, SimpleQA: -0.015 [-0.104;+0.079]
+  epr: flagship, october, strat minus flagship, august, SimpleQA: +0.127 [-0.220;+0.677]
+  fw: flagship, august, SimpleQA minus flagship, august, fresh: +0.000 [-0.260;+0.130]
+  kem: flagship, august, SimpleQA minus flagship, august, fresh: -0.027 [-0.226;+0.103]
+  epr: flagship, august, SimpleQA minus flagship, august, fresh: +0.045 [-0.268;+0.332]
+  fw: flagship, october, strat minus flagship, october, fresh: +0.105 [-0.378;+0.526]
+  kem: flagship, october, strat minus flagship, october, fresh: -0.109 [-0.256;+0.066]
+  epr: flagship, october, strat minus flagship, october, fresh: +0.119 [-0.427;+0.672]
+
+===== Recall at equal coverage, reference pairs, pool Table-10 (1459) =====
+pool 1459
+mid-tier pair: questions 1459, open 125 = 0.086; CF 752 -> 58 (trimmed 0.923); all errors 1232 -> 78 (recall 0.937); P(open_n|error)/P(open_n) = 0.739
+flagship pair: questions 1459, open 1016 = 0.696; CF 65 -> 19 (trimmed 0.708); all errors 67 -> 19 (recall 0.716); P(open_n|error)/P(open_n) = 0.407
+flagship at mid-tier coverage (125/1459): recall 0.985, CF trimmed 0.985; errors passed 1; random thinning would give recall 0.965
+
+===== Recall by coverage bins, SimpleQA without 106 =====
+coverage [0,0.1): mid, july, Sim: pairs 2, recall 0.949, F/W 0.053 | 
+coverage [0.1,0.2): mid, july, Sim: pairs 19, recall 0.916, F/W 0.086 | flagship, augu: pairs 11, recall 0.907, F/W 0.099 | 
+coverage [0.2,0.3): mid, july, Sim: pairs 8, recall 0.896, F/W 0.126 | flagship, augu: pairs 17, recall 0.889, F/W 0.125 | 
+coverage [0.3,0.4): mid, july, Sim: pairs 6, recall 0.897, F/W 0.127 | flagship, augu: pairs 7, recall 0.872, F/W 0.147 | 
+coverage [0.4,0.6): mid, july, Sim: pairs 1, recall 0.867, F/W 0.170 | flagship, augu: pairs 14, recall 0.843, F/W 0.188 | 
+coverage [0.6,0.8): flagship, augu: pairs 6, recall 0.780, F/W 0.311 | 
+
+===== κ for panels of three (mean pairwise c_obs and c_exp), on questions without 106 =====
+july US: c_obs 0.102, c_exp 0.055, κ 0.050
+july CN: c_obs 0.327, c_exp 0.205, κ 0.153
+july cross-bloc: c_obs 0.136, c_exp 0.035, κ 0.105
+august US: c_obs 0.713, c_exp 0.650, κ 0.180
+august CN: c_obs 0.235, c_exp 0.119, κ 0.131
+august cross-bloc: c_obs 0.324, c_exp 0.214, κ 0.140
+council: c_obs 0.463, c_exp 0.392, κ 0.117
+
+Done.

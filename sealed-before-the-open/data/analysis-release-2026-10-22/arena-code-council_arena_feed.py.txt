@@ -1,0 +1,546 @@
+from __future__ import annotations
+
+import datetime
+import json
+import os
+
+try:
+    from engine.council_intraday import trigger_of
+except ImportError:
+    from council_intraday import trigger_of
+
+COLS = ['id', 'run_session', 'trades_at', 'counted', 'league', 'account', 'source', 'run_id', 'model', 'mode', 'sealed_at', 'booked_at',
+        'decision', 'ok', 'reasons', 'late', 'replaces', 'weights_json', 'cash', 'given_json', 'rules', 'book_n', 'book_seal', 'ask_sha256',
+        'own_sha256', 'answered_at', 'ask_note', 'trigger']
+ASK_KEPT_FROM = '2026-10-19'
+ASK_NOTE = 'before 2026-10-19: ask_sha256 is the hash recorded when the question went out'
+NO_ANSWER = ('no_answer', 'template')
+OTHER_FUNDS = {'SOXX': 'SOX', 'SMH': 'SOX', 'IBIT': 'BTC', 'FBTC': 'BTC', 'GBTC': 'BTC'}
+
+def bad_shape(raw, key):
+    v = (raw or {}).get(key) if isinstance(raw, dict) else None
+    if v is None or (isinstance(v, str) and v.strip().lower() in ('', 'none', 'null', 'skip', 'n/a', '-')):
+        return None
+    return {'weights': {}, 'cash': None, 'conf': {}, 'ok': False, 'why': ['bad_shape'], 'hold': False,
+            'given': {key: str(v)[:300]}, 'rules': None}
+
+WORDS = ('why_text', 'reason', 'risk', 'revise_if', 'mandate')
+
+def words_fixes(book):
+    out = {}
+    for r in book or []:
+        if r.get('kind') == 'correction' and isinstance(r.get('of'), int) and isinstance(r.get('words'), dict):
+            out.setdefault(r['of'], {}).update({k: v for k, v in r['words'].items() if k in WORDS})
+    return out
+
+def with_words(pf, fix):
+    return dict(pf, **fix) if isinstance(pf, dict) and fix else pf
+
+def finite(x):
+    if isinstance(x, float) and x != x or isinstance(x, float) and x in (float('inf'), float('-inf')):
+        return str(x)
+    if isinstance(x, dict):
+        return {k: finite(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [finite(v) for v in x]
+    return x
+
+def trades_at(t_iso, C):
+    import datetime
+    try:
+        t = datetime.datetime.fromisoformat(str(t_iso).replace('Z', '+00:00')).astimezone(C.zone())
+    except (TypeError, ValueError):
+        return ''
+    d = t.date()
+    first = C.next_session((d - datetime.timedelta(days=1)).isoformat())
+    if first == d and (t.hour, t.minute, t.second) <= (9, 30, 0):
+        return d.isoformat()
+    return (first if first > d else C.next_session(d.isoformat())).isoformat()
+
+def decision_rows(book, misses=(), C=None, stepped=None):
+    if C is None:
+        try:
+            from engine import council as C
+        except ImportError:
+            import council as C
+    rows = []
+    asks = {r.get('run_id'): r.get('ask_sha256') for r in book if r.get('kind') == 'run' and r.get('ask_sha256')}
+    wfix = words_fixes(book)
+    for r in book:
+        if r.get('kind') not in ('answer', 'bench') or not r.get('seat'):
+            continue
+        for league, key in (('main', 'portfolio'), ('pro', 'pro_portfolio')):
+            pf = with_words(r.get(key), wfix.get(r.get('n')) if key == 'portfolio' else None)
+            if not isinstance(pf, dict):
+                continue
+            try:
+                sess = C.day_of_1d(r['run_id']).isoformat()
+            except Exception:
+                sess = ''
+            at_ = max(str(r.get('at') or ''), str(r.get('booked_at') or '')) if r['kind'] == 'answer' else str(r.get('at') or '')
+            kind = 'hold' if pf.get('hold') else 'trade' if pf.get('ok') else 'refused'
+            w = pf.get('weights') or {}
+            rows.append({'id': f'{r.get("run_id")}:{r["seat"]}:{league}:{r.get("n") or ""}',
+                         'run_session': sess, 'trades_at': trades_at(at_, C), 'counted': '', 'league': league, 'account': r['seat'],
+                         'source': 'retry' if r.get('retry') else r['kind'], 'run_id': r.get('run_id') or '',
+                         'model': r.get('model') or '', 'mode': r.get('mode') or '', 'sealed_at': at_,
+                         'booked_at': r.get('booked_at') or '', 'decision': kind, 'ok': bool(pf.get('ok')),
+                         'reasons': ' '.join(pf.get('why') or []), 'late': bool(r.get('late')), 'replaces': r.get('replaces') or '',
+                         'weights_json': json.dumps(w, sort_keys=True) if w else '', 'cash': pf.get('cash') if pf.get('cash') is not None else '',
+                         'given_json': json.dumps(finite(pf.get('given')), ensure_ascii=False, sort_keys=True, allow_nan=False)
+                         if pf.get('given') is not None else '',
+                         'rules': pf.get('rules') or '', 'book_n': r.get('n') or '', 'book_seal': r.get('seal') or '',
+                         'ask_sha256': r.get('ask_sha256') or ('' if r['kind'] == 'bench' else asks.get(r.get('run_id')) or ''),
+                         'own_sha256': r.get('own_sha256') or '', 'answered_at': r.get('answered_at') or (r.get('at') if r['kind'] == 'answer' else ''),
+                         'trigger': trigger_of(r['kind'], r.get('run_id'), bool(r.get('retry')), bool(r.get('guard')), r.get('trigger')),
+                         'ask_note': ASK_NOTE if str(r.get('run_id') or '')[:10] < ASK_KEPT_FROM and r['kind'] == 'answer' else '',
+                         '_t': at_})
+    tr_at = {str(x['book_n']): x['trades_at'] for x in rows if x['book_n']}
+    replaced = {str(x['replaces']) for x in rows if x['replaces'] and tr_at.get(str(x['replaces'])) == x['trades_at']}
+
+    last = {}
+    for x in rows:
+        if x['book_n'] and str(x['book_n']) in replaced:
+            continue
+        k_ = (x['account'], x['league'], x['trades_at'])
+        if k_ not in last or x['_t'] >= last[k_]['_t']:
+            last[k_] = x
+    for x in rows:
+        x['counted'] = ('rewritten' if x['book_n'] and str(x['book_n']) in replaced else
+                        'yes' if last.get((x['account'], x['league'], x['trades_at'])) is x else 'superseded')
+        x.pop('_t')
+    for x in misses:
+        rid, seat, why = x[:3]
+        src, at_ = (x[3], x[4]) if len(x) > 4 else ('answer', '')
+        ask_ = x[5] if len(x) > 5 else ''
+        try:
+            sess = C.day_of_1d(rid).isoformat()
+        except Exception:
+            sess = ''
+        rows.append({**{c: '' for c in COLS}, 'id': f'{rid}:{seat}:none:{src}' + (f':{at_}' if src == 'guardian' else ''), 'run_session': sess, 'account': seat, 'source': src,
+                     'run_id': rid, 'decision': 'template' if 'шаблон' in str(why) else 'no_answer', 'ok': False, 'reasons': miss_code(why),
+                     'counted': 'no', 'sealed_at': at_, 'ask_sha256': ask_, 'trigger': trigger_of('answer' if src == 'answer' else src, rid, guard=src == 'guardian'), 'trades_at': trades_at(at_, C) if at_ else ''})
+    for x in rows:
+        if stepped and x['counted'] == 'yes' and x['trades_at'] and x['trades_at'] > stepped:
+            x['counted'] = 'pending'
+    return rows
+
+def counted_check(issues_dir=None, C=None):
+    import os
+    if C is None:
+        try:
+            from engine import council as C
+        except ImportError:
+            import council as C
+    issues_dir = issues_dir or C.ISSUES_DIR
+    try:
+        return _counted_check(issues_dir, C)
+    except Exception as e:
+        C.log(f'сверка «засчитано»: {type(e).__name__}: {e}', issues_dir)
+        return []
+
+def _counted_check(issues_dir, C):
+    import os
+    book = C.read_jsonl(C.book_path(issues_dir))
+    rows = decision_rows(book, (), C)
+    out = []
+    for league, name in (('main', 'arena.json'), ('pro', 'arena-pro.json')):
+        st = C.read_json(os.path.join(C.root(issues_dir), name), {}) or {}
+        for sess in (st.get('sessions') or [])[-1:]:
+            yes = {x['account']: x for x in rows if x['league'] == league and x['trades_at'] == sess and x['counted'] in ('yes', 'pending')}
+            for seat, b in (st.get('books') or {}).items():
+                if seat.startswith('_'):
+                    continue
+                traded = any(t.get('session') == sess and not t.get('system') for t in (b.get('trades') or []))
+
+                x = yes.get(seat)
+                if traded and (not x or x['decision'] != 'trade'):
+                    out.append(f'{league} {sess} {seat}: traded, but the open data has no counted decision to trade')
+                    continue
+                dec = next((d for d in (b.get('decs') or []) if d.get('session') == sess), None) if league == 'main' else None
+                if traded and dec and x.get('weights_json'):
+                    w = json.loads(x['weights_json'])
+                    if set(w) != set(dec.get('weights') or {}) or any(abs(w[k] - dec['weights'][k]) > 0.005 for k in w):
+                        out.append(f'{league} {sess} {seat}: executed weights differ from the counted decision {x["id"]}')
+    for m in out:
+        C.log(f'ТРЕВОГА: сверка «засчитано» — {m}', issues_dir)
+    return out
+
+def miss_code(why):
+    return 'template' if 'шаблон' in str(why or '') else 'no_answer'
+
+def misses_of(issues_dir, C):
+    import os
+    out = []
+    try:
+        names = sorted(os.listdir(C.root(issues_dir)))
+    except OSError:
+        return out
+    for rid in names:
+        iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) if rid[:4].isdigit() else None
+        out += [(rid, seat, why, 'answer', ((iss or {}).get('asked_at_seat') or {}).get(seat) or (iss or {}).get('asked_at') or '')
+                for seat, why in sorted(((iss or {}).get('whys') or {}).items())]
+        for src in ('bench', 'retry'):
+            mm = C.read_json(os.path.join(C.run_dir(rid, issues_dir), src, 'misses.json'), {}) if rid[:4].isdigit() else {}
+            out += [(rid, seat, (v or {}).get('why'), src, (v or {}).get('at') or '') for seat, v in sorted((mm or {}).items())]
+    return out + guard_tries(issues_dir, C, out)
+
+def guard_tries(issues_dir, C, known=()):
+    try:
+        return _guard_tries(issues_dir, C, known)
+    except Exception:
+        return []
+
+def _guard_tries(issues_dir, C, known=()):
+    import datetime
+    import os
+    try:
+        g = C.read_json(os.path.join(C.root(issues_dir), 'guard.json'), {}) or {}
+        tries = g.get('tries') or {}
+        metas = g.get('try_meta') or {}
+    except Exception:
+        return []
+    book = C.read_jsonl(C.book_path(issues_dir))
+    runs = sorted((str(r.get('at') or ''), r.get('run_id'), r.get('ask_sha256') or '') for r in book if r.get('kind') == 'run' and r.get('run_id'))
+    lines, own = {}, {}
+    for r in book:
+        if r.get('kind') in ('answer', 'bench') and r.get('seat'):
+            lines.setdefault(r['seat'], []).append(str(r.get('at') or ''))
+        if r.get('kind') == 'bench' and r.get('seat') and (r.get('guard') or r.get('retry')):
+            own.setdefault(r['seat'], []).append(r)
+    seen = {(x[1], x[4]) for x in known if len(x) > 4}
+    out = []
+
+    def iso(t):
+        return datetime.datetime.fromtimestamp(float(t), datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+    def answered(seat, a, b, rid, m):
+        for r in own.get(seat, []):
+            at = str(r.get('at') or '')
+            if not (a <= at < b) or r.get('run_id') != rid:
+                continue
+            if m is not None:
+                if r.get('guard') and r.get('guard') != m.get('guard'):
+                    continue
+                if r.get('retry') and not m.get('retry_leagues'):
+                    continue
+                want = set(m.get('leagues') or ()) | set(m.get('retry_leagues') or ())
+                if want and not any(r.get(lg) for lg in want):
+                    continue
+            elif not (r.get('portfolio') or r.get('pro_portfolio')):
+                continue
+            return True
+        return False
+    for day, seats in sorted(tries.items()):
+        for seat, ts in sorted((seats or {}).items()):
+            ts = sorted(float(t) for t in ts)
+            ms = sorted(((metas.get(day) or {}).get(seat) or []), key=lambda m: float(m.get('at') or 0))
+            for i, t in enumerate(ts):
+                end = min(ts[i + 1] if i + 1 < len(ts) else t + 3 * 3600, t + 3 * 3600)
+                a, b = iso(t - 1), iso(end)
+                prior = [r for r in runs if r[0] and r[0] <= iso(t)]
+                if day < GUARD_MATCH_FROM:
+                    if any(a <= x < b for x in lines.get(seat, [])):
+                        continue
+                    if not prior:
+                        continue
+                    out.append((prior[-1][1], seat, 'asked_again: no decision came back', 'guardian', iso(t), prior[-1][2]))
+                    continue
+                m = next((x for x in ms if abs(float(x.get('at') or 0) - t) < 1e-3), None)
+                rid = (m or {}).get('run_id') or (prior[-1][1] if prior else None)
+                if not rid:
+                    continue
+                if answered(seat, a, b, rid, m):
+                    continue
+                if any(len(x) > 4 and x[0] == rid and x[1] == seat and x[3] in ('bench', 'retry') and a <= str(x[4] or '') < b for x in known):
+                    continue
+                sha = next((x[2] for x in reversed(runs) if x[1] == rid), prior[-1][2] if prior else '')
+                out.append((rid, seat, 'asked_again: no decision came back', 'guardian', iso(t), sha))
+    return [x for x in out if (x[1], x[4]) not in seen]
+
+GUARD_MATCH_FROM = '2026-10-21'
+
+def decisions_csv(book, misses=(), C=None, stepped=None):
+    import csv
+    import io
+    f = io.StringIO()
+    w = csv.DictWriter(f, COLS, lineterminator='\n')
+    w.writeheader()
+    w.writerows(decision_rows(book, misses, C, stepped))
+    return f.getvalue()
+
+def vs_spx(m, spy, start=100000.0):
+    hm = dict(zip((m or {}).get('dates') or [], (m or {}).get('history') or []))
+    hs = dict(zip((spy or {}).get('dates') or [], (spy or {}).get('history') or []))
+    ds = sorted(set(hm) & set(hs))
+    if not ds:
+        return None
+    j = m.get('joined')
+    pre_m = [d for d in sorted(hm) if j and d < j]
+    pre_s = [d for d in sorted(hs) if j and d < j]
+    bm = hm[pre_m[-1]] if pre_m else start
+    bs = hs[pre_s[-1]] if pre_s else start
+    if (j and ds[-1] < j) or ds[-1] != max(hm):
+        return None
+    return round((hm[ds[-1]] / bm - hs[ds[-1]] / bs) * 100, 2) if bm and bs else None
+
+def overtakes_calc(lg, eps=1e-4, start=100000.0):
+    acc = {k: m for k, m in lg.items() if not k.startswith('_')}
+    vals = {k: dict(zip(m.get('dates') or [], m.get('history') or [])) for k, m in acc.items()}
+    dates = sorted({d for v in vals.values() for d in v})
+    state, out = {}, []
+    for d in dates:
+        here = sorted(k for k, v in vals.items() if d in v and (not acc[k].get('joined') or acc[k]['joined'] <= d))
+        for a_i, x in enumerate(here):
+            for y in here[a_i + 1:]:
+                vx, vy = vals[x][d], vals[y][d]
+                e = eps * max(abs(vx), abs(vy), start)
+                side = 1 if vx - vy > e else -1 if vx - vy < -e else 0
+                if not side:
+                    continue
+                was = state.get((x, y))
+                if was is not None and was != side:
+                    who, whom = (x, y) if side > 0 else (y, x)
+                    out.append({'id': f'{d}:{who}>{whom}', 'date': d, 'who': who, 'whom': whom, 'value': vals[who][d], 'value_whom': vals[whom][d]})
+                state[(x, y)] = side
+    return sorted(out, key=lambda e: (e['date'], e['value']), reverse=True)
+
+JOURNAL = 'arena-overtakes.json'
+
+def journal_path(issues_dir):
+    try:
+        from engine import council as C
+    except ImportError:
+        import council as C
+    return C, os.path.join(C.root(issues_dir), JOURNAL)
+
+def overtakes(lg, eps=1e-4, start=100000.0, issues_dir=None, league='main'):
+    calc = overtakes_calc(lg, eps, start)
+    if issues_dir is None:
+        return calc
+    C, path = journal_path(issues_dir)
+    j = C.read_json(path, {}) or {}
+    if not j and os.path.exists(path):
+        return calc
+    cur = j.get(league) if isinstance(j.get(league), dict) else None
+    seen = max((d for m in lg.values() if isinstance(m, dict) for d in (m.get('dates') or [])), default='')
+    if cur is None:
+        cur = {'upto': seen, 'events': calc}
+    else:
+        have = {e['id'] for e in cur.get('events') or []}
+        upto = cur.get('upto') or ''
+        fresh = [e for e in calc if e['date'] > upto and e['id'] not in have]
+        if not fresh and seen <= upto:
+            return sorted(cur.get('events') or [], key=lambda e: (e['date'], e['value']), reverse=True)
+        cur = {'upto': max(upto, seen), 'events': (cur.get('events') or []) + fresh}
+    j[league] = cur
+    C.write_json(path, j)
+    return sorted(cur['events'], key=lambda e: (e['date'], e['value']), reverse=True)
+
+def overtakes_csv(main, pro, issues_dir=None):
+    import csv
+    import io
+    f = io.StringIO()
+    w = csv.writer(f, lineterminator='\n')
+    w.writerow(['id', 'league', 'session', 'who', 'whom', 'value_usd', 'value_whom_usd'])
+    for league, lg in (('main', main), ('pro', pro)):
+        for e in overtakes(lg or {}, issues_dir=issues_dir, league=league):
+            w.writerow([f'{league}:{e["id"]}', league, e['date'], e['who'], e['whom'], round(e['value'], 2), round(e['value_whom'], 2)])
+    return f.getvalue()
+
+def day_facts(lg, d, issues_dir=None, league='main'):
+    rets = {}
+    for k, m in lg.items():
+        ds, hs = m.get('dates') or [], m.get('history') or []
+        if k.startswith('_') or d not in ds:
+            continue
+        i = ds.index(d)
+        if i and hs[i - 1] and (not m.get('joined') or m['joined'] < d):
+            rets[k] = round((hs[i] / hs[i - 1] - 1) * 100, 2)
+    if len(rets) < 2:
+        return None
+    best, worst = max(rets, key=lambda k: (rets[k], k)), min(rets, key=lambda k: (rets[k], k))
+    return {'best': (best, rets[best]), 'worst': (worst, rets[worst]), 'passed': [e for e in overtakes(lg, issues_dir=issues_dir, league=league) if e['date'] == d]}
+
+READERS_URL = 'https://polyhelper-trends-votes.vadymchernets.workers.dev/pf/median'
+READERS_OF = None
+READERS_MIN = 10
+_readers_memo = {}
+
+def readers_weights(t_open, a, live=True):
+    if READERS_OF is None and not live:
+        return None
+    if t_open not in _readers_memo:
+        try:
+            if READERS_OF is not None:
+                got = READERS_OF(t_open)
+            else:
+                import json
+                import urllib.request
+                with urllib.request.urlopen(f'{READERS_URL}?before={int(t_open) * 1000}', timeout=8) as r:
+                    got = json.loads(r.read().decode('utf-8'))
+        except Exception:
+            got = None
+        _readers_memo[t_open] = got
+    got = _readers_memo[t_open] or {}
+    if int(got.get('n') or 0) < READERS_MIN:
+        return None
+    return readers_rules(got.get('median') or {}, a)
+
+def readers_rules(median, a):
+    codes = set(a.get('instruments') or {})
+    cap, mn = float(a.get('cap', 0.25)), float(a.get('min', 0.05))
+    w = {c: min(float(x) / 100, cap) for c, x in median.items() if c in codes and float(x) / 100 >= mn - 1e-9}
+    tot = sum(w.values())
+    if tot > 1:
+        w = {c: x / tot for c, x in w.items()}
+        w = {c: x for c, x in w.items() if x >= mn - 1e-9}
+    return {c: round(x, 6) for c, x in w.items()}
+
+def accounts_csv(AR, issues_dir):
+    st = AR.C.read_json(AR.arena_path(issues_dir), {}) or {}
+    rows = ['session,account,value_usd,cash_share,fees_usd,rules,weights_json,vs_sp500']
+    books = st.get('books') or {}
+    try:
+        start = float((AR.C.cfg().get('arena') or {}).get('start_usd', 100000))
+    except Exception:
+        start = 100000.0
+    spy = {h[0]: h[1] for h in (books.get('_spy') or {}).get('history') or []}
+    for seat, b in sorted(books.items()):
+        hx = b.get('hist_x') or {}
+        hist = b.get('history') or []
+        first = hist[0][0] if hist else None
+        pre = [spy[d] for d in sorted(spy) if first and d < first]
+        base_s = pre[-1] if pre else start
+        for d, v, cash in hist:
+            fees, w = hx.get(d) or ['', None]
+            vs = round((float(v) / start - spy[d] / base_s) * 100, 3) if d in spy and base_s and seat != '_spy' and isinstance(v, (int, float)) and v == v else ('0' if seat == '_spy' else '')
+            rows.append(f'{d},{seat},{v},{cash},{fees},{(st.get("rules_x") or {}).get(d, "arena-2")},'
+                        + ('"' + json.dumps(w).replace('"', '""') + '"' if w is not None else '') + f',{vs}')
+    rows += [r_ + ',' for r_ in f12_safe('accounts_rows', issues_dir, default=[])]
+    rows_ = rows
+    rows = rows_
+    return '\n'.join(rows) + '\n'
+
+def f12_mod():
+    try:
+        from engine import council_arena_f12 as F12
+    except ImportError:
+        import council_arena_f12 as F12
+    return F12
+
+def f12_safe(name, *args, default=None):
+    try:
+        return getattr(f12_mod(), name)(*args)
+    except Exception as e:
+        try:
+            from engine.council_base import log
+        except ImportError:
+            from council_base import log
+        try:
+            log(f'12 фондов: {name}: {type(e).__name__}: {e}')
+        except Exception:
+            pass
+        return default
+
+def prices_json(AR, issues_dir):
+    st = AR.C.read_json(AR.arena_path(issues_dir), {}) or {}
+    out = []
+    for d in st.get('sessions') or []:
+        sd = datetime.date.fromisoformat(d)
+        t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=AR.C.zone()).timestamp() * 1000)
+        vals = {k: v for k, b in (st.get('books') or {}).items() for dd, v, _ in (b.get('history') or []) if dd == d
+                and (not k.startswith('_') or k in ('_council', '_equal'))}
+        out.append({'d': d, 'open': t_open, 'rate': (st.get('rates') or {}).get(d, 0.0), 'px': (st.get('px') or {}).get(d) or {}, 'v': vals})
+    names = {k: v for k, v in (st.get('names') or {}).items()}
+    return {'start': float(AR.A().get('start_usd', 100000)), 'cost': float(AR.A().get('cost', 0.001)), 'rules': AR.RULES, 'sessions': out, 'names': names,
+            'corp': AR.corp_json(out[0]['d'] if out else None), 'pay_lag': AR.PAY_LAG,
+            **({'f12': f12_px} if (f12_px := f12_safe('prices', issues_dir)) else {})}
+
+CODE = ('council_arena.py', 'council_arena_more.py', 'council_arena_audit.py', 'council_arena_feed.py', 'council_arena_corp.py',
+        'council_arena_words.py', 'council_arena_pro.py', 'council_arena_f12.py', 'council_arena_cb.py',
+        'council_sp100.py', 'council_sp100_ask.py', 'council_talk.py', 'council_arena_modal.py',
+        'council_arena_roles.py', 'council_arena_oldver.py', 'tools/replay.py',
+        'council_arena_part2.py', 'council_arena_cb_part2.py', 'council_talk_part2.py',
+        'council_score.py', 'council_stats.py', 'council_answers.py', 'council_horizons.py', 'council_versions.py', 'council_contracts.py',
+        'council_prices.py', 'council_calibration.py', 'council_clim_window.py')
+
+def code_files(out_dir, engine_dir, arena_cfg, issues_dir=None):
+    import hashlib
+    import os
+    os.makedirs(out_dir, exist_ok=True)
+    idx = {}
+    for f in CODE:
+        src = os.path.join(engine_dir, f)
+        if not os.path.isfile(src):
+            continue
+        b = open(src, 'rb').read()
+        if f.endswith('.py'):
+            try:
+                from engine import council_public as PUB
+            except ImportError:
+                import council_public as PUB
+            txt = b.decode('utf-8')
+            pub = PUB.strip_py_source(txt)
+            b = pub.encode('utf-8') if PUB.same_code(txt, pub) else b
+        open(os.path.join(out_dir, 'arena-code-' + f.replace('/', '-') + '.txt'), 'wb').write(b)
+        idx[f] = hashlib.sha256(b).hexdigest()
+    pub_cfg = dict(arena_cfg or {})
+    if 'why' in pub_cfg:
+        pub_cfg['why'] = 'AI portfolio league: the same $100,000, the same data, different decisions; the models give weights once a week, not actions that would need interpreting'
+    if 'retired_why' in pub_cfg:
+        pub_cfg['retired_why'] = 'VIX is an indicator that cannot be bought directly; VIXY is sold at the rebalance (arena-2)'
+    cfg = json.dumps(pub_cfg, ensure_ascii=False, indent=1, sort_keys=True).encode('utf-8')
+    open(os.path.join(out_dir, 'arena-code-settings.json'), 'wb').write(cfg)
+    idx['arena-code-settings.json'] = hashlib.sha256(cfg).hexdigest()
+    open(os.path.join(out_dir, 'arena-code.json'), 'w', encoding='utf-8').write(json.dumps(
+        {'license': 'CC BY 4.0', 'what': 'the AI Portfolio League engine: the answer check, the books, the costs, the yardsticks, the audit',
+         'files': idx}, indent=1))
+    try:
+        try:
+            from engine import council_arena_cb as CB
+        except ImportError:
+            import council_arena_cb as CB
+        CB.open_files(out_dir)
+    except Exception as e:
+        import sys
+        print(f'без поиска: данные: {type(e).__name__}: {e}', file=sys.stderr)
+    try:
+        try:
+            from engine import council_follow as FO
+        except ImportError:
+            import council_follow as FO
+        FO.write(out_dir) if issues_dir is None else FO.write(out_dir, issues_dir)
+    except Exception as e:
+        import sys
+        print(f'следуй за Советом: {type(e).__name__}: {e}', file=sys.stderr)
+    try:
+        try:
+            from engine import council_sp100 as SP
+        except ImportError:
+            import council_sp100 as SP
+        SP.open_files(out_dir)
+    except Exception as e:
+        import sys
+        print(f'акции S&P 100: данные: {type(e).__name__}: {e}', file=sys.stderr)
+    return idx
+
+def vs_equal(m, eqb, start=100000.0):
+    if not eqb or not m.get('history'):
+        return None
+    eq_hist = dict(zip(eqb.get('dates') or [], eqb.get('history') or []))
+    if m.get('joined'):
+        d0 = next((d for d in m.get('dates') or [] if d >= m['joined']), None)
+        if not d0 or d0 not in eq_hist:
+            return None
+        i0 = (m.get('dates') or []).index(d0)
+        d_b = (m.get('dates') or [])[i0 - 1] if i0 else None
+        base_m = m['history'][i0 - 1] if i0 else start
+        base_e = eq_hist.get(d_b) if d_b else start
+        if not base_e:
+            return None
+        mine = (m['history'][-1] / base_m - 1) * 100
+        eq = (eqb['history'][-1] / base_e - 1) * 100
+    else:
+        mine, eq = m['ret_pct'], eqb['ret_pct']
+    return round(mine - eq, 2)

@@ -1,0 +1,536 @@
+{
+ "version": "arena-3",
+ "pro_version": "pro-1",
+ "main_metric": {
+  "ranks_by": "Brier on every scored cell of the one event: the event is «the move > 0» from the reference price, a move inside the draw band counts by its sign too (up if > 0, else down; the field `pall` of the score line = [prob_up, 1 if the move > 0]), the lower the better; the first session counted this way is 2026-10-21, the days before stand as published",
+  "ranks_by_from": "2026-10-21",
+  "ranks_by_history": [
+   {
+    "until": "2026-10-21",
+    "text": "Brier on every scored cell of the one event (a draw counts as down, the field `pall` of the score line), the lower the better; the first session counted this way is 2026-10-21, the days before stand as published",
+    "note": "the wording, not the count: from its first session pall has recorded the sign of the move (1 if move > 0); «a draw counts as down» did not describe it for a small positive move inside the draw band"
+   }
+  ],
+  "metric": "brier_all_rows",
+  "in": "api/v1/council-stats.json -> brier.seats[*].brier_main",
+  "paired_losses_file": "api/v1/council-pairs.csv",
+  "paired_losses_json": "api/v1/council-pairs.json",
+  "pair_intervals": "api/v1/council-stats.json -> pairs (95%, by whole sessions, null under 5 sessions; `distinguishable` only when the interval does not touch 0)",
+  "window_from": "2026-10-21",
+  "window": {
+   "kind": "cumulative",
+   "from_session": "the first scored session of the book",
+   "to_session": "the last scored session",
+   "rule": "the metric is the mean over every scored cell of every scored session to date - no rolling cut, no sessions left out; the sample (sessions, cells) stands beside each number; the window of a ranking is the sessions up to its date"
+  }
+ },
+ "history": [
+  {
+   "version": "arena-1",
+   "from": "2026-10-18",
+   "before_league": true,
+   "what": "the first rules: long-only weights 5–25%, the rest cash at the T-bill, 0.1% on what changes, the first price of 09:30–09:45 ET; VIX traded through VIXY"
+  },
+  {
+   "version": "arena-2",
+   "from": "2026-10-19",
+   "what": "«hold» is a decision (no trade, no cost); each model sees its own account only; VIX is an indicator, sold through VIXY at the rebalance; a decision any day"
+  },
+  {
+   "version": "arena-3",
+   "from": "2026-10-20",
+   "first_sealed": "2026-10-19T21:40:14Z",
+   "first_sealed_why": "the first decisions under arena-3 (Kimi, Wenxin) were sealed on 2026-10-19 evening and trade from the session of 2026-10-20; the decisions sealed earlier on 2026-10-19 are arena-2's (each decision carries its own `rules`)",
+   "what": "the weight of a position is its share of the capital with the dividends still to come (from the session of 2026-10-20, so no arena-3 decision met the older rule); a fund names its market (SPY = S&P 500); the mandate field; cash_pct + positions = 100 within 0.5; repeated weights set back a drift of 2 p.p. or more; added 2026-10-19 evening, both leagues (Pro too): the league guardian — a model with no accepted decision this week in a league is asked again hourly 07:00–21:00 ET, at most 5 times a day, for that league only; added 2026-10-19 night: every decision carries its `trigger` (why it was made: scheduled:<run>, weekly_review, retry, guardian, event:<what>@<day>T<time> ET) in the book and in arena-decisions.csv; a decision made after an event of the day (FOMC 14:00 ET…) trades at the next open as any other — the round that asks for it inside the day is off until switched on"
+  }
+ ],
+ "yardsticks_history": [
+  {
+   "league": "pro",
+   "account": "_bear",
+   "from": "2026-10-19",
+   "what": "the S&P 500 short with the whole capital, once, then held"
+  },
+  {
+   "league": "pro",
+   "account": "_spy",
+   "from": "2026-10-20",
+   "what": "the S&P 500 bought once with the whole capital, then held; opened with that session, no past session recounted (the models' rules stay pro-1)"
+  },
+  {
+   "league": "main",
+   "account": "_f12:<model>",
+   "version": "f12-1",
+   "from": "2026-10-20",
+   "what": "each model's shadow in the 12 funds (SOXX, TLT, IBIT for SOXQ, IEF, BTC-USD; the rest as the league): its own executed weights the same session, those funds' own first-minute and close prices, their dividends and splits, the same cost and T-bill; opens at its first open with what the model holds at that open (its own account valued there — the base of the gap), its own $100,000, no past session recounted; not a participant"
+  },
+  {
+   "league": "pro",
+   "account": "_f12p:<model>",
+   "version": "f12p-1",
+   "from": "2026-10-20",
+   "what": "each model's Pro-league shadow in the 12 funds: its own executed SIGNED weights (VIX as VIXY, long and short), those funds' own prices, dividends (a short owes them) and splits, the Pro league's own loan, borrow and margin; opens at its first open with what the model holds in the Pro league at that open, its own $100,000, no past session recounted; no new question to the models; not a participant"
+  },
+  {
+   "league": "main",
+   "account": "_ver:<model>:<n>",
+   "version": "ver-2",
+   "from": "2026-10-21",
+   "what": "a model's earlier version, while it can still be reached (its command line with the model flag, or its website with that model chosen), is asked the same question of each issue as the new version; its answer is sealed in the book as `portfolio_oldver` (no run_id, never a decision of the league) and its own account _ver:<model>:<n> trades it at the first open after the line; between its answers the account holds; the new version's account and the model's own account are unchanged; not a participant"
+  }
+ ],
+ "license": "CC BY 4.0",
+ "assets": {
+  "SPX": {
+   "trades_as": "SPY"
+  },
+  "NDX": {
+   "trades_as": "QQQ"
+  },
+  "DJI": {
+   "trades_as": "DIA"
+  },
+  "SOX": {
+   "trades_as": "SOXQ"
+  },
+  "US10Y": {
+   "trades_as": "IEF"
+  },
+  "DXY": {
+   "trades_as": "UUP"
+  },
+  "GOLD": {
+   "trades_as": "GLD"
+  },
+  "WTI": {
+   "trades_as": "USO"
+  },
+  "BRENT": {
+   "trades_as": "BNO"
+  },
+  "COPPER": {
+   "trades_as": "CPER"
+  },
+  "BTC": {
+   "trades_as": "BTC-USD"
+  }
+ },
+ "indicators_only": [
+  "VIX"
+ ],
+ "prices": "Yahoo Finance chart API: the first minute bar price of 09:30–09:45 ET for the execution, the close for the value",
+ "seal": "every answer line is sealed in the hash-chained book (council-book.jsonl) at the minute it is booked",
+ "read_later": "an answer read from its saved page after its run carries `reader` (how the page was read: `code` or `ai` — an AI reader with no tools whose values must be the page's own; `reader_model` names it), `source` and `source_sha256` (the page and its hash) and `source_at` (the page's file time, for information); it counts from the time of the `raw_page` line that sealed the same hash with the run, otherwise from the minute it is booked (`at`), with its own reference price",
+ "execution": "a decision trades at the first open after its seal; a missing price — the next open, the positions hold",
+ "cost": 0.001,
+ "frequency": "a decision any day; a full review on the week's first session",
+ "limits": {
+  "min": 0.05,
+  "cap": 0.25,
+  "sum_100_within_pct": 0.5,
+  "shorts": false,
+  "leverage": false,
+  "drift_reset_pp": 2.0
+ },
+ "cash": "earns the 13-week T-bill (^IRX) by calendar days / 360",
+ "missing_answer": "no decision: the positions stay unchanged, no trade, no cost",
+ "refused": "a decision that does not pass the check leaves the positions unchanged until an accepted decision; the model is asked again as `asked_again` says",
+ "asked_again": "from 2026-10-19 evening (arena-3 and the Pro league's pro-1 alike): a model with no accepted decision this week in a league (and no positions there) is asked again each hour, 07:00–21:00 ET, at most 5 times a day: a decision that did not pass is asked once more with the check's own reasons, otherwise the week's question for the missing league only — the other league's accepted decision stands; each try is sealed with its question's hash",
+ "pro_league": {
+  "version": "pro-1",
+  "refused": "as the main league's `refused`",
+  "asked_again": "as `asked_again` (from 2026-10-19 evening)",
+  "weights_of": "the equity as the account's value counts it — cash + positions + the dividends due (a short's owed, a long's to come): the rebalance and the drift check alike, from the session of 2026-10-20; no past session recounted (no Pro account held a dividend due before it)",
+  "weights_of_from": "2026-10-20"
+ },
+ "weights_of": {
+  "rule": "the main league, the «12 funds» shadows, the S&P 100 league and Closed Book (long only): the weight of a position is its share of the capital as the value counts it — cash + positions + the dividends still to come (`div_due`); the rebalance asks for that share, the cash pays for it (no loan: a share the cash cannot cover waits in cash until the next trade)",
+  "from": "2026-10-20",
+  "past": "no session before it recounted (no account held a dividend to come before it); the rules version stays arena-3 — the models' decisions are the same, only the execution changes (as the Pro league's `weights_of`)"
+ },
+ "split_base": {
+  "rule": "each session is counted in its own units: a price of a session read after a later split (a feed gives such a series already divided by the ratio) is multiplied back by that ratio, so the units and the prices of the session are on one base; the split itself changes the units on its own day; the main league, its shadows, the Pro league, the «12 funds» and the S&P 100",
+  "from": "2026-10-20",
+  "past": "no session before it recounted"
+ },
+ "admitted": {
+  "rule": "a closed or reversed losing side counts as admitted when the decision's «why» says the error happened («I was wrong», «my mistake»); a condition or a plan («I would reverse my view if …») is not an admission",
+  "from": "2026-10-20",
+  "past": "no line before it recounted"
+ },
+ "noise_rolls": {
+  "rule": "the draw threshold of futures markets (WTI, BRENT, GOLD, COPPER) leaves out a session's return that holds a change of contract the engine has recorded (hourly series against the contracts' own), and the minute moves across its hour — a roll is a jump between two contracts, not a move of the market",
+  "from": "2026-10-20",
+  "past": "thresholds before it stay as published; changes of contract before the record began (earlier contracts are not given by the feed) are not known"
+ },
+ "new_model_version": "the account goes on, the change is marked with its date; the result since the version is shown apart",
+ "formulas": {
+  "return": "value / 100000 − 1",
+  "max_drawdown": "the deepest fall from a peak of the daily values",
+  "return_per_risk": "the annual mean daily return over the T-bill / the annual volatility, from 20 sessions (Sharpe)",
+  "sortino": "the annual mean daily return over the T-bill / the annual downside deviation, from 20 sessions",
+  "sharpe_exact": {
+   "from": "2026-10-21",
+   "past": "the numbers published before it were counted by this same formula",
+   "daily_return": "r_t = V_t / V_(t-1) - 1; V_0 = $100,000 (the account's start), then each close",
+   "excess_return": "x_t = r_t - rate_t * days_t / 360; rate_t = the 13-week T-bill (^IRX) as a fraction at the close of t, days_t = calendar days since the previous close (1 for the first)",
+   "annual_volatility": "sigma = stdev_sample(r_t) * sqrt(252); the sample deviation (n - 1) of the returns r_t, not of x_t",
+   "sharpe": "mean(x_t) * 252 / sigma; none under 20 sessions, none when sigma < 1%",
+   "downside_deviation": "d = sqrt(sum(min(0, x_t)^2) / N), N = all sessions (the target is the T-bill: a day below it counts, a day above it counts as 0)",
+   "sortino": "mean(x_t) * 252 / (d * sqrt(252)); none under 20 sessions or d = 0; an account that joined late starts from its first own day (the day before the joining is the base)",
+   "rounding": "2 decimals"
+  },
+  "vs_sp500": "the account's return minus the S&P 500 account's over the same dates, from the close before its first day; empty for the f12 shadow accounts",
+  "regret": "against every market alike: the choice of markets (its markets alike, all in − every market alike) + the cash (its markets alike at its cash level − all in) + the sizes (its weights − its markets alike); its costs (itself − itself without costs) apart; «all in» is its markets alike up to the cap each (with 3 or fewer markets the rest stays cash)",
+  "decision_money": "the market money of each position a decision set, from the close before it is executed until the close before the next one (the night before its open included) — for confidence and hindsight on sizes"
+ },
+ "us10y_vix": {
+  "from": "2026-10-21",
+  "rule": "One reading for US10Y and VIX everywhere: the 1d call (buy_strong, buy_dips, hold, trim, sell) is a bet on the INDICATOR itself - buy = the yield (the VIX) rises, trim/sell = it falls. The Council account holds that bet as the inverse of IEF (yield up) or IEF (yield down), VIXY (VIX up) or SVXY (VIX down). The portfolio leagues ask another question: the model picks FUNDS. US10Y there is IEF, held long only, and IEF rises when the yield FALLS, so a long US10Y weight is the opposite of «buy = the yield rises»; the ordinary league cannot hold VIX, the Pro league trades it as VIXY (up with the VIX). A league weight is never read as the 1d call on the yield, and the 1d call is never scored as a weight."
+ },
+ "question": {
+  "template": "\nPORTFOLIO LEAGUE. Not the weekly review day: change your portfolio only if something important happened since your last decision — otherwise answer \"hold\": true (no trade, no cost). You manage your own account of simulated money (every model started with $100,000, the same data). Spread it between cash and long positions in these traded instruments: SPX = SPY, NDX = QQQ, DJI = DIA, SOX = SOXQ, US10Y = IEF, DXY = UUP, GOLD = GLD, WTI = USO, BRENT = BNO, COPPER = CPER, BTC = BTC-USD. Here US10Y is the 10-year Treasury BOND fund (it rises when yields fall) — holding it is not the same as your 1d call on the yield; WTI, BRENT, COPPER and DXY are funds that hold futures (USO, BNO, CPER, UUP): over weeks they can drift from the spot price as the contracts roll; VIX is an indicator only and cannot be held. Rules: no shorts, no leverage, each position 5–25% of the account, cash_pct + the positions = 100 — or \"hold\": true, and your positions stay as they are (no trade, no cost). A decision trades at the first open after it is sealed — here the 2026-10-21 open if you answer before 09:30 ET, else the next session's (the first price of 09:30–09:45 ET, 0.1% on what changes); the units then stay until you change them; the program turns your weights into trades and publishes every trade. A decision that breaks the rules is refused and your positions hold. Say why, the main risk and what would make you revise it. Aim: the best return for the risk; the account runs on, 6-month seasons are slices of it.\n<the accounts table of the day>{{OWN}}\nPRO LEAGUE (a second account of yours, $100,000 at the start): signed weights — positive long, negative short — in the same instruments and VIX (traded as VIXY), each 5–30% of your equity, the sum of their sizes 100–200% (fully invested, leverage up to 2×; no sitting in cash). Costs: 0.1% of what changes, the short borrow 1% a year, the borrowed cash at the T-bill + 1%. Margin: under 25% equity to the gross, every position is cut back to 2×; at zero equity the account is closed for good. Same timing as above; \"hold\": true keeps it as it is.\n",
+  "schema": "{\"portfolio\": {\"hold\": <true to keep your positions as they are | false>, \"cash_pct\": <0-100>, \"positions\": [{\"asset\": \"<CODE>\", \"weight_pct\": <5-25>, \"confidence\": <0-100>}], \"why\": \"<what you change and why, 1-2 sentences>\", \"risk\": \"<the main risk, 1 sentence>\", \"revise_if\": \"<what would make you change it, 1 sentence>\", \"mandate\": \"<your standing mandate in the weekly review: horizon, risk, how you pick and size, your stop and exit — 1-2 sentences>\"},\n \"pro_portfolio\": {\"hold\": <true | false>, \"positions\": [{\"asset\": \"<CODE or VIX>\", \"weight_pct\": <-30…-5 short | 5…30 long>}], \"why\": \"<1-2 sentences>\", \"risk\": \"<1 sentence>\", \"revise_if\": \"<1 sentence>\"}}",
+  "history": [
+   [
+    "2026-10-20",
+    "f00f4ca1f6c40606e6b700236469b4781298ceca62ab38ec52c10749e35b0903"
+   ]
+  ],
+  "template_sha256": "f00f4ca1f6c40606e6b700236469b4781298ceca62ab38ec52c10749e35b0903"
+ },
+ "code": "api/v1/arena-code.json",
+ "replay": "anyone can recount every account of the ordinary league from the open files — api/v1/arena-code-tools-replay.py.txt (save as replay.py; `python3 replay.py https://trends.polyhelper.ai/api/v1/`) recounts the values, cash shares, fees and weights of arena-accounts.csv from arena-trades.csv and arena-prices.json to the cent (rounding of the published units apart) and lists any difference. The tolerance: a value that differs by at most $0.01 is «exact»; a larger difference is still «rounding» only up to $0.01 + $0.005 for each trade the account has made so far, and the fees (fees_usd) by $0.005 more (the published units are rounded: a trade of any size carries up to half a cent of that), and the tool reports the two apart; more than that is «a difference» and the tool exits with 1. The cent can be changed with `--tol`",
+ "f12": {
+  "version": "f12-1",
+  "from": "2026-10-20",
+  "accounts": "_f12:<model id>",
+  "funds": {
+   "SPX": "SPY",
+   "NDX": "QQQ",
+   "DJI": "DIA",
+   "SOX": "SOXX",
+   "US10Y": "TLT",
+   "DXY": "UUP",
+   "VIX": "VIXY",
+   "GOLD": "GLD",
+   "WTI": "USO",
+   "BRENT": "BNO",
+   "COPPER": "CPER",
+   "BTC": "IBIT"
+  },
+  "differs": {
+   "SOX": [
+    "SOXQ",
+    "SOXX"
+   ],
+   "US10Y": [
+    "IEF",
+    "TLT"
+   ],
+   "BTC": [
+    "BTC-USD",
+    "IBIT"
+   ]
+  },
+  "source": "the league rules: twelve markets as twelve funds: SPY, QQQ, DIA, SOXX, TLT, UUP, VIXY, GLD, USO, BNO, CPER, IBIT",
+  "fields": {
+   "arena-accounts.csv weights_json": "the funds held (SPY, SOXX, TLT, IBIT …) as shares of the value at the close",
+   "arena-trades.csv instrument": "the fund; the market it stands for in the trade's `market` (the state and the book line)",
+   "decision_run, model": "the model's decision whose weights the trade executes (the league's own trade of it)",
+   "gap_pp": "the shadow's return minus the model's own over the same span: both from the open of the shadow's first session (the model's own account valued at that open's execution prices); entry_fee_pp — the shadow's cost of opening"
+  },
+  "never_held": {
+   "VIXY": "the shadow follows the main league's own weights, where VIX is an indicator (arena-2), so VIXY is not held here; VIX is traded through VIXY, long and short, in the Pro league (pro-1) — its shadow in the 12 funds is `_f12p:<model>` (f12p-1)"
+  },
+  "pro_shadow": {
+   "version": "f12p-1",
+   "from": "2026-10-20",
+   "accounts": "_f12p:<model id>",
+   "fields": {
+    "arena-accounts.csv account": "`_f12p:<model id>` — the model's own Pro-league weights (signed) held in the twelve funds",
+    "arena-trades.csv instrument": "the fund (a short is a sale of it); `system` margin / bust — a forced cut at the close",
+    "gap_pp": "the shadow's return minus the model's own Pro return over the same span: both from the open of the shadow's first session (the Pro account valued at that open's execution prices); entry_fee_pp — the shadow's cost of opening"
+   },
+   "holds_vixy": "yes — the Pro league trades VIX through VIXY, long and short, so this shadow can hold all 12 funds"
+  }
+ },
+ "closed_book": {
+  "version": "cb-1",
+  "from": "2026-10-20",
+  "history": [
+   {
+    "version": "cb-1",
+    "from": "2026-10-20",
+    "what": "the Closed Book league: the same models and portfolio rules as the daily league (long-only 5–25%, cash at the T-bill, 0.1%, the first open after the seal); told not to search — the sealed packet only (the run's snapshot, the macro context, 5 headlines with source, link, time and sha256); its own $100,000 accounts in arena-cb.json, never mixed into the daily league's table; the next day's call on the 12 markets for the experiment «the same news → less dispute?»"
+   }
+  ],
+  "accounts": "daily/council/arena-cb.json (api/v1/arena-cb-league.json); never rows of the daily league's table",
+  "start": "each model its own $100,000 from its first accepted Closed Book trade; the Closed Book Council `_council` — the mean of their weights under the same rules",
+  "packet": {
+   "what": "the run's price snapshot (its sha256), the macro context, 5 headlines of the moment (title, source, link, publication time, sha256 each; published before the packet, within 48 h, at most 2 of one source)",
+   "when": "built once when the run's daily question goes out, never rebuilt; sealed in the book (`cb_packet`) with its sha256",
+   "sources": [
+    "google-news",
+    "cnbc",
+    "cnbc-economy"
+   ]
+  },
+  "question": "after the whole issue (its seal, repeat ask, bench, digest, publish), to the models that answered the issue: the packet only, the next day's call on the 12 markets and the Closed Book portfolio; a decision that did not pass — asked once more with the check's own words; each answer sealed (`closed_book`) with the packet's and the question's sha256",
+  "search": {
+   "every model": "told in the question not to search, open links or use tools; the answer lists its `sources`",
+   "state": "each answer line carries its real search state (`search`), from evidence (from 2026-10-20): «off (verified)» — the call went without its search tools and a live probe confirmed it (Claude: --tools \"\" --strict-mcp-config, and no tool use in its own stream, checked on every call; ChatGPT's command line: no search, web_search disabled, apps/plugins/browser features off); «off (switches set, not verified live)» — Grok --disable-web-search, Kimi an agent file without WebSearch/FetchURL, MiMo an agent without websearch/webfetch and no Exa; «off (toggle clicked, state read)» / «off (state read)» — a web chat's search switch by the box read off; «not guaranteed (toggle stayed on)» / «not guaranteed (told in words)» — a built-in web search (Gemini, Meta, Perplexity…) or a switch that shows no state; «on (seen: …)» — a search tool was used",
+   "check": "a link outside the packet (its sources, its JSON, its raw text) is marked `outside` and counted in the open data — kept",
+   "day": "an «am» issue's question goes after the whole issue (~10:15 ET): its day is TODAY, already open — the question says so, the line carries `horizon` and `asked_after_open`, the experiment its time lag"
+  },
+  "switch": "engine/council-cb.json (ask, late_policy, last_start_minute) and the flag file daily/council/CB_OFF stop the question; the packet and the accounts go on",
+  "daily_league_first": "a seat with a refused daily-league decision this week (the guardian asks it) is not asked here",
+  "execution": "as the daily league: the first open after the seal, the daily league's own prices and T-bill, 0.1% on what changes",
+  "experiment": "api/v1/arena-cb-experiment.json — heat, n_eff, ρ̄ and the spread of the portfolios, Open against Closed on the same models"
+ },
+ "repeats": {
+  "version": "rep-1",
+  "from": "2026-10-18",
+  "history": [
+   {
+    "version": "rep-1",
+    "from": "2026-10-18",
+    "what": "shadow repeats: once a week after the radar, the weekly-review portfolio question asked again (3 repeats) of 3–4 seats chosen by their latest accepted answers; the answers are sealed as `portfolio_repeat` lines, never decisions: no trade, no account, no league, no guardian; the spread of a model's weights and the noise floor of the heat in api/v1/council-repeats.json"
+   }
+  ],
+  "repeats": 3,
+  "seats": "3–4",
+  "switch": "engine/council-repeats.json (`enabled`)",
+  "windows": "a repeat starts in minutes :11–:25 of an hour and ends by :40; never in :41–:54 (the repeat ask) or :54–:10 (the publish); never on the issues' mornings, beside a run, the guardian or another repeat",
+  "book": "kind `portfolio_repeat` {week_run, k, seat, portfolio, ask_sha256, own_sha256}; no run_id",
+  "numbers": "api/v1/council-repeats.json"
+ },
+ "sp100": {
+  "rules": "sp100-1",
+  "status": "v1",
+  "drafted": "2026-10-19",
+  "history": [
+   {
+    "version": "sp100-0",
+    "date": "2026-10-19",
+    "what": "the data part: the dated composition, prices and events, the count at the open; test weights only"
+   },
+   {
+    "version": "sp100-1",
+    "date": "2026-10-19",
+    "what": "the league's own question to the models once a day after the close; the answer checked (tickers of the snapshot only, at most 10 names, positions + cash = 100, a refusal says its code); executed at the next open"
+   }
+  ],
+  "universe": "S&P 100 as of the dated composition snapshot (daily/council/sp100/composition-<date>.json, sha256 kept); the snapshot in force is named in `composition_now` (its real source)",
+  "question": "once a day after the close (close + 30 min), outside the hour windows :41–:54 and :54–:10 and the issues' mornings, to the seats with a live answer in the issue (a seat without an answer keeps its positions); the list of the snapshot with its date and the last prices, the seat's own account; ≤10 names, weights as shares of the account, the rest cash; one more ask with the check's own code for an answer that did not pass",
+  "answer": {
+   "shape": "{\"sp100\": {\"hold\": bool, \"cash_pct\": 0-100, \"positions\": [{\"ticker\", \"weight_pct\"}], \"why\", \"risk\", \"revise_if\"}}",
+   "check": "tickers of the snapshot only; at most 10 names; each weight > 0; a ticker once; the weights sum to at most 100; positions + cash_pct = 100 (±1) when cash is given; a decision that breaks a rule is refused with its code and the positions hold — never repaired into another decision",
+   "codes": [
+    "not_object",
+    "positions_not_list",
+    "position_not_object",
+    "unknown:<T>",
+    "bad_weight:<T>",
+    "twice:<T>",
+    "too_many:<n>",
+    "sum_above_100:<x>",
+    "cash_mismatch:<x>"
+   ]
+  },
+  "execution": "the decision after the close; executed at the first minute of 09:30–09:45 ET of the next session; no price in the window = no trade (the next open), never the last close",
+  "cost": "the league's (arena.cost of council.json) on the traded value; cash earns the 13-week T-bill as the league",
+  "corporate": "splits (units × ratio) and dividends (ex-date right, cash after a lag) as the league (council_arena_corp)",
+  "composition": "the list is fixed at its snapshot date; a change of the index is a new snapshot — the account keeps what it holds and sells it at the next rebalance (a name that left stays priced)",
+  "book": "lines of their own kinds `sp100_decision` (every answer, accepted or refused) and `arena_sp100` (a session's values); never rows of the main league, the guardian's `decided()` or `decision_rows`",
+  "open_data": [
+   "arena-sp100-league.json",
+   "arena-sp100-accounts.csv",
+   "arena-sp100-trades.csv",
+   "arena-sp100-decisions.csv"
+  ],
+  "switch": "engine/council-sp100.json (`enabled`; never council.json)",
+  "switch_on": true,
+  "composition_now": {
+   "source": "wikipedia",
+   "source_note": "Wikipedia table of the index (secondary source); its date is the page's own \"as of\" template",
+   "asof": "2026-09-21",
+   "asof_known": true,
+   "n": 101,
+   "sha256": "14fca889560c5bc87e40a956097a172492b5ebb5ad691dcc67fc146bfedd26be",
+   "raw_file": "source-wikipedia-2026-09-21-14fca889560c.json",
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=S%26P_100&prop=wikitext&format=json&formatversion=2"
+  }
+ },
+ "council_talk": {
+  "version": "talk-1",
+  "from": "2026-10-18",
+  "enabled": true,
+  "history": [
+   {
+    "version": "talk-1",
+    "from": "2026-10-18",
+    "what": "the Council after the discussion and the court over the portfolios: once a week after the radar, a chair by rotation reads every sealed portfolio under letters and writes the Council's portfolio and 2–3 critiques with a checkable consequence; each criticised model answers once; book lines `council_talk` and `council_court`, no run_id; shadows _council_talk, _talk_keep:, _talk_heed:, _talk_court:; checks in api/v1/council-talk.json"
+   }
+  ],
+  "chair": "one seat by rotation: the roster's seats, US and CN in turn; the week number since 2026-10-18 picks the first; a seat with no accepted answer in the last 3 runs is passed over; if the chair gives no answer, the next launch goes to the next seat (2 tries)",
+  "blind": "the portfolios under letters, shuffled by the week's hash; the names never shown; the chair's own among them",
+  "critiques": "2–3: letter, market, why risky, the weight instead (0 or 5–25%), the direction of the fund's price over the next 5 sessions",
+  "court": "each criticised model, once: accept / partly / reject per critique and the portfolio it would hold after the court (or hold); not a decision of its account",
+  "shadows": {
+   "_council_talk": "the chair's portfolio, at the first open after its line",
+   "_talk_keep:<model>": "its sealed weights as they were",
+   "_talk_heed:<model>": "the same with the critiques' weights put in (the rest scaled to fit, under 5% — cash)",
+   "_talk_court:<model>": "what it would hold after the court, at the first open after its answer",
+   "start": "each fresh with $100 000 on its own first day; never a row of the table"
+  },
+  "windows": "a phase starts in minutes :11–:25 of an hour and ends by :40; never in :41–:54 (the repeat ask) or :54–:10 (the publish); never on the issues' mornings, beside a run, the guardian, a repeat, an intraday round, the S&P 100 round or another talk launch",
+  "published": "a chair's or a court's line reaches the open data with the next publish (council_stats.write, usually the morning); its shadows trade at the first open after the line",
+  "switch": "engine/council-talk.json (`enabled`)",
+  "book": "kinds `council_talk` and `council_court`; no run_id",
+  "numbers": "api/v1/council-talk.json, council-talk-critiques.csv, council-talk-court.csv"
+ },
+ "modalities": {
+  "version": "mod-1",
+  "from": "2026-10-20",
+  "history": [
+   {
+    "version": "mod-1",
+    "from": "2026-10-20",
+    "what": "two modalities of one model: after an issue, the same question word for word asked of 2–3 models in their other way (the website against the command line, both at their maximum); the answer sealed as `portfolio_mod2`, never a decision of the league; two shadow accounts per model (_mod2:<model>:web, _mod2:<model>:cli) trade both answers at the same open; the numbers in api/v1/arena-modalities.json"
+   }
+  ],
+  "seats": [
+   "chatgpt",
+   "claude",
+   "grok",
+   "kimi",
+   "mimo"
+  ],
+  "seats_max": 3,
+  "not_taken": {
+   "gemini": "its web is Gemini 4 Argon, its command line Gemini 3.8 Flash — two models, not two modes of one"
+  },
+  "switch": "engine/council-modal.json (`enabled`)",
+  "windows": "a round starts in minutes :11–:25 of an hour and ends by :40; never in :41–:54 (the repeat ask) or :54–:10 (the publish); never on the issues' mornings, beside a run, the guardian, a repeat, the talk, the S&P 100 or the intraday round",
+  "limits": "a seat whose main-league decision is refused, or with no accepted answer on the way it would be asked, is passed over and keeps its positions",
+  "pairs": "a pair is counted and trades its two accounts only when both ways name the same model (the mode words aside); with another or an unnamed model the pair stays in the numbers, not counted, and both accounts keep their positions",
+  "question": "the copy of what was sent to the seat (its command line's task file, written before its answer); with none — ask.md and its own part, only when not rewritten after the answer",
+  "time": "the whole time to :40 (no other cap); a seat cut by it is written `cut` in misses.json and the round",
+  "book": "kind `portfolio_mod2` {issue_run, k, seat, portfolio, first {route, model, mode, n}, second {route, wanted, model, mode}, route_ok, same_model, ask_sha256, own_sha256}; no run_id",
+  "numbers": "api/v1/arena-modalities.json"
+ },
+ "roles": {
+  "version": "roles-1",
+  "from": "2026-10-19",
+  "history": [
+   {
+    "version": "roles-1",
+    "from": "2026-10-19",
+    "what": "the league of characters and risk modes: one system of 8 role instructions (Vanilla, Steady Eddie = conservative, YOLO = aggressive, Contrarian, Crypto Chad; Tactical, Balanced, Conviction) added to the same portfolio question of an issue for 2–3 models a week in turn; the answers sealed as `portfolio_role`, never decisions of the league; one shadow account per model and role (_role:<model>:<role>); the numbers in api/v1/arena-roles.json"
+   }
+  ],
+  "roles": {
+   "vanilla": {
+    "name": "Vanilla",
+    "sha256": "161b480f90cb47fdd92896d193bb1e015b60fc94d2d815f5b1ec08c1aa9d427f"
+   },
+   "steady": {
+    "name": "Steady Eddie (conservative)",
+    "sha256": "96083dbc8435188fc538b5d9488afadd6010384ba0ba8a7ea3872508bfbee5b8"
+   },
+   "yolo": {
+    "name": "YOLO (aggressive)",
+    "sha256": "2c1d2ca2c1b5a7a0786faf03fe67b63312423045b52a97360d6f9b78eb9c3606"
+   },
+   "contrarian": {
+    "name": "Contrarian",
+    "sha256": "6747633893905e0130ad1e9a7337ed1527817fa276937f8de0fc0519ca573470"
+   },
+   "crypto": {
+    "name": "Crypto Chad",
+    "sha256": "0424186cc8a1693ee12047a489f578f08516bee9cdde8c2be16fa4f91b83eb2d"
+   },
+   "tactical": {
+    "name": "Tactical (weekly)",
+    "sha256": "04554201f077e3f64452bcdcff38a49398dfcdd933961ca3ef6af9b39f98c3a3"
+   },
+   "balanced": {
+    "name": "Balanced (monthly)",
+    "sha256": "cca61398c93c97ede9d1c3327f156cb8e2ee8bed4c4fc3517def296323d541b2"
+   },
+   "conviction": {
+    "name": "Conviction (six months)",
+    "sha256": "f2317856bc46c30b4ccdcdee34ebd8e0a4842a2641990785fffaf3f9a2fadbf9"
+   }
+  },
+  "seats_max": 3,
+  "switch": "engine/council-roles.json (`enabled`)",
+  "cadence": "the characters and Tactical at each turn of the seat (at least a week apart); Balanced once in 28 days, Conviction once in 182 days; between, the account holds",
+  "windows": "a round starts in minutes :11–:25 of an hour and ends by :40; never in :41–:54 (the repeat ask) or :54–:10 (the publish); never on the issues' mornings, beside a run or another asker of the same seats",
+  "limits": "a seat with no accepted answer on its way, or whose main-league decision is refused (the guardian first), is passed over and keeps its positions",
+  "question": "the copy of what was sent to the seat in the issue (its command line's task file, written before its answer; with none — ask.md and its own part, only when not rewritten after the answer), the role's note before its last line",
+  "book": "kind `portfolio_role` {week, issue_run, k, seat, role, portfolio, route {wanted, got}, route_ok, model, mode, first {n}, ask_sha256, own_sha256, role_sha256, sent_sha256, hold_weights (the own account as the question showed it — what «hold» trades), hold_from}; no run_id",
+  "publish": "a role line reaches the open files with the next build of the site (council_page → council_stats.write_satellites)",
+  "numbers": "api/v1/arena-roles.json"
+ },
+ "run_id": "2026-10-21-am",
+ "weights_freeze": {
+  "from": "2026-10-21",
+  "rule": "the weights of the weighted consensus are the seats' hit rates on the earlier sessions (1d calls with a side, from 5 resolved calls, otherwise 0.5, at least 0.01), learned only after the session; weights that differ from this rule are frozen until the first session to which the changed rule applies, and that session is dated here before it is counted",
+  "seat_change": "before a seat is added or removed the paired loss of the consensus with it and without it is shown on the window after the freeze (api/v1/council-stats.json -> estimators.seat_out)",
+  "estimators": "api/v1/council-stats.json -> estimators; every event with its members and weights: api/v1/council-estimators.json",
+  "past": "no session before it recounted",
+  "sealed_estimators": {
+   "from": "2026-10-22",
+   "estimators": {
+    "consensus": "equal weights",
+    "trimmed": "from 5 forecasts in a cell the highest and the lowest are dropped (one from each end), the rest averaged equally; under 5 - the plain mean",
+    "weighted": "weight = the seat's hit rate on the earlier sessions (1d calls with a side, from 5 resolved calls; otherwise 0.5; at least 0.01), learned only after the session",
+    "usa": "equal, US-side seats",
+    "china": "equal, China-side seats",
+    "family": "one equal share per family (lab), equal inside it; from 2026-10-22"
+   },
+   "families": {
+    "chatgpt": "openai",
+    "gpt": "openai",
+    "claude": "anthropic",
+    "gemini": "google",
+    "grok": "xai",
+    "meta": "meta",
+    "llama": "meta",
+    "deepseek": "deepseek",
+    "kimi": "moonshot",
+    "mimo": "xiaomi",
+    "stepfun": "stepfun",
+    "wenxin": "baidu",
+    "ernie": "baidu",
+    "zai": "zhipu",
+    "glm": "zhipu",
+    "qwen": "alibaba",
+    "mistral": "mistral"
+   },
+   "sha256": "99ed7b076e25daf61602468f87dcf379136a1f3eabb0d6ccc386c4cb77919c65",
+   "sha256_of": "sha256 of json.dumps({from, estimators, families}, sort_keys=True, ensure_ascii=False) in UTF-8",
+   "sealed": "sealed as the dated rule `estimators_sealed` (methodology.dated_rules of the run line, from 2026-10-22, before the first send of the run); the composition of an event (who stood in it, with what weight) is in api/v1/council-estimators.json after the count; the identity ambiguity is checked after the close (identity_holds)"
+  }
+ },
+ "price_corrections": {
+  "from": "2026-10-22",
+  "what_is_a_correction": "a price of a market (the reference point `p0` or the close `p1`) that the price check accepted and the provider has since corrected; a fuller end bar that comes by itself is no such correction (it is the close_refresh line of the score rule)",
+  "how": "a price_fix is written by hand, never by the engine: one sealed line of the book {kind: correction, run_id, session, asset, price_fix: {asset, p0, p1, why}, status: corrected, rule}; `why` (the source and the reason) is required; the last line per market stands",
+  "effect": "the next scoring pass of that session takes p0 and p1 from the last price_fix of the market; the sealed lines before it are not rewritten",
+  "open_data": "the book carries the correction line itself; the score row of the market carries price_check = {status: corrected, of: the price check accepted before, correction_n: the n of the line, why}, and close_final true",
+  "past": "no session before it recounted; the score line published stays in the book, the corrected one comes after it"
+ },
+ "answer_access": {
+  "from": "2026-10-22",
+  "field": "access (in the answer lines booked from 2026-10-21 eve on — written as they come, the rule stands from this date; null = not determined; no line before it is changed)",
+  "values": {
+   "verified": "the run receipt (answers/<seat>.mode.json) shows the search switch on at the send (search.state `on`)",
+   "configured": "search is set up, but the receipt shows no switch on: built in or opened by an address (search.state `builtin`, `by-address`), or the mode names a search of a command-line seat; not checked that it was used",
+   "instruction_only": "the receipt shows no search (`off`, `missing`) or the seat has nothing but the question's own instruction"
+  },
+  "note": "even `verified` says the switch stood on, not that a source was opened; the sources of an answer are its own `sources` / links"
+ }
+}

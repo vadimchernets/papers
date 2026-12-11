@@ -1,0 +1,12 @@
+Poly A1 Trends: the books as they stood at 2026-10-21T12:30:11Z.
+Previous list: 2026-10-21/123009Z.txt sha256 9bc6c7837e445ccff22623ddc3bf87cdecdb8ca49fa5bba4e258f315b301b5b1
+Each line: a book, how many lines of it, the sha256 of those lines, the hash of its last line.
+Bytes: the file as stored (UTF-8, no BOM, nothing re-encoded or normalised); a line ends with LF (0x0A); the sha256 of N lines covers lines 1..N, each with its final LF (a CR before it stays); a last line without LF is not counted yet
+Check: head -n <lines> <book> | shasum -a 256
+daily/duels.jsonl: 127 lines, sha256 637f6d9277a0877d0c4cb24bdfc28016888230cfa5fbcf8b4b378cda9cd60240, last link f3541432e906b27b1d6c94ddd530a0645cb39dc16f5327cbe46f9baa9c7db839
+daily/forecasts.jsonl: 1143 lines, sha256 3241b4f1b97413cb27ef0e1d81bb621bf8053aa39c46e367a42b39ee066cf028
+forecastbench/book.jsonl: 18 lines, sha256 df3d7ab8170fdae3bb29cfc30732b4819c4b62278ddcc29ccc2847a583529549
+daily/council/book.jsonl: 213 lines, sha256 7b956e4622c180bcf51c4077d94a25ca7e5c303a4a2731f25c28671d188bcca4, last link 27de5672086563a0bcc987fc38dc605ca9f19cc10f63b6138fe9af6b27f5769a
+daily/council/asks.jsonl: 19 lines, sha256 21f7e971358f20a9caeb5f4261f83f2e8bbc99f1fd80d9ad7c724897ce3fa2a2, last link 18ac915f50b75e028458cfd2650802499b996a78ee0c2e5107d4b1d47d5eaed9
+daily/duels.jsonl boundary: first sealed line 8, prefix sha256 e619d691781c0dc1519d817f3f1ecec8c525e81689bdeccd4f2bf3cda6eaece0
+The lines before it were written before the seal: head -n <line - 1> <book> | shasum -a 256

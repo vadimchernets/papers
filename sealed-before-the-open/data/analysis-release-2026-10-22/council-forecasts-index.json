@@ -1,0 +1,144 @@
+{
+ "license": "CC BY 4.0",
+ "generated": "2026-10-22T03:54:44Z",
+ "limit_chars": 100000,
+ "main": {
+  "file": "council-forecasts.csv",
+  "order": "counted rows first, then the newest run first",
+  "note": "one run is counted per session; the other runs aimed at the same session are a reference calculation (not_counted), never a rejected answer. A re-sealed copy of the same answer is kept once; the older copies are in council-forecasts-copies.csv with same_as = the kept line, row_sha256 / same_as_sha256 = the hashes of the copy cells and of the kept row, same_hash = true when they are equal (the copy is the kept answer by text). One seat is one participant: its model version may change."
+ },
+ "copies": "council-forecasts-copies.csv",
+ "slices": [
+  {
+   "file": "council-forecasts-counted-1.csv",
+   "what": "only the counted rows, newest run first",
+   "rows": 115
+  },
+  {
+   "file": "council-forecasts-counted-2.csv",
+   "what": "only the counted rows, newest run first",
+   "rows": 136
+  },
+  {
+   "file": "council-forecasts-counted-3.csv",
+   "what": "only the counted rows, newest run first",
+   "rows": 45
+  },
+  {
+   "file": "council-forecasts/2026-10-21-am-1.csv",
+   "what": "run 2026-10-21-am",
+   "rows": 116
+  },
+  {
+   "file": "council-forecasts/2026-10-21-am-2.csv",
+   "what": "run 2026-10-21-am",
+   "rows": 183
+  },
+  {
+   "file": "council-forecasts/2026-10-21-am-3.csv",
+   "what": "run 2026-10-21-am",
+   "rows": 133
+  },
+  {
+   "file": "council-forecasts/2026-10-20-am-1.csv",
+   "what": "run 2026-10-20-am",
+   "rows": 161
+  },
+  {
+   "file": "council-forecasts/2026-10-20-am-2.csv",
+   "what": "run 2026-10-20-am",
+   "rows": 231
+  },
+  {
+   "file": "council-forecasts/2026-10-20-am-3.csv",
+   "what": "run 2026-10-20-am",
+   "rows": 40
+  },
+  {
+   "file": "council-forecasts/2026-10-19-am-1.csv",
+   "what": "run 2026-10-19-am",
+   "rows": 169
+  },
+  {
+   "file": "council-forecasts/2026-10-19-am-2.csv",
+   "what": "run 2026-10-19-am",
+   "rows": 167
+  },
+  {
+   "file": "council-forecasts/2026-10-18-radar-1.csv",
+   "what": "run 2026-10-18-radar",
+   "rows": 197
+  },
+  {
+   "file": "council-forecasts/2026-10-18-radar-2.csv",
+   "what": "run 2026-10-18-radar",
+   "rows": 211
+  },
+  {
+   "file": "council-forecasts/2026-10-18-radar-3.csv",
+   "what": "run 2026-10-18-radar",
+   "rows": 220
+  },
+  {
+   "file": "council-forecasts/2026-10-18-radar-4.csv",
+   "what": "run 2026-10-18-radar",
+   "rows": 44
+  },
+  {
+   "file": "council-forecasts/2026-10-17-btc-1.csv",
+   "what": "run 2026-10-17-btc",
+   "rows": 195
+  },
+  {
+   "file": "council-forecasts/2026-10-17-btc-2.csv",
+   "what": "run 2026-10-17-btc",
+   "rows": 206
+  },
+  {
+   "file": "council-forecasts/2026-10-17-btc-3.csv",
+   "what": "run 2026-10-17-btc",
+   "rows": 204
+  },
+  {
+   "file": "council-forecasts/2026-10-17-btc-4.csv",
+   "what": "run 2026-10-17-btc",
+   "rows": 205
+  },
+  {
+   "file": "council-forecasts/2026-10-17-btc-5.csv",
+   "what": "run 2026-10-17-btc",
+   "rows": 54
+  },
+  {
+   "file": "council-forecasts/2026-10-16-eve-1.csv",
+   "what": "run 2026-10-16-eve",
+   "rows": 199
+  },
+  {
+   "file": "council-forecasts/2026-10-16-eve-2.csv",
+   "what": "run 2026-10-16-eve",
+   "rows": 203
+  },
+  {
+   "file": "council-forecasts/2026-10-16-eve-3.csv",
+   "what": "run 2026-10-16-eve",
+   "rows": 204
+  },
+  {
+   "file": "council-forecasts/2026-10-16-eve-4.csv",
+   "what": "run 2026-10-16-eve",
+   "rows": 202
+  },
+  {
+   "file": "council-forecasts/2026-10-16-eve-5.csv",
+   "what": "run 2026-10-16-eve",
+   "rows": 196
+  },
+  {
+   "file": "council-forecasts/2026-10-16-eve-6.csv",
+   "what": "run 2026-10-16-eve",
+   "rows": 52
+  }
+ ],
+ "roster": "league-roster.json"
+}

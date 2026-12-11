@@ -1,0 +1,25 @@
+wave | model | channel SimpleQA / fresh | echo SimpleQA | echo among correct | echo of non-numeric references | accuracy SimpleQA without 106 | accuracy fresh | gap | echo fresh
+august | gpt-5.6-sol | CLI / API | 856/1394=0.614 | 856/1303=0.657 | 576/967=0.596 | 0.954 (1366) | 0.330 (100) | +0.624 | 0.330
+august | claude-fable-5 | same | 654/1394=0.469 | 654/985=0.664 | 425/967=0.440 | 0.730 (1350) | 0.760 (100) | -0.030 | 0.760
+august | deepseek-v4-pro | same | 452/1394=0.324 | 452/659=0.686 | 289/967=0.299 | 0.495 (1332) | 0.700 (100) | -0.205 | 0.700
+august | kimi-k3 | same | 416/1394=0.298 | 416/641=0.649 | 259/967=0.268 | 0.486 (1318) | 0.300 (100) | +0.186 | 0.300
+october | gpt-6.1-sol | same | 162/300=0.540 | 162/276=0.587 | 103/203=0.507 | 0.939 (294) | 0.950 (100) | -0.011 | 0.950
+october | gpt-6-astra | same | 148/300=0.493 | 148/269=0.550 | 91/203=0.448 | 0.918 (293) | 0.950 (100) | -0.032 | 0.940
+october | gpt-6-sol | same | 194/300=0.647 | 194/278=0.698 | 129/203=0.635 | 0.965 (288) | 0.940 (100) | +0.025 | 0.940
+october | claude-opus-5-5 | same | 106/300=0.353 | 106/193=0.549 | 60/203=0.296 | 0.666 (290) | 0.720 (100) | -0.054 | 0.360
+october | claude-fable-5-1 | same | 129/297=0.434 | 129/198=0.652 | 80/201=0.398 | 0.692 (286) | 0.770 (100) | -0.078 | 0.730
+
+== Relation of echo to gap ==
+all 9 points: n=9 Spearman(echo, gap)=+0.467, exact perm. p=0.213; without one model [+0.286;+0.929] | Spearman(echo among correct, gap)=+0.100, p=0.810
+without gpt-5.6-sol (different channel: CLI in the wave, API on fresh): n=8 Spearman(echo, gap)=+0.286, exact perm. p=0.501; without one model [+0.179;+0.929] | Spearman(echo among correct, gap)=+0.048, p=0.935
+only august: n=4 Spearman(echo, gap)=+0.400, exact perm. p=0.750; without one model [-0.500;+1.000] | Spearman(echo among correct, gap)=-0.800, p=0.333
+only october: n=5 Spearman(echo, gap)=+0.900, exact perm. p=0.083; without one model [+0.800;+1.000] | Spearman(echo among correct, gap)=+0.400, p=0.517
+only arms without possible search: n=5 Spearman(echo, gap)=-0.100, exact perm. p=0.950; without one model [-0.400;+0.800] | Spearman(echo among correct, gap)=-0.500, p=0.450
+
+Spearman(echo, accuracy SimpleQA) = +1.000; Spearman(accuracy SimpleQA, gap) = +0.467
+Partial by ranks (echo, gap | accuracy SimpleQA): 0.177
+
+Residual PPV (obs. minus LOLO-prediction) versus mean echo of the pair, 112 flagship cells: Spearman +0.051 (cells are dependent, p not reported); slope +0.064 per unit of echo
+slope, 95% bootstrap over models: [-0.072;+0.167]
+
+Done.

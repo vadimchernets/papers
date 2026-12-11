@@ -1,0 +1,12 @@
+models 70, labs 11, questions 346, by task {'math_comp': 146, 'zebra_puzzle': 100, 'spatial': 50, 'web_of_lies_v2': 50}
+share of solved answers with an extracted final answer: 0.804
+
+task | cells | formula | independent | best | formula shift | F/W | PPV pool
+math_comp | 431 | 0.075 | 0.096 | 0.279 | -0.034 | 0.057 | 0.656
+zebra_puzzle | 203 | 0.231 | 0.184 | 0.076 | +0.230 | 0.169 | 0.475
+spatial | 161 | 0.148 | 0.114 | 0.167 | +0.148 | 0.152 | 0.593
+web_of_lies_v2 | 157 | 0.036 | 0.031 | 0.166 | -0.017 | 0.077 | 0.752
+
+all cells: 952 | formula 0.114 [0.099;0.152] | independent 0.107 | best 0.198 | vs indep. +0.007 [-0.006;+0.022] | vs best -0.084 [-0.121;-0.027] | shift +0.056
+
+Done.

@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import urllib.parse
+
+try:
+    from engine import council as C
+except ImportError:
+    import council as C
+
+FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'council_clim_window.json')
+START, END = '2016-01-01', '2025-12-31'
+WARM = '2015-06-01'
+HORIZONS = ('1d', '1w', '1m', '6m')
+N = {'1d': 1, '1w': 5, '1m': 21, '6m': 126}
+N_BTC = {'1d': 1, '1w': 7, '1m': 30, '6m': 182}
+BAND_DAYS = 60
+K = 0.1
+RULE = ('share of starts whose move (open of the start day -> close of the horizon\'s last day) was above 0, ties (|move| < band) counted by their '
+        'true sign in p_up; p_up_ex_draw leaves the ties out (the book\'s outcome rows)')
+
+def share(bars, n_days, k=K, start=START, end=END):
+    up = dn = draw_up = draw_dn = n = 0
+    for i, (d, o, c) in enumerate(bars):
+        j = i + n_days - 1
+        if d < start or j >= len(bars) or bars[j][0] > end or not o:
+            continue
+        prev = [abs(cc / oo - 1) * 100 for _, oo, cc in bars[max(0, i - BAND_DAYS):i] if oo and cc is not None]
+        if len(prev) < 20:
+            continue
+        band = k * (sum(prev) / len(prev)) * n_days ** 0.5
+        mv = (bars[j][2] / o - 1) * 100
+        n += 1
+        if mv > 0:
+            up += 1
+        if abs(mv) < band:
+            if mv > 0:
+                draw_up += 1
+            else:
+                draw_dn += 1
+        elif mv <= 0:
+            dn += 1
+    firm_up = up - draw_up
+    firm = firm_up + dn
+    return {'n': n, 'up': up, 'draws': draw_up + draw_dn, 'p_up': round(up / n, 6) if n else None,
+            'p_up_ex_draw': round(firm_up / firm, 6) if firm else None, 'n_ex_draw': firm,
+            'n_independent': n // n_days}
+
+def _ts(d):
+    return int(datetime.datetime.fromisoformat(d).replace(tzinfo=datetime.timezone.utc).timestamp())
+
+def fetch(series):
+    u = (f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(series)}'
+         f'?period1={_ts(WARM)}&period2={_ts(END) + 86400}&interval=1d')
+    r = C.get_json(u)['chart']['result'][0]
+    q = r['indicators']['quote'][0]
+    out = []
+    for t, o, c in zip(r['timestamp'], q['open'], q['close']):
+        if o is not None and c is not None and datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat() <= END:
+            out.append((datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat(), o, c))
+    return out
+
+def body_of(bars_by_asset, assets):
+    out = {}
+    for a in assets:
+        bars = bars_by_asset.get(a['code'])
+        if not bars:
+            continue
+        days = N_BTC if a['code'] == 'BTC' else N
+        out[a['code']] = {'series': a['series'], 'first_bar': bars[0][0], 'last_bar': bars[-1][0],
+                          'horizons': {h: share(bars, days[h]) for h in HORIZONS}}
+    body = {'rule': RULE, 'window': [START, END], 'band': f'{K} x mean|open->close return, %| of the last {BAND_DAYS} bars before the start x sqrt(days of the horizon); no minute bars exist for the history; for 1w and longer the file takes open->close of the start day for the band and the move from the open, the product takes close-to-close for its band (effect on p_up_ex_draw usually up to 1 pp)',
+            'method': ('daily bars: reference = the open of the start day, end = the close of the horizon\'s last day (1d, 1w=5, 1m=21, 6m=126 sessions; BTC 1/7/30/182 calendar days); '
+                       'all start days, so the starts of 1w/1m/6m overlap (n_independent = n // days); US10Y: the daily close, not the 15:00 ET bar; '
+                       'BTC: the UTC day\'s open and close, not the 09:00 ET -> 16:00 ET seal-minute window (minute bars of the history are not kept); '
+                       'GOLD, WTI, BRENT, COPPER and DXY: the window is Yahoo\'s daily bar of the contract (nearly 24h), NOT 09:30-16:00 ET as in the product, which takes the minute window 09:30-16:00 - '
+                       'a stated difference of the history from the live event; bars are cut at the window\'s end (no bar after 2025-12-31, BTC included)'),
+            'assets': out}
+    body['sha256'] = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+    return body
+
+def build(force=False):
+    if os.path.exists(FILE) and not force:
+        return load()
+    assets = C.cfg()['assets']
+    bars = {}
+    for a in assets:
+        try:
+            bars[a['code']] = fetch(a['series'])
+        except Exception:
+            pass
+    body = body_of(bars, assets)
+    with open(FILE, 'w', encoding='utf-8') as f:
+        json.dump(body, f, ensure_ascii=False, indent=1, sort_keys=True)
+    return body
+
+def verify(w):
+    b = {k: v for k, v in (w or {}).items() if k != 'sha256'}
+    return bool(w) and hashlib.sha256(json.dumps(b, sort_keys=True).encode()).hexdigest() == w.get('sha256')
+
+def load(path=None):
+    try:
+        with open(path or FILE, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+def table(w):
+    return [{'asset': code, 'h': h, 'p_up': x['p_up'], 'p_up_ex_draw': x['p_up_ex_draw'], 'n': x['n'], 'n_independent': x['n_independent'],
+             'window': w['window'], 'rule': 'move > 0, ties by the band'}
+            for code, a in sorted((w or {}).get('assets', {}).items()) for h, x in a['horizons'].items()]
+
+if __name__ == '__main__':
+    print(json.dumps(build(), indent=1)[:3000])

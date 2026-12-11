@@ -1,0 +1,2419 @@
+from __future__ import annotations
+
+import collections
+import datetime
+import importlib
+import itertools
+import json
+import math
+import os
+import random
+import re
+import statistics
+
+try:
+    from engine import council as C
+except ImportError:
+    import council as C
+
+VERSION = 1
+SEED = 20261019
+LEVEL = 0.95
+RESAMPLES = 2000
+MIN_SESSIONS = 5
+BOOTSTRAP_FROM = 20
+RHO_MEASURED_FROM = 20
+RHO_ASSUMED = 0.2
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160,
+        14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086}
+TRADING_DAYS_MONTH = 21
+DRAW_FROM = '2026-10-21'
+LINKED_DROP = ('NDX', 'DJI', 'BRENT')
+FILE = 'council-stats.json'
+
+def quantile(xs, q):
+    xs = sorted(xs)
+    if not xs:
+        return None
+    pos = (len(xs) - 1) * q
+    lo, hi = int(math.floor(pos)), int(math.ceil(pos))
+    return xs[lo] + (xs[hi] - xs[lo]) * (pos - lo)
+
+def t_interval(means, level=LEVEL):
+    k = len(means)
+    if k < 2 or level != 0.95:
+        return None
+    m = sum(means) / k
+    sd = statistics.stdev(means)
+    t = T975.get(k - 1, 2.086)
+    return m - t * sd / math.sqrt(k), m + t * sd / math.sqrt(k)
+
+def cluster_bootstrap(clusters, stat, resamples=RESAMPLES, level=LEVEL, seed=SEED, min_clusters=MIN_SESSIONS):
+    n = len(clusters)
+    if n < min_clusters:
+        return None
+    if n < BOOTSTRAP_FROM:
+        if stat is not pooled_mean:
+            return None
+        iv = t_interval([sum(c) / len(c) for c in clusters if c])
+        if iv is None:
+            return None
+        return {'lo': round(iv[0], 4), 'hi': round(iv[1], 4), 'level': level, 'resamples': 0, 'clusters': n,
+                'method': 'student_t_on_session_means', 'approximate': True}
+    rng = random.Random(seed)
+    draws = []
+    for _ in range(resamples):
+        v = stat([clusters[rng.randrange(n)] for _ in range(n)])
+        if v is not None:
+            draws.append(v)
+    if not draws:
+        return None
+    a = (1 - level) / 2
+    return {'lo': round(quantile(draws, a), 4), 'hi': round(quantile(draws, 1 - a), 4), 'level': level, 'resamples': len(draws), 'clusters': n,
+            'method': 'cluster_bootstrap_by_session', 'approximate': False}
+
+def item_bootstrap(values, resamples=RESAMPLES, level=LEVEL, seed=SEED):
+    if len(values) < MIN_SESSIONS:
+        return None
+    rng = random.Random(seed)
+    n = len(values)
+    draws = [sum(values[rng.randrange(n)] for _ in range(n)) / n for _ in range(min(resamples, 1000))]
+    a = (1 - level) / 2
+    return round(quantile(draws, a), 4), round(quantile(draws, 1 - a), 4)
+
+def pooled_mean(clusters):
+    n = sum(len(c) for c in clusters)
+    return sum(sum(c) for c in clusters) / n if n else None
+
+def _outcome(d):
+    if d.get('draw') or d.get('actual_pct') is None:
+        return None
+    return 1 if d['actual_pct'] > 0 else 0
+
+def sessions_losses(issues_dir=C.ISSUES_DIR):
+    out = {}
+
+    def put_all(name, sess, loss):
+        o = out.setdefault(name, {'sessions': {}, 'hits': {}})
+        o.setdefault('all', {}).setdefault(sess, []).append(loss)
+
+    def put(name, sess, loss, hit):
+        o = out.setdefault(name, {'sessions': {}, 'hits': {}})
+        o['sessions'].setdefault(sess, []).append(loss)
+        if hit is not None:
+            o['hits'].setdefault(sess, []).append(hit)
+    for r in sorted(C.score_lines(issues_dir), key=lambda r: (r.get('session') or '', r.get('run_id') or '')):
+        sess = r.get('session') or r.get('run_id')
+        for row in r.get('rows') or []:
+            d = row.get('1d') or {}
+            late = set(d.get('late_ref') or {})
+            for seat, v in (d.get('pall') or {}).items():
+                if v and v[1] is not None:
+                    put_all(seat, sess, (v[0] / 100 - v[1]) ** 2)
+            if d.get('pall') and d.get('cw') is not None and d.get('actual_pct') is not None and any(k not in late for k in d.get('pall') or {}):
+                put_all('_council', sess, (d['cw'] / 100 - (1 if d['actual_pct'] > 0 else 0)) ** 2)
+            for seat, v in (d.get('p') or {}).items():
+                if not v or v[1] is None:
+                    continue
+                put(seat, sess, (v[0] / 100 - v[1]) ** 2, None if v[0] == 50 else int((v[0] > 50) == bool(v[1])))
+            o = _outcome(d)
+            if o is not None and d.get('cw') is not None and any(k not in late for k in d.get('p') or {}):
+                put('_council', sess, (d['cw'] / 100 - o) ** 2, None if d['cw'] == 50 else int((d['cw'] > 50) == bool(o)))
+    return out
+
+def summarize(entry, coin=0.25):
+    sess = sorted(entry['sessions'])
+    cl = [entry['sessions'][s] for s in sess]
+    n = sum(len(c) for c in cl)
+    b = pooled_mean(cl)
+    hs = [entry['hits'][s] for s in sess if s in entry['hits']]
+    h_n = sum(len(c) for c in hs)
+    hits = sum(sum(c) for c in hs)
+    ci = cluster_bootstrap(cl, pooled_mean)
+    flat = [x for c in cl for x in c]
+    naive = item_bootstrap(flat)
+    where = None
+    if ci:
+        where = 'better' if ci['hi'] < coin else 'worse' if ci['lo'] > coin else 'indistinguishable'
+    al = entry.get('all') or {}
+    cla = [al[k] for k in sorted(al)]
+    all_rows = {'event': 'close above the reference price (move > 0), every row, a draw included', 'n': sum(map(len, cla)), 'sessions': len(cla),
+                'from_session': min(al) if al else None, 'brier': round(pooled_mean(cla), 4), 'brier_ci': cluster_bootstrap(cla, pooled_mean)} if cla else None
+    main = ({'basis': 'all_rows', **all_rows} if all_rows else
+            {'basis': 'no_draws', 'event': 'up, draws left out — the published days (before ' + DRAW_FROM + ') stand as published', 'n': n,
+             'sessions': len(sess), 'brier': round(b, 4) if b is not None else None, 'brier_ci': ci})
+    return {'brier_main': main, 'brier_event': 'up, draws left out (published days as they are) — the second figure from ' + DRAW_FROM,
+            'brier_all_rows': all_rows,
+            'n': n, 'sessions': len(sess), 'brier': round(b, 4) if b is not None else None, 'brier_ci': ci,
+            'brier_ci_by_forecast': {'lo': naive[0], 'hi': naive[1]} if naive else None,
+            'vs_coin': where, 'hits': hits, 'n_resolved': h_n, 'hit_rate': round(hits / h_n, 4) if h_n else None,
+            'hit_ci': cluster_bootstrap(hs, pooled_mean), 'ci_from_sessions': MIN_SESSIONS}
+
+PAIRS_FILE = 'council-pairs'
+MAIN_METRIC = 'brier_all_rows'
+
+def pair_cells(issues_dir=C.ISSUES_DIR):
+    out = {}
+    for r in sorted(C.score_lines(issues_dir), key=lambda r: (r.get('session') or '', r.get('run_id') or '')):
+        sess = r.get('session') or r.get('run_id')
+        for row in r.get('rows') or []:
+            d = row.get('1d') or {}
+            late = set(d.get('late_ref') or {})
+            src = dict(d['pall']) if d.get('pall') else {**(d.get('p50') or {}), **(d.get('p') or {})}
+            cell = {}
+            own_out = C.same_event_rule(sess)
+            for seat, v in src.items():
+                if (own_out and seat in late) or not v or v[1] is None or v[0] is None:
+                    continue
+                cell[seat] = (v[0] / 100 - v[1]) ** 2
+            if cell:
+                out.setdefault(sess, {})[(r.get('run_id'), row.get('asset'))] = cell
+    return out
+
+def pair_rows(issues_dir=C.ISSUES_DIR, cells=None, event_ids=None):
+    cells = pair_cells(issues_dir) if cells is None else cells
+    out = []
+    for sess in sorted(cells):
+        seats = sorted({s for c in cells[sess].values() for s in c})
+        for a, b in itertools.combinations(seats, 2):
+            ks = [k for k, c in cells[sess].items() if a in c and b in c]
+            xs = [(cells[sess][k][a], cells[sess][k][b]) for k in ks]
+            if not xs:
+                continue
+            sa, sb = sum(x for x, _ in xs), sum(y for _, y in xs)
+            row = {'session': sess, 'a': a, 'b': b, 'n': len(xs), 'brier_a': round(sa / len(xs), 4), 'brier_b': round(sb / len(xs), 4),
+                   'diff': round((sa - sb) / len(xs), 4), 'diff_sum': round(sa - sb, 6)}
+            if event_ids is not None:
+                row['event_ids'] = sorted({event_ids[k] for k in ks if event_ids.get(k)})
+            out.append(row)
+    return out
+
+def pair_event_ids(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    try:
+        try:
+            from engine.council_horizons import dataset_csv
+        except ImportError:
+            from council_horizons import dataset_csv
+        out = {}
+        for r in csv.DictReader(io.StringIO(dataset_csv(issues_dir))):
+            if r.get('horizon') == '1d' and r.get('event_id') and r.get('same_event') in (None, '', 'True'):
+                out.setdefault((r.get('run_id'), r.get('asset')), r['event_id'])
+        return out
+    except Exception:
+        return {}
+
+def baseline_pair_rows(issues_dir=C.ISSUES_DIR, clim=None, crowd=None, event_ids=None):
+    per = {}
+    for r in sorted(C.score_lines(issues_dir), key=lambda r: (r.get('session') or '', r.get('run_id') or '')):
+        sess = r.get('session') or r.get('run_id')
+        for row in r.get('rows') or []:
+            d = row.get('1d') or {}
+            late = set(d.get('late_ref') or {})
+            src = dict(d['pall']) if d.get('pall') else {**(d.get('p50') or {}), **(d.get('p') or {})}
+            own_out = C.same_event_rule(sess)
+            ps, o = [], None
+            for seat, v in src.items():
+                if (own_out and seat in late) or not v or v[1] is None or v[0] is None:
+                    continue
+                ps.append(v[0] / 100)
+                o = v[1]
+            if ps:
+                k = (r.get('run_id'), row.get('asset'))
+                per.setdefault(sess, {})[k] = ((sum(ps) / len(ps) - o) ** 2, o, sum(ps) / len(ps))
+    out = []
+    for sess in sorted(per):
+        for name, ref in (('coin', lambda k, o: 0.5), ('climatology', lambda k, o: (clim or {}).get(k)), ('crowd', lambda k, o: (crowd or {}).get(k, (None, None))[0])):
+            xs = []
+            for k, (bc, o, _) in per[sess].items():
+                q = ref(k, o)
+                if q is None:
+                    continue
+                oo, pa = o, per[sess][k][2]
+                if name == 'crowd':
+                    oo = crowd[k][1]
+                    pa = crowd[k][2] if len(crowd[k]) > 2 and crowd[k][2] is not None else None
+                if oo is None or pa is None:
+                    continue
+                xs.append((k, (pa - oo) ** 2, (q - oo) ** 2))
+            if not xs:
+                continue
+            sa, sb = sum(x for _, x, _ in xs), sum(y for _, _, y in xs)
+            row = {'session': sess, 'a': 'consensus', 'b': name, 'n': len(xs), 'brier_a': round(sa / len(xs), 4), 'brier_b': round(sb / len(xs), 4),
+                   'diff': round((sa - sb) / len(xs), 4), 'diff_sum': round(sa - sb, 6)}
+            if event_ids is not None:
+                row['event_ids'] = sorted({event_ids[k] for k, _, _ in xs if event_ids.get(k)})
+            out.append(row)
+    return out
+
+PAIR_INTERVAL_FROM = '2026-10-21'
+PAIR_INTERVAL_RULE = {'from': PAIR_INTERVAL_FROM,
+                      'rule': 'The interval is of the published mean_diff itself (the mean over all common cells, a session with more cells weighs more): '
+                              'from 20 sessions the percentile bootstrap by sessions; from 5 to 19 a Student t on the cluster-robust (by session) standard '
+                              'error of that weighted mean (approximate). Before this date the 5-19 interval was a t on the unweighted session means, '
+                              'a different number from mean_diff; the whole file is rebuilt each time, so every pair now carries the new interval. '
+                              'From the same date an own-reference answer (late_ref) leaves the pairs only in sessions from 2026-10-21; earlier sessions keep it, as published.'}
+
+def weighted_interval(clusters, level=LEVEL):
+    cl = [c for c in clusters if c]
+    k = len(cl)
+    if k < MIN_SESSIONS:
+        return None
+    if k >= BOOTSTRAP_FROM:
+        return cluster_bootstrap(cl, pooled_mean, level=level)
+    if level != 0.95:
+        return None
+    n = sum(len(c) for c in cl)
+    m = sum(sum(c) for c in cl) / n
+    se = math.sqrt(k / (k - 1) * sum((sum(c) - m * len(c)) ** 2 for c in cl)) / n
+    t = T975.get(k - 1, 2.086)
+    return {'lo': round(m - t * se, 4), 'hi': round(m + t * se, 4), 'level': level, 'resamples': 0, 'clusters': k,
+            'method': 'student_t_on_weighted_mean_cluster_se', 'approximate': True}
+
+def pairs_report(issues_dir=C.ISSUES_DIR, cells=None):
+    cells = pair_cells(issues_dir) if cells is None else cells
+    per = {}
+    for sess in sorted(cells):
+        seats = sorted({s for c in cells[sess].values() for s in c})
+        for a, b in itertools.combinations(seats, 2):
+            ds = [c[a] - c[b] for c in cells[sess].values() if a in c and b in c]
+            if ds:
+                per.setdefault((a, b), []).append(ds)
+    out = {}
+    for (a, b), cl in sorted(per.items()):
+        ci = weighted_interval(cl)
+        dist = None if ci is None else bool(ci['lo'] > 0 or ci['hi'] < 0)
+        out[f'{a}|{b}'] = {'a': a, 'b': b, 'sessions': len(cl), 'cells': sum(len(c) for c in cl), 'mean_diff': round(pooled_mean(cl), 4),
+                           'ci': ci, 'distinguishable': dist, 'better': (b if ci['lo'] > 0 else a) if dist else None}
+    return {'what': 'Brier(a) - Brier(b) on the cells both answered on the same event (no own-reference answers); below 0: a is better',
+            'metric': MAIN_METRIC, 'file': 'api/v1/' + PAIRS_FILE + '.csv', 'unit': 'session', 'level': LEVEL, 'resamples': RESAMPLES,
+            'interval_from_sessions': MIN_SESSIONS, 'interval_rule': PAIR_INTERVAL_RULE, 'pairs': out}
+
+NO_PROBS_REASON = 'no readable probabilities in the scored sessions'
+
+_ARENA_BOOKS = {}
+
+def _arena_seat_keys(issues_dir):
+    try:
+        from engine import council_arena as AR_
+        from engine import council_arena_more as MORE_
+    except ImportError:
+        import council_arena as AR_
+        import council_arena_more as MORE_
+    path = AR_.arena_path(issues_dir)
+    st_ = os.stat(path)
+    key = (path, st_.st_mtime_ns, st_.st_size)
+    if key not in _ARENA_BOOKS:
+        _ARENA_BOOKS.clear()
+        books = (C.read_json(path, {}) or {}).get('books') or {}
+        _ARENA_BOOKS[key] = {k for k in books if not k.startswith('_') and ':' not in k and not k.startswith(tuple(MORE_.SHADOW))}
+    return _ARENA_BOOKS[key]
+
+def _trading_council_seats(issues_dir):
+    try:
+        sends = asked_from_sends(issues_dir)
+        asked = set().union(*sends.values()) if sends else set()
+        return _arena_seat_keys(issues_dir) & asked
+    except Exception as e:
+        try:
+            C.log(f'_trading_council_seats: {type(e).__name__}: {e}', issues_dir)
+        except Exception:
+            import sys
+            print(f'_trading_council_seats: {type(e).__name__}: {e}', file=sys.stderr)
+        return set()
+
+def brier_intervals(issues_dir=C.ISSUES_DIR):
+    data = sessions_losses(issues_dir)
+    seats = {k: summarize(v) for k, v in sorted(data.items()) if not k.startswith('_')}
+    c50 = counted_50(issues_dir)
+    for k, v in seats.items():
+        v['counted_50'] = c50['seats'].get(k, 0)
+    league = {k: v for k, v in C.league(issues_dir).items()}
+    for k in sorted(_trading_council_seats(issues_dir)):
+        if k not in seats and not k.startswith('_'):
+            seats[k] = {'n': 0, 'sessions': 0, 'counted_50': 0, 'brier': None, 'brier_ci': None, 'reason': NO_PROBS_REASON}
+    return {'counted_50_total': c50['total'], 'draw_band': draw_band(), 'draw_band_inputs': draw_band_inputs(issues_dir),
+            'counted_50_note': "seats[*].brier is the stated forecasts only (a gap counted as 50% is not in it); the gaps counted as 50% (№112) are in the league's Brier, "
+                               "league_brier[*], where counted_50 stands beside it; horizons: score_h `nm` is counted apart in counted_50.horizons",
+            'league_brier': league, 'coin': 0.25, 'level': LEVEL, 'resamples': RESAMPLES, 'unit': 'session', 'council': summarize(data['_council']) if '_council' in data else None,
+            'seats': seats}
+
+def _asks_rows(issues_dir):
+    try:
+        try:
+            from engine import seals_asks as SA_
+        except ImportError:
+            import seals_asks as SA_
+        return SA_.rows(issues_dir)
+    except Exception:
+        out = []
+        try:
+            with open(os.path.join(issues_dir, 'council', 'asks.jsonl'), encoding='utf-8') as f:
+                for line in f:
+                    try:
+                        r = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(r, dict):
+                        out.append(r)
+        except OSError:
+            pass
+        return out
+
+def asked_from_sends(issues_dir=C.ISSUES_DIR):
+    out = {}
+    try:
+        lines = _asks_rows(issues_dir)
+    except Exception:
+        return out
+    for r in lines:
+        if r.get('kind') != 'ask' or not r.get('seat') or r.get('trial') or str(r.get('label') or '') != 'council':
+            continue
+        parent = str(r.get('run') or '').replace('\\', '/').partition('/')[0]
+        if re.match(r'^\d{4}-\d{2}-\d{2}-', parent):
+            out.setdefault(parent, set()).add(r['seat'])
+    return out
+
+def run_frames(run_ids, issues_dir=C.ISSUES_DIR):
+    try:
+        from engine.council_horizons import N as HN
+    except ImportError:
+        from council_horizons import N as HN
+    counts = {r.get('run_id') for r in C.score_lines(issues_dir)}
+    try:
+        names = sorted(os.listdir(C.root(issues_dir)))
+    except OSError:
+        names = []
+    out, sr_cache = {}, {}
+    for rid in sorted(set(run_ids)):
+        st = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+        codes = sorted((((st.get('snapshot') or {}).get('assets')) or {}).keys()) or [a['code'] for a in (C.cfg().get('assets') or [])]
+        grid = {(a, h) for a in codes for h in HN}
+        try:
+            sd = C.day_of_1d(rid)
+        except Exception:
+            out[rid] = {'grid': grid, 'role': 'earlier_run'}
+            continue
+        if sd not in sr_cache:
+            try:
+                sr_cache[sd] = (C.council_portfolio().session_run(sd, issues_dir) or {}).get('run_id')
+            except Exception:
+                sr_cache[sd] = None
+        sr = sr_cache[sd]
+        role = 'session_run' if (rid in counts or rid == sr) else 'earlier_run'
+        if role != 'session_run' and sr is None and not st.get('answers'):
+            t_open = datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp()
+            same = []
+            for n_ in names:
+                if not re.match(r'^\d{4}-\d{2}-\d{2}-(am|eve|btc|radar)$', n_):
+                    continue
+                try:
+                    if C.day_of_1d(n_) != sd:
+                        continue
+                except Exception:
+                    continue
+                s2 = C.read_json(os.path.join(C.run_dir(n_, issues_dir), 'issue.json'), {}) or {}
+                t2 = C._ts(s2.get('asked_at') or (s2.get('seal') or {}).get('at') or '')
+                if t2 and t2 <= t_open:
+                    same.append((t2, n_))
+            if same and max(same)[1] == rid:
+                role = 'session_run'
+        out[rid] = {'grid': grid, 'role': role}
+    return out
+
+def _session_cells(rows, asked=None, frames=None):
+    cells = {}
+    for r in rows:
+        if r.get('run_role') != 'session_run':
+            continue
+        k = (r.get('run_id'), r.get('seat'), r.get('asset'), r.get('horizon'))
+        cur = cells.get(k)
+        good = r.get('status') in ('counted', 'counted_50')
+        if cur is None or (good and cur.get('status') not in ('counted', 'counted_50')) or \
+                (good == (cur.get('status') in ('counted', 'counted_50')) and int(r.get('attempt') or 0) >= int(cur.get('attempt') or 0)):
+            cells[k] = r
+    grid = {}
+    for (rid, _, asset, h) in cells:
+        grid.setdefault(rid, set()).add((asset, h))
+    for rid, seats in sorted((asked or {}).items()):
+        fr = (frames or {}).get(rid)
+        if fr is not None and fr.get('role') != 'session_run':
+            continue
+        for seat in sorted(seats):
+            for asset, h in sorted((fr or {}).get('grid') or grid.get(rid) or ()):
+                cells.setdefault((rid, seat, asset, h), {'run_id': rid, 'seat': seat, 'asset': asset, 'horizon': h, 'status': 'no_line',
+                                                         'cell_status': 'no_line'})
+    return cells
+
+def cells_from_rows(rows, portfolios=None, asked=None, frames=None):
+    cells = _session_cells(rows, asked, frames)
+    out = {}
+    known = {}
+    for r in rows:
+        if r.get('run_role') == 'session_run' and r.get('actual_pct') not in (None, '') and str(r.get('draw')) != 'True':
+            known[(r.get('run_id'), r.get('asset'), r.get('horizon'))] = 1 if float(r['actual_pct']) > 0 else 0
+    for (rid, seat, asset, h), r in cells.items():
+        a = out.setdefault(seat, {}).setdefault(h, {'asked': 0, 'elicited': 0, 'explicit_50': 0, 'imputed_50': 0, 'miss': 0, 'invalid': 0,
+                                                    'no_line': 0, '_c': [], '_e': [], '_s': [], '_k': set(), '_m': 0, '_g': 0})
+        a['asked'] += 1
+        st = r.get('cell_status') or 'elicited'
+        a[st] = a.get(st, 0) + 1
+        if st not in ('elicited', 'explicit_50') and (rid, asset, h) in known:
+            if st != 'imputed_50':
+                a['_g'] += 1
+            a['_m'] += 1
+        if r.get('status') not in ('counted', 'counted_50') or r.get('prob_up') in (None, '') or r.get('actual_pct') in (None, '') \
+                or str(r.get('draw')) == 'True':
+            continue
+        b = (float(r['prob_up']) / 100 - (1 if float(r['actual_pct']) > 0 else 0)) ** 2
+        if st == 'elicited':
+            a['_c'].append(b)
+        if st in ('elicited', 'explicit_50'):
+            a['_e'].append(b)
+            a['_k'].add((rid, asset))
+        a['_s'].append(b)
+    stated_by = {}
+    for seat, hs in out.items():
+        for h, a in hs.items():
+            for k in a['_k']:
+                stated_by[(h, k)] = stated_by.get((h, k), 0) + 1
+    res = {}
+    for seat, hs in sorted(out.items()):
+        res[seat] = {'horizons': {}, 'portfolio': (portfolios or {}).get(seat)}
+        for h, a in sorted(hs.items()):
+            m = lambda xs: round(sum(xs) / len(xs), 4) if xs else None
+            c, e, sv = a.pop('_c'), a.pop('_e'), a.pop('_s')
+            kset = a.pop('_k')
+            miss_n = a.pop('_m')
+            gap_n = a.pop('_g')
+            try:
+                tot = sum(e)
+                a['league_fill'] = {'cells': a['imputed_50'], 'value': 0.25, 'brier_service': m(sv),
+                                    'rule': 'a gap inside an answer that gave forecasts is counted as 50 (Brier 0.25) by the league; brier_service = stated + these'}
+                a['common_events'] = sum(1 for k in kset if stated_by.get((h, k), 0) >= 2)
+                a['common_events_rule'] = 'events (run, asset) of this horizon where this seat and at least one other seat stated a probability, i.e. where the consensus of the others exists'
+                a['brier_bounds'] = {'missing_as': [0, 1], 'n_missing': miss_n, 'n_stated': len(e),
+                                     'values': [round(tot / (len(e) + miss_n), 4), round((tot + miss_n) / (len(e) + miss_n), 4)] if e or miss_n else [None, None]}
+            except Exception as ex:
+                a['extra_error'] = type(ex).__name__
+            a.update({'stated': a['elicited'] + a['explicit_50'], 'coverage': round((a['elicited'] + a['explicit_50']) / a['asked'], 4) if a['asked'] else None,
+                      'brier_conditional': m(c), 'n_conditional': len(c), 'brier_with_explicit_50': m(e), 'brier_service': m(sv), 'n_service': len(sv)})
+            try:
+                a['brier_conditional_ex50'] = m(c)
+                a['brier_conditional_stated'] = m(e)
+                a['n_conditional_stated'] = len(e)
+                a['brier_service_all_missing'] = m(sv + [0.25] * gap_n)
+                a['n_service_all_missing'] = len(sv) + gap_n
+            except Exception as ex:
+                a['definitions_error'] = type(ex).__name__
+            res[seat]['horizons'][h] = a
+    return res
+
+def sample_flow_from_rows(rows, asked=None, frames=None):
+    cells = _session_cells(rows, asked, frames)
+    steps = ('asked', 'answered', 'valid', 'counted', 'resolved')
+
+    def zero():
+        return {k: 0 for k in steps}
+
+    def add(acc, r):
+        st = r.get('cell_status') or 'elicited'
+        acc['asked'] += 1
+        if st == 'no_line':
+            return
+        acc['answered'] += 1
+        if st not in ('elicited', 'explicit_50'):
+            return
+        acc['valid'] += 1
+        if r.get('status') != 'counted':
+            return
+        acc['counted'] += 1
+        if r.get('prob_up') not in (None, '') and r.get('actual_pct') not in (None, '') and str(r.get('draw')) != 'True':
+            acc['resolved'] += 1
+    def why(r):
+        st = r.get('cell_status') or 'elicited'
+        if st == 'no_line':
+            return ('asked->answered', 'no_line')
+        if st not in ('elicited', 'explicit_50'):
+            return ('answered->valid', st)
+        noout = r.get('actual_pct') in (None, '')
+        if r.get('status') != 'counted':
+            return ('valid->counted', 'no_outcome_yet' if noout else 'excluded')
+        if str(r.get('draw')) == 'True':
+            return ('counted->resolved', 'draw')
+        if r.get('prob_up') in (None, '') or noout:
+            return ('counted->resolved', 'no_outcome_yet')
+        return None
+    tot, by_h, by_run = zero(), {}, {}
+    rs_tot, rs_h, rs_run = {}, {}, {}
+    for (rid, _, _, h), r in sorted(cells.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
+        w = why(r)
+        for acc, rs in ((tot, rs_tot), (by_h.setdefault(h, zero()), rs_h.setdefault(h, {})), (by_run.setdefault(rid, zero()), rs_run.setdefault(rid, {}))):
+            add(acc, r)
+            if w:
+                rs.setdefault(w[0], {}).setdefault(w[1], 0)
+                rs[w[0]][w[1]] += 1
+    drop = lambda a: {f'{x}->{y}': a[x] - a[y] for x, y in zip(steps, steps[1:])}
+    return {'steps': list(steps), 'total': {**tot, 'dropped': drop(tot), 'dropped_by_reason': rs_tot},
+            'by_horizon': {h: {**a, 'dropped': drop(a), 'dropped_by_reason': rs_h.get(h, {})} for h, a in sorted(by_h.items())},
+            'by_run': {k: {**a, 'dropped_by_reason': rs_run.get(k, {})} for k, a in sorted(by_run.items())},
+            'reasons': 'no_line = sent, no answer line; miss / invalid / imputed_50 = a line, no stated probability; no_outcome_yet = the horizon is not closed '
+                       '(the outcome is not in); excluded = the outcome is in but the score left the cell out (not_counted); draw = a move inside the draw band, out of the event Brier',
+            'rule': 'asked = the cells of the runs that trade their session, for every seat the question was sent to (no_line = sent, no answer line); '
+                    'answered = a line came; valid = a stated probability (a miss, an invalid cell and an imputed 50 are not); counted = valid and '
+                    'counted by the score; resolved = counted with the outcome in and not a draw - the cells of the Brier. Each step is a subset of the one before'}
+
+CELLS_METHOD = ("№332: brier_conditional = Brier of the cells where the model gave a probability other than 50 (cell_status elicited); coverage = cells with a stated "
+                "probability (elicited + explicit_50) / cells asked; brier_service = the stated cells and the gaps the score counted as 50 (imputed_50); "
+                "a stated 50 (explicit_50), a miss, an invalid cell and an imputed 50 are different counters - never one; portfolio = the seat's account "
+                "from the league, apart from every Brier; draws and cells without an outcome yet are out of the Brier, not out of coverage; "
+                "№416 (from 2026-10-21, the first day of the sealed asks book): the cells asked are the run's cells for every seat the question was SENT to "
+                "(asks.jsonl), so a seat sent the question with no answer line at all counts in `asked` as `no_line` (apart from miss); "
+                "earlier runs have no sealed sends and keep the coverage of their answer rows; "
+                "№450 (from 2026-10-21, the same sealed sends): the run's asset x horizon grid and whether it trades its session come from its sealed "
+                "question (issue.json) and run data, never from the answers - a run sent to seats and answered by none stays in the denominator")
+
+CELLS_DEFINITIONS = {
+    'since': '2026-10-21',
+    'brier_conditional': 'UNCHANGED number, as published: Brier of the cells where the model gave a probability other than 50 (cell_status elicited); an explicit 50 is NOT in it. '
+                         'Same number as brier_conditional_ex50 (the name that says it). n_conditional.',
+    'brier_conditional_ex50': 'Brier of the elicited cells (a probability other than 50); = brier_conditional.',
+    'brier_conditional_stated': 'NEW (2026-10-21), the conditional Brier by the article\'s definition: Brier over EVERY stated probability, an explicit 50 included '
+                                '(elicited + explicit_50); = brier_with_explicit_50. n_conditional_stated. Gaps are not in it.',
+    'brier_with_explicit_50': 'UNCHANGED: = brier_conditional_stated.',
+    'brier_service': 'UNCHANGED number, as published: the stated cells and the gaps the league counted as 50 (imputed_50) at 0.25; a miss, an invalid cell and a no_line cell are NOT in it. n_service.',
+    'brier_service_all_missing': 'NEW (2026-10-21): the service Brier by the article\'s definition: the stated cells, plus EVERY asked cell with no stated probability '
+                                 '(imputed_50, miss, invalid, no_line) whose event resolved (no draw), each at 0.25. n_service_all_missing.',
+    'coverage': 'cells with a stated probability (elicited + explicit_50) / cells asked.',
+    'note': 'No published number was changed: each new definition is a new field beside the old one; a page that shows brier_conditional / brier_service shows the old definitions.'}
+
+def cells_report(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    try:
+        try:
+            from engine.council_horizons import dataset_csv
+        except ImportError:
+            from council_horizons import dataset_csv
+        rows = list(csv.DictReader(io.StringIO(dataset_csv(issues_dir))))
+        try:
+            pf = C.council_portfolio().portfolios(issues_dir)
+        except Exception:
+            pf = {}
+        asked = asked_from_sends(issues_dir)
+        try:
+            frames = run_frames(asked, issues_dir)
+        except Exception:
+            frames = None
+        res = {'method': CELLS_METHOD, 'definitions': CELLS_DEFINITIONS, 'seats': cells_from_rows(rows, pf, asked, frames)}
+        try:
+            res['sample_flow'] = sample_flow_from_rows(rows, asked, frames)
+        except Exception as e:
+            res['sample_flow'] = {'error': type(e).__name__}
+        return res
+    except Exception as e:
+        return {'method': CELLS_METHOD, 'definitions': CELLS_DEFINITIONS, 'error': type(e).__name__, 'seats': {}}
+
+CONSENSUS_EVENT_FROM = '2026-10-21'
+CONSENSUS_EVENT_RULE = {'from': CONSENSUS_EVENT_FROM,
+                        'rule': 'A consensus cell (run, asset, horizon) holds only the rows of the issue\'s one event (same_event true in council-forecasts.csv); '
+                                'an answer on its own reference price is a different event and is left out. A cell whose rows still disagree on the outcome '
+                                '(up vs down) is not averaged and is counted in cells_split. Before this date the block mixed own-reference answers into the '
+                                'cell and took the outcome of its first row; every session is now recounted by this rule (the block is an aggregate, '
+                                'no day\'s sealed score changes).'}
+
+def consensus_brier_by_horizon(rows, split=None):
+    cells = {}
+    for r in rows:
+        if r.get('run_role') != 'session_run' or r.get('status') != 'counted' or r.get('prob_up') in (None, '') or r.get('actual_pct') in (None, '') \
+                or str(r.get('draw')) == 'True' or (r.get('cell_status') or 'elicited') not in ('elicited', 'explicit_50') \
+                or str(r.get('same_event')) != 'True':
+            continue
+        cells.setdefault((r.get('run_id'), r.get('asset'), r.get('horizon')), {})[r.get('seat')] = (float(r['prob_up']) / 100, 1 if float(r['actual_pct']) > 0 else 0)
+    acc = {}
+    for (_, _, h), seats in cells.items():
+        outs = {v[1] for v in seats.values()}
+        if len(outs) != 1:
+            if split is not None:
+                split[h] = split.get(h, 0) + 1
+            continue
+        o = outs.pop()
+        pc = sum(v[0] for v in seats.values()) / len(seats)
+        a = acc.setdefault(h, [0.0, 0, 0.0])
+        a[0] += (pc - o) ** 2
+        a[1] += 1
+        a[2] += sum((v[0] - o) ** 2 for v in seats.values()) / len(seats)
+    return {h: {'brier': round(a[0] / a[1], 4), 'coin': 0.25, 'n': a[1], 'models_mean': round(a[2] / a[1], 4)} for h, a in sorted(acc.items())}
+
+ESTIMATORS_FROM = '2026-10-21'
+WEIGHTS_RULE = 'weight = the seat\'s hit rate on the earlier sessions (1d calls with a side, from 5 resolved calls; otherwise 0.5; at least 0.01), learned only after the session'
+WEIGHT_FLOOR = 0.01
+TRIM_RULE = 'from 5 forecasts in a cell the highest and the lowest are dropped (one from each end), the rest averaged equally; under 5 - the plain mean'
+
+def event_cells(rows, sides=None):
+    cells = {}
+    for r in rows:
+        if r.get('run_role') != 'session_run' or r.get('status') != 'counted' or r.get('prob_up') in (None, '') or r.get('actual_pct') in (None, '') \
+                or str(r.get('draw')) == 'True' or (r.get('cell_status') or 'elicited') not in ('elicited', 'explicit_50') \
+                or str(r.get('same_event')) != 'True':
+            continue
+        c = cells.setdefault((r.get('session') or '', r.get('run_id'), r.get('asset'), r.get('horizon')), {'o': set(), 'p': {}, 'e': set()})
+        c['p'][r.get('seat')] = float(r['prob_up']) / 100
+        c['o'].add(1 if float(r['actual_pct']) > 0 else 0)
+        if r.get('event_id'):
+            c['e'].add(r['event_id'])
+    return [{'key': [k[1], k[2], k[3]], 'session': k[0], 'h': k[3], 'o': next(iter(v['o'])), 'p': v['p'],
+             'event_id': next(iter(v['e'])) if len(v['e']) == 1 else None}
+            for k, v in sorted(cells.items(), key=lambda kv: tuple(str(x) for x in kv[0])) if len(v['o']) == 1 and v['p']]
+
+def trimmed_mean(ps):
+    xs = sorted(ps)
+    if len(xs) >= 5:
+        xs = xs[1:-1]
+    return sum(xs) / len(xs)
+
+FAMILY_FROM = '2026-10-22'
+FAMILIES = (('chatgpt', 'openai'), ('gpt', 'openai'), ('claude', 'anthropic'), ('gemini', 'google'), ('grok', 'xai'), ('meta', 'meta'), ('llama', 'meta'),
+            ('deepseek', 'deepseek'), ('kimi', 'moonshot'), ('mimo', 'xiaomi'), ('stepfun', 'stepfun'), ('wenxin', 'baidu'), ('ernie', 'baidu'),
+            ('zai', 'zhipu'), ('glm', 'zhipu'), ('qwen', 'alibaba'), ('mistral', 'mistral'))
+
+def sealed_estimators_body():
+    return {'from': FAMILY_FROM,
+            'estimators': {'consensus': 'equal weights', 'trimmed': TRIM_RULE, 'weighted': WEIGHTS_RULE, 'usa': 'equal, US-side seats',
+                           'china': 'equal, China-side seats',
+                           'family': 'one equal share per family (lab), equal inside it; from ' + FAMILY_FROM},
+            'families': dict(FAMILIES)}
+
+def sealed_estimators_sha256():
+    import hashlib
+    return hashlib.sha256(json.dumps(sealed_estimators_body(), sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
+
+def sealed_estimators_rule():
+    return ('The estimators of the Council counted from the session of ' + FAMILY_FROM + ' are fixed here before that session: the list, the weights rule of each, '
+            'and the map seat -> family (lab). Block: ' + json.dumps(sealed_estimators_body(), sort_keys=True, ensure_ascii=False) +
+            ' | sha256 of the block (json.dumps(block, sort_keys=True, ensure_ascii=False), UTF-8): ' + sealed_estimators_sha256() +
+            '. A change of the list, a rule or the map is a new dated rule before the session it applies to; the sessions before are not recounted.')
+
+FROZEN_FROM = '2026-10-22'
+FAMILIES_FROZEN_ORDER = tuple(FAMILIES)
+FROZEN_FAMILIES = dict(FAMILIES)
+FROZEN_SPEC = {'from': FROZEN_FROM, 'name': 'frozen_family',
+               'weights': 'dependence-aware: every family (lab) in the cell has one equal share, split equally inside the family; no learning, no refit, '
+                          'no parameter of the data - the weights are a function of the seat list and the map only',
+               'families': [list(x) for x in FAMILIES_FROZEN_ORDER], 'family_match': 'the first prefix that the seat id starts with wins (the order of the list)', 'scored': 'prospectively: sessions from the freeze date only; the sessions before it are never scored by it'}
+
+def frozen_family_of(seat):
+    s = str(seat or '').lower().lstrip('_')
+    for pre, fam in FAMILIES_FROZEN_ORDER:
+        if s.startswith(pre):
+            return fam
+    return s
+
+def frozen_sha256():
+    import hashlib
+    return hashlib.sha256(json.dumps(FROZEN_SPEC, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
+
+def frozen_rule():
+    return ('The frozen ensemble of the Council is fixed here before the session of ' + FROZEN_FROM + ': its weights rule and the map seat -> family are this '
+            'block and never change after. frozen = the family estimator as it stands on the day of the freeze; from then on frozen never changes, family may (a new '
+            'lab, a new prefix), and then the two differ. The first run line that carries this rule is the run ' + FROZEN_FROM + '-am; the eve run of 21.10 '
+            'belongs to the session of ' + FROZEN_FROM + ' and has no rule line (its outcomes are untouched). Block: ' + json.dumps(FROZEN_SPEC, sort_keys=True, ensure_ascii=False) + ' | sha256 of the block (json.dumps(block, '
+            'sort_keys=True, ensure_ascii=False), UTF-8): ' + frozen_sha256() + '. It is scored only on the sessions from ' + FROZEN_FROM + ' (prospectively, '
+            'never fitted on past outcomes) and published beside the consensus on the same events. A change is a NEW ensemble under a new dated rule and a '
+            'new name, scored from its own date; this one stays as it is.')
+
+def family_of(seat):
+    s = str(seat or '').lower().lstrip('_')
+    for pre, fam in FAMILIES:
+        if s.startswith(pre):
+            return fam
+    return s
+
+def estimators(cells, sides=None):
+    sides = sides or {}
+    hist = {}
+    out = []
+    by_session = {}
+    for c in cells:
+        by_session.setdefault(c['session'], []).append(c)
+    for sess in sorted(by_session):
+        today = {}
+        for c in by_session[sess]:
+            ps, o = c['p'], c['o']
+            seats = sorted(ps)
+            ws = {k: max(WEIGHT_FLOOR, hist[k][0] / hist[k][1]) if hist.get(k) and hist[k][1] >= 5 else 0.5 for k in seats}
+            tw = sum(ws.values())
+            ev = {'key': c['key'], 'session': sess, 'h': c['h'], 'outcome': o, 'seats': seats, 'n': len(seats), 'estimators': {},
+                  'event_id': c.get('event_id')}
+            eq = {k: 1.0 / len(seats) for k in seats}
+            ests = {'consensus': (sum(ps.values()) / len(seats), eq),
+                    'trimmed': (trimmed_mean(list(ps.values())), None),
+                    'weighted': (sum(ps[k] * ws[k] for k in seats) / tw, {k: ws[k] / tw for k in seats})}
+            xs = {}
+            for side, key in (('US', 'usa'), ('CN', 'china')):
+                m = [k for k in seats if sides.get(k) == side]
+                if m:
+                    ests[key] = (sum(ps[k] for k in m) / len(m), {k: 1.0 / len(m) for k in m})
+            if ests['trimmed'][1] is None:
+                srt = sorted(seats, key=lambda k: (ps[k], k))
+                kept = srt[1:-1] if len(srt) >= 5 else srt
+                ests['trimmed'] = (ests['trimmed'][0], {k: 1.0 / len(kept) for k in kept})
+            if sess >= FAMILY_FROM:
+                fam = {}
+                for k in seats:
+                    fam.setdefault(family_of(k), []).append(k)
+                ests['family'] = (sum(sum(ps[k] for k in ms) / len(ms) for ms in fam.values()) / len(fam),
+                                  {k: 1.0 / (len(fam) * len(ms)) for ms in fam.values() for k in ms})
+            if sess >= FROZEN_FROM:
+                fz = {}
+                for k in seats:
+                    fz.setdefault(frozen_family_of(k), []).append(k)
+                ests['frozen'] = (sum(sum(ps[k] for k in ms) / len(ms) for ms in fz.values()) / len(fz),
+                                  {k: 1.0 / (len(fz) * len(ms)) for ms in fz.values() for k in ms})
+            for name, (p, w) in ests.items():
+                members = [k for k in w if w[k] > 0] if w else []
+                mean_b = sum(w[k] * (ps[k] - o) ** 2 for k in members) / sum(w[k] for k in members)
+                b = (p - o) ** 2
+                ev['estimators'][name] = {'p': round(p, 6), 'brier': round(b, 6), 'members': members,
+                                          'weights': {k: round(w[k], 6) for k in members}, 'participants_brier': round(mean_b, 6),
+                                          'ambiguity': round(mean_b - b, 6)}
+            out.append(ev)
+            for k in (seats if c['h'] == '1d' else ()):
+                if ps[k] != 0.5:
+                    t = today.setdefault(k, [0, 0])
+                    t[0] += int((ps[k] > 0.5) == bool(o))
+                    t[1] += 1
+        for k, (rt, n) in today.items():
+            h = hist.setdefault(k, [0, 0])
+            h[0] += rt
+            h[1] += n
+    return {'events': out, 'hist': hist}
+
+def frozen_report(events):
+    ev = [e for e in events if 'frozen' in e['estimators'] and str(e['session']) >= FROZEN_FROM]
+    out = {'from': FROZEN_FROM, 'prospective': True, 'spec': FROZEN_SPEC, 'spec_sha256': frozen_sha256(), 'n_events': len(ev),
+           'sessions': len({e['session'] for e in ev}), 'brier': None, 'consensus_brier': None, 'mean_diff': None, 'diff_ci': None, 'why_null': None}
+    if not ev:
+        out['why_null'] = 'no scored session from ' + FROZEN_FROM + ' yet (the ensemble counts prospectively only)'
+        return out
+    out['brier'] = round(sum(e['estimators']['frozen']['brier'] for e in ev) / len(ev), 4)
+    out['consensus_brier'] = round(sum(e['estimators']['consensus']['brier'] for e in ev) / len(ev), 4)
+    out['mean_diff'] = round(out['brier'] - out['consensus_brier'], 4)
+    by = {}
+    for e in ev:
+        by.setdefault(e['session'], []).append(e['estimators']['frozen']['brier'] - e['estimators']['consensus']['brier'])
+    out['diff_ci'] = cluster_bootstrap([v for _, v in sorted(by.items())], pooled_mean)
+    if out['diff_ci'] is None:
+        out['why_null'] = f'under {MIN_SESSIONS} scored sessions: the interval is null, the numbers stay'
+    return out
+
+def estimator_event_rows(events):
+    out = []
+    for ev in events:
+        for name, e in sorted(ev['estimators'].items()):
+            out.append({'event_id': ev.get('event_id'), 'estimator': name, 'key': ev['key'], 'session': ev['session'], 'h': ev['h'],
+                        'outcome': ev['outcome'], 'members': e['members'], 'weights': e['weights'], 'p': e['p'], 'brier': e['brier']})
+    return out
+
+def estimators_summary(events):
+    acc = {}
+    for ev in events:
+        for name, e in ev['estimators'].items():
+            for hh in ('all', ev['h']):
+                a = acc.setdefault(name, {}).setdefault(hh, [0, 0.0, 0.0, 0.0, 0.0])
+                a[0] += 1
+                a[1] += e['brier']
+                a[2] += e['participants_brier']
+                a[3] += e['ambiguity']
+                a[4] = max(a[4], abs(e['participants_brier'] - e['ambiguity'] - e['brier']))
+    return {name: {hh: {'n': a[0], 'brier': round(a[1] / a[0], 4), 'participants_brier': round(a[2] / a[0], 4), 'ambiguity': round(a[3] / a[0], 4),
+                        'identity_gap_max': round(a[4], 6), 'identity_holds': a[4] < 1e-5}
+                    for hh, a in sorted(hs.items())} for name, hs in sorted(acc.items())}
+
+def seat_out_report_from(cells, min_others=2, min_sessions=MIN_SESSIONS):
+    per = {}
+    for c in cells:
+        n = len(c['p'])
+        if n <= min_others:
+            continue
+        pc = sum(c['p'].values()) / n
+        full = (pc - c['o']) ** 2
+        for k, p in c['p'].items():
+            wo = (sum(c['p'].values()) - p) / (n - 1)
+            per.setdefault(k, {}).setdefault(c['session'], []).append((full, (wo - c['o']) ** 2))
+    out = {}
+    for k, ss in sorted(per.items()):
+        deltas = [[b - a for a, b in v] for _, v in sorted(ss.items())]
+        n = sum(map(len, deltas))
+        w = sum(a for v in ss.values() for a, _ in v) / n
+        wo = sum(b for v in ss.values() for _, b in v) / n
+        out[k] = {'cells': n, 'sessions': len(ss), 'brier_with': round(w, 4), 'brier_without': round(wo, 4), 'delta': round(wo - w, 4),
+                  'delta_ci': cluster_bootstrap(deltas, pooled_mean, min_clusters=min_sessions)}
+    return out
+
+SEAT_OUT_FREEZE_FROM = '2026-10-21'
+
+def seat_out_after_freeze(cells, frm=SEAT_OUT_FREEZE_FROM):
+    win = [c for c in cells if str(c.get('session') or '') >= frm]
+    return {'from': frm, 'events': len(win), 'sessions': len({c['session'] for c in win}),
+            'rule': 'the same score as seat_out (the equal-mean consensus without the seat against with it on the same cells, 3+ seats a cell, interval '
+                    'by whole sessions) on the events of the sessions from the freeze of the weights; the sessions before it are not in this window',
+            'seats': seat_out_report_from(win)}
+
+def before_roster_change(window):
+    seats = {}
+    for k, v in sorted((window.get('seats') or {}).items()):
+        seats[k] = {'paired_loss_with': v['brier_with'], 'paired_loss_without': v['brier_without'], 'delta_if_removed': v['delta'],
+                    'delta_ci': v['delta_ci'], 'cells': v['cells'], 'sessions': v['sessions'], 'ready': v['delta_ci'] is not None}
+    return {'from': window.get('from'), 'what': 'delta_if_removed = loss without the seat - loss with it (above 0: removing it would hurt the consensus); '
+                                                'published for the window after the freeze, before any seat is added or removed (weights_freeze.seat_change)',
+            'seats': seats}
+
+def estimators_report(issues_dir=C.ISSUES_DIR, with_events=False):
+    import csv
+    import io
+    try:
+        try:
+            from engine.council_horizons import dataset_csv
+        except ImportError:
+            from council_horizons import dataset_csv
+        rows = list(csv.DictReader(io.StringIO(dataset_csv(issues_dir))))
+        sides = {}
+        for r in sorted({x.get('run_id') for x in rows if x.get('run_id')}):
+            st = C.read_json(os.path.join(C.run_dir(r, issues_dir), 'issue.json'), {}) or {}
+            for x, ss in (st.get('roster') or {}).items():
+                for s_ in ss:
+                    sides[s_] = x
+            for s_, m in (st.get('metas') or {}).items():
+                if isinstance(m, dict) and m.get('side') and s_ not in sides:
+                    sides[s_] = m['side']
+        cells = event_cells(rows)
+        est = estimators(cells, sides)
+        d = {'from': ESTIMATORS_FROM, 'n_events': len(est['events']), 'estimators': estimators_summary(est['events']),
+             'rules': {'family': 'from ' + FAMILY_FROM + ': every family (lab) of the models in the cell has one equal share, split equally inside the family, '
+                                 'so one family never outweighs another (the seats of today are one a lab: it equals the equal mean until a lab has two)',
+                       'consensus': 'the equal mean of the forecasts of the cell', 'trimmed': TRIM_RULE, 'weighted': WEIGHTS_RULE,
+                       'usa': 'the equal mean of the US-side seats', 'china': 'the equal mean of the China-side seats',
+                       'ambiguity': 'a market-session (run, asset, horizon): the mean Brier of the participants minus the Brier of the estimator\'s mean '
+                                    '(weighted as the estimator is); identity checked at every event, `identity_gap_max`'},
+             'seat_out': {'what': 'leave-one-seat-out on the common events: the equal-mean consensus without the seat against with it on the same cells '
+                                  '(delta > 0 - the seat lowers the consensus loss); a cell needs 3 or more seats; interval by whole sessions',
+                          'seats': seat_out_report_from(cells)}}
+        try:
+            d['seat_out_after_freeze'] = seat_out_after_freeze(cells)
+            d['before_roster_change'] = before_roster_change(d['seat_out_after_freeze'])
+        except Exception as e:
+            d['seat_out_after_freeze_error'] = type(e).__name__
+        try:
+            d['frozen_ensemble'] = frozen_report(est['events'])
+        except Exception as e:
+            d['frozen_ensemble_error'] = type(e).__name__
+        try:
+            try:
+                from engine import council_decomp as DC
+            except ImportError:
+                import council_decomp as DC
+            d['us_cn_common'] = DC.us_cn_common(est['events'])
+            d['leave_one_out'] = DC.leave_one_out(cells)
+        except Exception as e:
+            d['us_cn_error'] = type(e).__name__
+        if with_events:
+            d['events'] = est['events']
+            try:
+                d['event_rows'] = estimator_event_rows(est['events'])
+            except Exception as e:
+                d['event_rows_error'] = type(e).__name__
+        return d
+    except Exception as e:
+        return {'error': type(e).__name__}
+
+def consensus_report(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    try:
+        try:
+            from engine.council_horizons import dataset_csv
+        except ImportError:
+            from council_horizons import dataset_csv
+        split = {}
+        rows_ = list(csv.DictReader(io.StringIO(dataset_csv(issues_dir))))
+        cbh = consensus_brier_by_horizon(rows_, split)
+        try:
+            try:
+                from engine import council_sharp
+            except ImportError:
+                import council_sharp
+            for h, x in council_sharp.consensus_neff(rows_).items():
+                if h in cbh:
+                    cbh[h].update(n_probs=x['n_probs'], n_eff=x['n_eff'], rho=x['rho'], n_eff_seats=x['seats'], n_eff_runs=x['runs'],
+                                  n_eff_why_null=x.get('why_null'), n_eff_per_run=x['per_run'])
+        except Exception as e:
+            split_err = type(e).__name__
+            for x in cbh.values():
+                x['n_eff_error'] = split_err
+        return {'consensus_brier_by_horizon': cbh,
+                'n_eff_note': 'n_probs = the probabilities that entered the consensus; rho = the mean pairwise correlation of the models\' probabilities across the indicators of a run '
+                              '(mean over the runs); n_eff = n/(1+(n-1)rho) the effective voices (an estimate from the correlation of the errors), mean over the runs (null when no run has 3+ models in 4+ indicators); '
+                              'the same cells as the Brier',
+                'what': 'Brier of the mean stated probability of the models per asset and session, by horizon, on the issue\'s one event only; coin = 0.25; models_mean = the mean Brier of the single models on the same cells',
+                'cells_split': split, 'rule': CONSENSUS_EVENT_RULE}
+    except Exception as e:
+        return {'consensus_brier_by_horizon': {}, 'error': type(e).__name__}
+
+STAGES_FROM = '2026-10-22'
+STAGE_SESSIONS = 5
+STAGE_QUESTIONS = 20
+STAGES_RULE = ('The first line of the accuracy block (council-stats.json, goal.headline) is chosen by fixed stages, in force from ' + STAGES_FROM + '. '
+               'Sealed in the run line from ' + STAGES_FROM + '; the first line of 21.10 was shown by this same rule before the seal. '
+               'The window is always from the first scored session. A comparable question is a crowd question of the contract\'s own outcome where the Council '
+               'and the crowd both back a side (a probability other than exactly 50); a side is right when it is the contract\'s outcome. '
+               'Stage count - under ' + str(STAGE_SESSIONS) + ' scored sessions: the count in pieces, the Council against the crowd (right of comparable), the number of '
+               'sessions and the date of the ' + str(STAGE_SESSIONS) + 'th session by the trading calendar, when the interval appears. '
+               'Stage bss - from ' + str(STAGE_SESSIONS) + ' scored sessions and the interval: the Council\'s BSS to the crowd with its interval by sessions. '
+               'Stage percent - from ' + str(STAGE_QUESTIONS) + ' comparable questions on top of that: the percents of right sides of the Council and of the crowd, with the BSS and its interval. '
+               'No number comes from an AI; the stages are not changed after the fact.')
+PRIMARY_CHECK_DATE = '2027-04-30'
+PRIMARY_RULE = {
+    'order': 'read in order: confirmed if the 95% CI is above 0; otherwise no gain of practical size if the 90% CI is inside +-0.01; otherwise inconclusive; '
+             'a confirmed gain whose 90% CI is inside the zone +-0.01 is marked `within_margin`',
+    'verdicts': ['confirmed', 'no gain of practical size', 'inconclusive'], 'marker': 'within_margin',
+    'check_date': PRIMARY_CHECK_DATE,
+    'note': 'the rule and the check date only: the primary test is read on the check date, and no running number of it is published before it',
+}
+GOAL_VERDICTS = ('interval above 0', 'includes 0', 'below 0', 'too few sessions (<5) — no verdict')
+
+def _goal_verdict(iv):
+    if iv is None:
+        return GOAL_VERDICTS[3]
+    return GOAL_VERDICTS[0] if iv['lo'] > 0 else GOAL_VERDICTS[2] if iv['hi'] < 0 else GOAL_VERDICTS[1]
+
+def _goal_n_eff(clusters):
+    cl = [c for c in clusters if c]
+    k, n = len(cl), sum(len(c) for c in cl)
+    if k < 2 or n <= k:
+        return float(n) if n else None
+    m = sum(sum(c) for c in cl) / n
+    ssb = sum(len(c) * (sum(c) / len(c) - m) ** 2 for c in cl)
+    ssw = sum((x - sum(c) / len(c)) ** 2 for c in cl for x in c)
+    msb, msw = ssb / (k - 1), ssw / (n - k)
+    n0 = (n - sum(len(c) ** 2 for c in cl) / n) / (k - 1)
+    rho = max(0.0, (msb - msw) / (msb + (n0 - 1) * msw)) if msb + (n0 - 1) * msw > 0 else 0.0
+    return round(n / (1 + (n / k - 1) * rho), 1)
+
+def _goal_one(cells):
+    if not cells:
+        return None
+    by = {}
+    for s_, bw, br in cells:
+        by.setdefault(s_, []).append((bw, br))
+    sw, sr = sum(c[1] for c in cells), sum(c[2] for c in cells)
+    gains = [[br - bw for bw, br in v] for _, v in sorted(by.items())]
+    iv = weighted_interval(gains) if len(by) >= MIN_SESSIONS else None
+    d = {'bss': round(1 - sw / sr, 4) if sr > 0 else None, 'interval': None, 'n_events': len(cells), 'n_sessions': len(by),
+         'n_eff': _goal_n_eff(gains)}
+    if iv and sr > 0:
+        mr = sr / len(cells)
+        d['interval'] = {'lo': round(iv['lo'] / mr, 4), 'hi': round(iv['hi'] / mr, 4), 'level': iv['level'], 'method': iv['method'],
+                         'approximate': iv['approximate'], 'clusters': iv['clusters']}
+    d['verdict'] = _goal_verdict(d['interval'])
+    return d
+
+def _fifth_session(first):
+    try:
+        try:
+            from engine import council_prices as P_
+        except ImportError:
+            import council_prices as P_
+        d = datetime.date.fromisoformat(first)
+        if not P_.is_session(d):
+            d = P_.next_session(d.isoformat())
+        for _ in range(STAGE_SESSIONS - 1):
+            d = P_.next_session(d.isoformat())
+        return d.isoformat()
+    except Exception:
+        return None
+
+def goal_headline(sessions, hits, crowd_block, as_of=None):
+    n, k = len(hits), len(sessions)
+    cr = sum(h[1] for h in hits)
+    kr = sum(h[2] for h in hits)
+    first = sessions[0] if sessions else None
+    d = {'rule_from': STAGES_FROM, 'window': {'from': first, 'to': as_of}, 'sessions': k, 'comparable': n,
+         'council_right': cr, 'crowd_right': kr}
+    iv = (crowd_block or {}).get('interval')
+    if k >= STAGE_SESSIONS and iv:
+        d.update({'stage': 'bss', 'bss': crowd_block['bss'], 'interval': {'lo': iv['lo'], 'hi': iv['hi'], 'level': iv['level']}})
+        if n >= STAGE_QUESTIONS:
+            d['stage'] = 'percent'
+            d['percent'] = {'council': round(100 * cr / n, 1), 'crowd': round(100 * kr / n, 1)}
+    else:
+        d['stage'] = 'count'
+        d['interval_from'] = _fifth_session(first) if first and k < STAGE_SESSIONS else None
+    pct = d.get('percent')
+    d['line'] = (f"{first} to {as_of}: Council's side on the crowd's questions {pct['council']}% vs crowd {pct['crowd']}% of {n}; BSS to the crowd {d['bss']} [{iv['lo']}; {iv['hi']}]" if d['stage'] == 'percent'
+                 else f"{first} to {as_of}: BSS to the crowd {d['bss']} [{iv['lo']}; {iv['hi']}] over {k} sessions" if d['stage'] == 'bss'
+                 else f"{first} to {as_of}: Council's side on the crowd's questions: {cr} of {n}; crowd {kr} of {n}; {k} sessions" + (f"; interval from {d['interval_from']}" if d['interval_from'] else ''))
+    return d
+
+def goal_from(cells, clim=None, crowd=None, as_of=None):
+    acc = {}
+    hits = []
+    for c in cells:
+        run, asset, h = c['key']
+        who = {'_council': sum(c['p'].values()) / len(c['p'])}
+        who.update(c['p'])
+        for name, p in who.items():
+            a = acc.setdefault(name, {}).setdefault(h, {'coin': [], 'climatology_fixed': [], 'crowd': []})
+            b = (p - c['o']) ** 2
+            a['coin'].append((c['session'], b, 0.25))
+            q = (clim or {}).get(asset) if h == '1d' else None
+            if q is not None:
+                a['climatology_fixed'].append((c['session'], b, (q - c['o']) ** 2))
+            x = (crowd or {}).get((run, asset)) if h == '1d' else None
+            if x and x.get('up') is not None and x.get('ai') is not None and x.get('crowd') is not None:
+                pa = x['ai'] / 100 if name == '_council' else ((x.get('by') or {}).get(name) or {}).get('ai')
+                pa = pa if name == '_council' else (pa / 100 if pa is not None else None)
+                if pa is not None:
+                    a['crowd'].append((c['session'], (pa - x['up']) ** 2, (x['crowd'] / 100 - x['up']) ** 2))
+                if name == '_council' and x['ai'] != 50 and x['crowd'] != 50:
+                    hits.append((c['session'], int((x['ai'] > 50) == bool(x['up'])), int((x['crowd'] > 50) == bool(x['up']))))
+    def fmt(hs, council=False):
+        out = {h: {k: _goal_one(v) for k, v in sorted(r.items())} for h, r in sorted(hs.items())}
+        for h, r in out.items():
+            if h == '1d' and r.get('crowd') is None:
+                r['crowd_reason'] = 'no contract outcomes yet' if council else 'no contract outcomes for the models yet'
+        return out
+    council_out = fmt(acc.get('_council', {}), True)
+    sessions = sorted({c['session'] for c in cells})
+    return {'headline': goal_headline(sessions, hits, ((council_out.get('1d') or {}).get('crowd')), as_of), 'as_of': as_of, 'goal': 'the Council or the models beat the crowd and the references statistically',
+            'bss': 'BSS = 1 - Brier / Brier of the reference on the same events (above 0: better than the reference). Council = the equal mean of the cell\'s '
+                   'probabilities, the issue\'s one event. coin = 0.25; climatology_fixed and crowd only at 1d (the crowd: the answer to the '
+                   'crowd\'s question against the contract\'s OWN outcome (never ours), Polymarket else Kalshi, only cells where the contract has an outcome; '
+                   'a model needs its own pair in the crowd line, else null).',
+            'interval': 'the 95% interval of the mean gain by whole sessions (weighted_interval: Student t on the cluster-robust error from 5 sessions, '
+                        'bootstrap from 20; under 5 sessions null), divided by the mean Brier of the reference; n_eff = events / (1 + (mean events per session - 1) rho)',
+            'verdicts': list(GOAL_VERDICTS),
+            'council': council_out, 'models': {k: fmt(v) for k, v in sorted(acc.items()) if k != '_council'}}
+
+def goal_report(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    try:
+        try:
+            from engine.council_horizons import dataset_csv
+            from engine import council_calibration as CAL
+            from engine import council_clim_window as CW
+        except ImportError:
+            from council_horizons import dataset_csv
+            import council_calibration as CAL
+            import council_clim_window as CW
+        rows = list(csv.DictReader(io.StringIO(dataset_csv(issues_dir))))
+        cells = event_cells(rows)
+        win = CW.load()
+        clim = {c: ((a.get('horizons') or {}).get('1d') or {}).get('p_up_ex_draw') for c, a in ((win or {}).get('assets') or {}).items()}
+        clim = {k: v for k, v in clim.items() if v is not None}
+        crowd = {}
+        for k_, srcs in CAL.crowd_rows(issues_dir).items():
+            x = srcs.get('polymarket') or next(iter(srcs.values()), None)
+            if x:
+                crowd[k_] = x
+        last = {}
+        for r_ in C.read_jsonl(C.book_path(issues_dir)):
+            if r_.get('kind') == 'crowd':
+                last[r_.get('run_id')] = r_
+        for rid, r_ in last.items():
+            for key, x in (r_.get('rows') or {}).items():
+                code = key.split('@')[0]
+                if (rid, code) in crowd or not isinstance(x, dict) or x.get('up') is None or x.get('ai') is None or x.get('crowd') is None:
+                    continue
+                if (x.get('src') or 'polymarket') != 'polymarket' and (rid, code) in {(k[0], k[1]) for k in crowd}:
+                    continue
+                crowd[(rid, code)] = {'up': int(x['up']), 'ai': float(x['ai']), 'crowd': float(x['crowd']), 'by': {}}
+        return goal_from(cells, clim, crowd, as_of=max((c['session'] for c in cells), default=None))
+    except Exception as e:
+        return {'headline': None, 'error': type(e).__name__}
+
+def draw_band():
+    try:
+        return C.draw_band_method()
+    except Exception:
+        return None
+
+def draw_band_inputs(issues_dir=C.ISSUES_DIR):
+    try:
+        try:
+            from engine import council_repro_open as RO
+        except ImportError:
+            import council_repro_open as RO
+        return RO.draw_band_inputs(issues_dir)
+    except Exception:
+        return None
+
+def counted_50(issues_dir=C.ISSUES_DIR):
+    seats, hz = {}, {}
+    for r in C.score_lines(issues_dir):
+        for seat, v in (r.get('seats') or {}).items():
+            if v.get('nm'):
+                seats[seat] = seats.get(seat, 0) + int(v['nm'])
+    for r in _horizon_lines(issues_dir):
+        for seat, v in (r.get('seats') or {}).items():
+            if v.get('nm'):
+                hz.setdefault(r.get('h'), {})[seat] = hz.get(r.get('h'), {}).get(seat, 0) + int(v['nm'])
+    return {'seats': seats, 'total': sum(seats.values()), 'horizons': hz,
+            'note': 'cells left unanswered inside an answer that gave forecasts, counted as 50% (Brier 0.25, no side) from 2026-10-20; a stated 50% is not here'}
+
+def block_bootstrap(series, stat, block, resamples=RESAMPLES, level=LEVEL, seed=SEED):
+    n = len(series)
+    block = max(1, int(block))
+    if n < 2 * block or n < MIN_SESSIONS:
+        return None
+    rng = random.Random(seed)
+    k = -(-n // block)
+    draws = []
+    for _ in range(resamples):
+        out = []
+        for _ in range(k):
+            i = rng.randrange(n - block + 1)
+            out.extend(series[i:i + block])
+        v = stat(out[:n])
+        if v is not None:
+            draws.append(v)
+    if not draws:
+        return None
+    a = (1 - level) / 2
+    return {'lo': round(quantile(draws, a), 4), 'hi': round(quantile(draws, 1 - a), 4), 'level': level, 'resamples': len(draws), 'n': n,
+            'block': block, 'method': 'moving_block_bootstrap', 'approximate': False}
+
+def _horizon_lines(issues_dir=C.ISSUES_DIR):
+    last = {}
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'score_h':
+            last[(r.get('run_id'), r.get('h'))] = r
+    return sorted(last.values(), key=lambda r: (r.get('session') or '', r.get('run_id') or '', r.get('h') or ''))
+
+DESCRIPTIVE_H = ('6m',)
+DESCRIPTIVE_NOTE = ('descriptive: the six-month outcomes overlap (126 sessions each) and are few, so the number is shown without an interval and '
+                    'is not a test of who is better')
+
+def horizon_intervals(issues_dir=C.ISSUES_DIR):
+    try:
+        from engine import council_horizons as H
+    except ImportError:
+        import council_horizons as H
+    lines = _horizon_lines(issues_dir)
+    out = {}
+    for h in ('1w', '1m', '6m'):
+        pooled, per_seat = [], {}
+        for r in lines:
+            if r.get('h') != h:
+                continue
+            tot = nb = 0
+            for seat, v in (r.get('seats') or {}).items():
+                k = int(v.get('nb') or 0)
+                if v.get('brier') is None or not k:
+                    continue
+                tot += float(v['brier']) * k
+                nb += k
+                per_seat.setdefault(seat, []).append((float(v['brier']) * k, k))
+            if nb:
+                pooled.append((tot, nb))
+
+        def cell(parts):
+            series = [t / k for t, k in parts]
+            return {'runs': len(series), 'n': sum(k for _, k in parts), 'brier': round(sum(t for t, _ in parts) / sum(k for _, k in parts), 4) if parts else None,
+                    'brier_ci': block_bootstrap(series, lambda x: sum(x) / len(x), H.N[h])}
+        out[h] = {'block': H.N[h], **cell(pooled), 'seats': {k: cell(v) for k, v in sorted(per_seat.items())}}
+        if h in DESCRIPTIVE_H:
+            out[h].update(descriptive=True, descriptive_note=DESCRIPTIVE_NOTE, brier_ci=None)
+            for v in out[h]['seats'].values():
+                v['brier_ci'] = None
+    return {'method': 'moving-block bootstrap over the runs in time order (one mean Brier per run from the `score_h` lines), block = the horizon\'s sessions '
+                      '(1w 5, 1m 21, 6m 126): the outcomes of neighbouring runs overlap, so single runs are never drawn; needs 2 blocks',
+            'horizons': out}
+
+RANK_RULE = ('A model is ranked after 30 resolved forecasts on at least 10 trading days (thresholds rank_after, rank_days) - counted BY HORIZON, '
+             'and the first rank is the 1d one: a model gets a 1w / 1m / 6m place only once it has its 1d place and the horizon\'s own 30 forecasts '
+             'on 10 runs. Places are shared on equal Brier (1, 1, 3). Every place comes with an interval (rank_lo - rank_hi, 95%) from resampling '
+             'the sessions (1d) or runs in blocks of the horizon\'s sessions (1w / 1m / 6m) and re-ranking all models each time; models whose '
+             'interval reaches the group leader\'s place form one tie group (tie_group) - they are not told apart by this sample.')
+
+def _rank_draws(series, block, resamples=RESAMPLES, seed=SEED, level=LEVEL):
+    keys = sorted({k for v in series.values() for k in v})
+    K = len(keys)
+    block = max(1, int(block))
+    if K < 2 or len(series) < 2 or K < 2 * block:
+        return {}
+    rnd = random.Random(seed)
+    got = {s_: [] for s_ in series}
+    for _ in range(resamples):
+        drawn = []
+        while len(drawn) < K:
+            i = rnd.randrange(0, K - block + 1)
+            drawn += keys[i:i + block]
+        means = {}
+        for s_, v in series.items():
+            t = sum(v[k][0] for k in drawn if k in v)
+            n = sum(v[k][1] for k in drawn if k in v)
+            if n:
+                means[s_] = t / n
+        for s_, m in means.items():
+            got[s_].append(1 + sum(1 for o in means.values() if o < m - 1e-12))
+    a = (1 - level) / 2
+    return {s_: (int(round(quantile(sorted(d), a))), int(round(quantile(sorted(d), 1 - a)))) for s_, d in got.items() if d}
+
+def _rank_table(series, block, need_n, need_keys, allowed=None):
+    rows = []
+    for s_, v in series.items():
+        n = sum(x[1] for x in v.values())
+        if n >= need_n and len(v) >= need_keys and (allowed is None or s_ in allowed):
+            rows.append({'seat': s_, 'n': n, 'keys': len(v), 'brier': round(sum(x[0] for x in v.values()) / n, 4)})
+    if not rows:
+        return []
+    rows.sort(key=lambda r: (r['brier'], r['seat']))
+    place = 0
+    for i, r in enumerate(rows):
+        if i == 0 or r['brier'] != rows[i - 1]['brier']:
+            place = i + 1
+        r['rank'] = place
+    iv = _rank_draws({r['seat']: series[r['seat']] for r in rows}, block)
+    for r in rows:
+        lo, hi = iv.get(r['seat']) or (None, None)
+        r['rank_lo'], r['rank_hi'] = (min(lo, r['rank']), max(hi, r['rank'])) if lo is not None else (None, None)
+    group, lead = 0, None
+    for r in rows:
+        if lead is None or r['rank_lo'] is None or lead['rank_hi'] is None or r['rank_lo'] > lead['rank_hi']:
+            group, lead = group + 1, r
+        r['tie_group'] = group
+    for g in {r['tie_group'] for r in rows}:
+        if sum(1 for r in rows if r['tie_group'] == g) == 1:
+            next(r for r in rows if r['tie_group'] == g)['tie_group'] = None
+    return rows
+
+RANK_1D_BASIS = ('№450: the 1d place, its interval and the 30/10 count are all on the forecasts of the main Brier: a row with `pall` (from '
+                 '2026-10-21) - every forecast of the shared event, a stated 50% and a draw included; an earlier row - the stated forecasts `p` + `p50` '
+                 '(a stated 50% included), a draw out, as those days were published (the same cells as the pairs)')
+
+def rank_series_1d(issues_dir=C.ISSUES_DIR, cells=None):
+    cells = pair_cells(issues_dir) if cells is None else cells
+    out = {}
+    for sess, cs in cells.items():
+        for c in cs.values():
+            for seat, b in c.items():
+                if str(seat).startswith('_'):
+                    continue
+                t, n = out.setdefault(seat, {}).get(sess, (0.0, 0))
+                out[seat][sess] = (t + b, n + 1)
+    return out
+
+def _ranks_safe(issues_dir):
+    try:
+        return rank_report(issues_dir)
+    except Exception as e:
+        return {'error': f'{type(e).__name__}: {e}'}
+
+def rank_report(issues_dir=C.ISSUES_DIR):
+    th = C.cfg().get('thresholds') or {}
+    need_n, need_d = int(th.get('rank_after', 30)), int(th.get('rank_days', 10))
+    one = rank_series_1d(issues_dir)
+    out = {'rule': RANK_RULE, 'rank_after': need_n, 'rank_days': need_d, 'level': LEVEL, 'resamples': RESAMPLES, 'horizons': {}}
+    first = _rank_table(one, 1, need_n, need_d)
+    out['horizons']['1d'] = {'block': 1, 'unit': 'session', 'basis': RANK_1D_BASIS, 'rows': first}
+    ranked1 = {r['seat'] for r in first}
+    per = {}
+    for r in _horizon_lines(issues_dir):
+        for seat, v in (r.get('seats') or {}).items():
+            k = int(v.get('nb') or 0)
+            if v.get('brier') is not None and k:
+                per.setdefault(r.get('h'), {}).setdefault(seat, {})[(r.get('session') or '', r.get('run_id') or '')] = (float(v['brier']) * k, k)
+    try:
+        from engine import council_horizons as H
+    except ImportError:
+        import council_horizons as H
+    for h in ('1w', '1m', '6m'):
+        out['horizons'][h] = {'block': H.N[h], 'unit': 'run', 'needs_1d_rank': True,
+                              'rows': _rank_table(per.get(h) or {}, H.N[h], need_n, need_d, allowed=ranked1),
+                              **({'descriptive': True, 'descriptive_note': DESCRIPTIVE_NOTE} if h in DESCRIPTIVE_H else {})}
+    return out
+
+_MOM: dict = {}
+
+def momentum(issues_dir=C.ISSUES_DIR, since=None, p=None, until=None):
+    m = (C.cfg().get('methodology') or {})
+    since = since or m.get('momentum_from') or '2026-10-20'
+    p = float(p if p is not None else m.get('momentum_p') or 55)
+    try:
+        st_ = os.stat(C.book_path(issues_dir))
+        key = (str(issues_dir), st_.st_size, st_.st_mtime_ns, since, p, until)
+    except (OSError, AttributeError, TypeError):
+        key = None
+    if key is not None and key in _MOM:
+        return dict(_MOM[key])
+    out = _momentum(issues_dir, since, p, until)
+    if key is not None:
+        if _MOM and next(iter(_MOM))[:3] != key[:3]:
+            _MOM.clear()
+        _MOM[key] = out
+    return dict(out)
+
+def _momentum(issues_dir, since, p, until):
+    last = {}
+    per, hit = {}, {}
+    for r in sorted(C.score_lines(issues_dir), key=lambda r: (r.get('session') or '', r.get('run_id') or '')):
+        sess = r.get('session') or ''
+        if until and sess > until:
+            break
+        for row in r.get('rows') or []:
+            d = row.get('1d') or {}
+            o = _outcome(d)
+            a = row.get('asset')
+            late = set(d.get('late_ref') or {})
+            on_rows = o is not None and d.get('cw') is not None and any(k not in late for k in d.get('p') or {})
+            if sess >= since and on_rows and last.get(a) is not None:
+                pu = p if last[a] == 1 else 100 - p
+                per.setdefault(sess, []).append((pu / 100 - o) ** 2)
+                hit.setdefault(sess, []).append(int(last[a] == o))
+            last[a] = o
+    cl = [per[s] for s in sorted(per)]
+    n = sum(len(c) for c in cl)
+    hs = [hit[s] for s in sorted(hit)]
+    return {'name': 'momentum', 'rule': "yesterday's direction of the same indicator, at a fixed confidence", 'p': p, 'since': since, 'n': n,
+            'sessions': len(cl), 'brier': round(pooled_mean(cl), 4) if n else None,
+            'hit': round(sum(map(sum, hs)) / n, 4) if n else None, 'brier_ci': cluster_bootstrap(cl, pooled_mean)}
+
+NAIVE_K = 500
+NAIVE_MIN = 200
+
+def naive_probability(cont, n, k=NAIVE_K):
+    if n < NAIVE_MIN:
+        return 0.5
+    return (cont + k) / (n + 2 * k)
+
+def momentum_naive(issues_dir=C.ISSUES_DIR, since=None, until=None, window=None):
+    try:
+        from engine import council_naive_window as W
+    except ImportError:
+        import council_naive_window as W
+    win = window if window is not None else W.load()
+    m = (C.cfg().get('methodology') or {})
+    since = since or m.get('momentum_from') or '2026-10-20'
+    pc = {code: naive_probability(x['continued'], x['transitions']) for code, x in ((win or {}).get('assets') or {}).items() if x.get('transitions')}
+    last = {}
+    per, hit = {}, {}
+    for r in sorted(C.score_lines(issues_dir), key=lambda r: (r.get('session') or '', r.get('run_id') or '')):
+        sess = r.get('session') or ''
+        if until and sess > until:
+            break
+        for row in r.get('rows') or []:
+            d = row.get('1d') or {}
+            o = _outcome(d)
+            a = row.get('asset')
+            late = set(d.get('late_ref') or {})
+            on_rows = o is not None and d.get('cw') is not None and any(k not in late for k in d.get('p') or {})
+            if sess >= since and on_rows and last.get(a) is not None:
+                c_ = pc.get(a, 0.5)
+                pu = c_ if last[a] == 1 else 1 - c_
+                per.setdefault(sess, []).append((pu - o) ** 2)
+                hit.setdefault(sess, []).append(int(last[a] == o))
+            last[a] = o
+    cl = [per[k] for k in sorted(per)]
+    n = sum(len(c) for c in cl)
+    hs = [hit[k] for k in sorted(hit)]
+    return {'name': 'momentum_naive', 'label': 'naive rule',
+            'rule': "yesterday's direction of the same indicator at the share of days that continued their direction over a FIXED window of daily closes "
+                    f"{(win or {}).get('window', ['2006-01-01', '2025-12-31'])[0]} .. {(win or {}).get('window', ['2006-01-01', '2025-12-31'])[1]} (before any forecast of the book), "
+                    f"pulled to 50% as (continued + {NAIVE_K}) / (transitions + {2 * NAIVE_K}); an indicator under {NAIVE_MIN} transitions stays at 50%",
+            'window_sha256': (win or {}).get('sha256'), 'window_transitions': {k: x.get('transitions') for k, x in ((win or {}).get('assets') or {}).items()},
+            'chance_of_continuing': {k: round(v, 4) for k, v in pc.items()},
+            'beside': ['coin (50%, Brier 0.25)', 'climatology', 'momentum (fixed p, kept as published)'], 'since': since, 'n': n,
+            'sessions': len(cl), 'brier': round(pooled_mean(cl), 4) if n else None,
+            'hit': round(sum(map(sum, hs)) / n, 4) if n else None, 'brier_ci': cluster_bootstrap(cl, pooled_mean),
+            'note': 'a fixed 55% against a fair coin has the expected Brier 0.5*0.45^2+0.5*0.55^2 = 0.2525, worse than the coin by construction'}
+
+def _z(q):
+    return statistics.NormalDist().inv_cdf(q)
+
+def design_effect(k, rho):
+    return 1 + (k - 1) * rho
+
+def sessions_needed(p1=0.55, p0=0.5, k=12, rho=0.2, alpha=0.05, power=0.8):
+    za, zb = _z(1 - alpha / 2), _z(power)
+    n_items = ((za * math.sqrt(p0 * (1 - p0)) + zb * math.sqrt(p1 * (1 - p1))) / (p1 - p0)) ** 2
+    return n_items * design_effect(k, rho) / k
+
+def power_sim(sessions, p1=0.55, k=12, rho=0.2, alpha=0.05, trials=1000, seed=SEED):
+    rng = random.Random(seed)
+    zc = _z(1 - alpha / 2)
+    s = (1 - rho) / rho if rho > 0 else None
+    rej = 0
+    for _ in range(trials):
+        means = []
+        for _ in range(sessions):
+            q = rng.betavariate(p1 * s, (1 - p1) * s) if s else p1
+            means.append(sum(rng.random() < q for _ in range(k)) / k)
+        sd = statistics.stdev(means)
+        if sd and abs((statistics.fmean(means) - 0.5) / (sd / math.sqrt(sessions))) > zc:
+            rej += 1
+    return rej / trials
+
+def icc(session_hits):
+    g = [h for h in session_hits if len(h) >= 2]
+    if len(g) < MIN_SESSIONS:
+        return None
+    n = sum(len(h) for h in g)
+    mean = sum(sum(h) for h in g) / n
+    ssb = sum(len(h) * (sum(h) / len(h) - mean) ** 2 for h in g)
+    ssw = sum(sum((x - sum(h) / len(h)) ** 2 for x in h) for h in g)
+    msb, msw = ssb / (len(g) - 1), ssw / (n - len(g))
+    k0 = (n - sum(len(h) ** 2 for h in g) / n) / (len(g) - 1)
+    den = msb + (k0 - 1) * msw
+    return max(0.0, (msb - msw) / den) if den else None
+
+def power_report(issues_dir=C.ISSUES_DIR, sim=True, trials=1000):
+    data = sessions_losses(issues_dir).get('_council') or {'hits': {}}
+    meas = icc([data['hits'][s] for s in sorted(data['hits'])])
+    k = 12
+    rows = []
+    for rho in (0.0, 0.05, 0.1, 0.2, 0.3, 0.5):
+        for p1 in (0.53, 0.55, 0.60):
+            n = sessions_needed(p1, 0.5, k, rho)
+            rows.append({'rho': rho, 'p_true': p1, 'sessions': math.ceil(n), 'months': round(n / TRADING_DAYS_MONTH, 1)})
+    n_s = len(data['hits'])
+    if meas is not None and n_s >= RHO_MEASURED_FROM:
+        head_rho, src = round(meas, 2), f'measured on the book ({n_s} sessions)'
+    elif meas is not None:
+        head_rho = round(max(RHO_ASSUMED, meas), 2)
+        src = f'max(assumed {RHO_ASSUMED}, measured {round(meas, 2)}): the measure is used alone only from {RHO_MEASURED_FROM} sessions'
+    else:
+        head_rho, src = RHO_ASSUMED, f'assumed (fewer than {MIN_SESSIONS} sessions in the book)'
+    head_n = math.ceil(sessions_needed(0.55, 0.5, k, head_rho))
+    out = {'question': 'sessions needed to tell a 55% hit rate from a coin (50%)', 'alpha': 0.05, 'power': 0.8, 'two_sided': True,
+           'forecasts_per_session': k, 'trading_days_per_month': TRADING_DAYS_MONTH,
+           'formula': 'forecasts = ((z_a*sqrt(p0 q0) + z_b*sqrt(p1 q1))/(p1-p0))^2; sessions = forecasts * (1+(k-1)*rho) / k',
+           'rho_measured': round(meas, 3) if meas is not None else None, 'rho_measured_sessions': len(data['hits']),
+           'rho_used_for_headline': head_rho, 'rho_source': src, 'rho_measured_from_sessions': RHO_MEASURED_FROM,
+           'headline': {'p_true': 0.55, 'rho': head_rho, 'sessions': head_n, 'months': round(head_n / TRADING_DAYS_MONTH, 1)},
+           'table': rows, 'sessions_in_book': len(data['hits'])}
+    if sim:
+        out['headline']['simulated_power'] = round(power_sim(head_n, 0.55, k, head_rho, trials=trials), 3)
+        out['headline']['simulation'] = f'{trials} trials, hit chance of a session ~ Beta, k={k}, cluster-robust z-test'
+    return out
+
+BRIER_REF = 0.25
+SD_LOSS_ASSUMED = 0.1
+BRIER_SESSIONS = (52, 126)
+
+def sessions_needed_brier(delta, sd=SD_LOSS_ASSUMED, k=12, rho=RHO_ASSUMED, alpha=0.05, power=0.8):
+    return ((_z(1 - alpha / 2) + _z(power)) * sd / delta) ** 2 * design_effect(k, rho) / k
+
+def min_detectable_brier(sessions, sd=SD_LOSS_ASSUMED, k=12, rho=RHO_ASSUMED, alpha=0.05, power=0.8):
+    return (_z(1 - alpha / 2) + _z(power)) * sd * math.sqrt(design_effect(k, rho) / k / sessions)
+
+def power_sim_brier(sessions, delta, sd=SD_LOSS_ASSUMED, k=12, rho=RHO_ASSUMED, alpha=0.05, trials=1000, seed=SEED):
+    rng = random.Random(seed)
+    zc = _z(1 - alpha / 2)
+    a, b = math.sqrt(rho), math.sqrt(1 - rho)
+    rej = 0
+    for _ in range(trials):
+        m = []
+        for _ in range(sessions):
+            z = rng.gauss(0, 1)
+            m.append(sum(BRIER_REF - delta + sd * (a * z + b * rng.gauss(0, 1)) for _ in range(k)) / k)
+        sdm = statistics.stdev(m)
+        if sdm and abs((statistics.fmean(m) - BRIER_REF) / (sdm / math.sqrt(sessions))) > zc:
+            rej += 1
+    return rej / trials
+
+def brier_power(issues_dir=C.ISSUES_DIR, sim=True, trials=1000):
+    data = sessions_losses(issues_dir)
+    cl = [v for k, d in data.items() if not k.startswith('_') for v in [d['sessions']]]
+    per_session = collections.defaultdict(list)
+    for d in cl:
+        for sess, ls in d.items():
+            per_session[sess].extend(ls)
+    flat = [x for ls in per_session.values() for x in ls]
+    sd, src = SD_LOSS_ASSUMED, f'assumed (fewer than 30 forecasts in the book)'
+    if len(flat) >= 30:
+        sd, src = statistics.pstdev(flat), f'measured on the book ({len(flat)} forecasts of the seats)'
+    rho = icc([per_session[k] for k in sorted(per_session)])
+    if rho is not None:
+        r, rho_src = (rho if len(per_session) >= RHO_MEASURED_FROM else max(RHO_ASSUMED, rho)), "measured on the seats' losses (intra-session correlation)"
+    else:
+        try:
+            prox = (n_eff_report(issues_dir).get('mean') or {}).get('rho')
+        except Exception:
+            prox = None
+        r, rho_src = (max(RHO_ASSUMED, prox), "proxy: the measured mean correlation of the seats' probabilities (n_eff), until 5 sessions") if prox is not None \
+            else (RHO_ASSUMED, f'assumed {RHO_ASSUMED} (nothing to measure yet)')
+    k = 12
+    out = {'question': 'the smallest Brier drop below the coin (0.25) that can be told from it', 'reference': BRIER_REF, 'alpha': 0.05, 'power': 0.8,
+           'two_sided': True, 'forecasts_per_session': k, 'sd_loss': round(sd, 4), 'sd_source': src, 'rho_losses': round(r, 3), 'rho_source': rho_src,
+           'formula': 'sessions = ((z_a + z_b) sd / delta)^2 x (1 + (k-1) rho) / k; delta_min = (z_a + z_b) sd sqrt((1 + (k-1) rho) / (k sessions))',
+           'at_sessions': {str(n): {'min_difference': round(min_detectable_brier(n, sd, k, r), 4),
+                                    'tells_a_brier_below': round(BRIER_REF - min_detectable_brier(n, sd, k, r), 4)} for n in BRIER_SESSIONS},
+           'sessions_for_difference': [{'difference': d, 'sessions': math.ceil(sessions_needed_brier(d, sd, k, r)),
+                                        'months': round(sessions_needed_brier(d, sd, k, r) / TRADING_DAYS_MONTH, 1)} for d in (0.005, 0.01, 0.02, 0.03, 0.05)]}
+    if sim:
+        n0 = BRIER_SESSIONS[0]
+        out['simulated_power_at_min_difference'] = {'sessions': n0, 'power': round(power_sim_brier(n0, min_detectable_brier(n0, sd, k, r), sd, k, r, trials=trials), 3),
+                                                    'trials': trials}
+    return out
+
+def _runs(issues_dir=C.ISSUES_DIR):
+    root = C.root(issues_dir)
+    out = []
+    for name in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        if re.match(r'^\d{4}-\d{2}-\d{2}-', name):
+            st = C.read_json(os.path.join(root, name, 'issue.json'), {}) or {}
+            if st.get('answers'):
+                out.append((name, st))
+    return out
+
+def run_votes(issue, h='1d'):
+    out = {}
+    for seat, a in (issue.get('answers') or {}).items():
+        for code, it in ((a or {}).get('items') or {}).items():
+            p = (it or {}).get(h) or {}
+            if p.get('missing') or p.get('prob_up') is None:
+                continue
+            out.setdefault(code, {})[seat] = float(p['prob_up'])
+    return out
+
+def pearson(x, y):
+    if len(x) < 4:
+        return None
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    sx = math.sqrt(sum((a - mx) ** 2 for a in x))
+    sy = math.sqrt(sum((b - my) ** 2 for b in y))
+    if not sx or not sy:
+        return None
+    return sum((a - mx) * (b - my) for a, b in zip(x, y)) / (sx * sy)
+
+def corr_matrix(votes, seats):
+    r = {}
+    for a, b in itertools.combinations(seats, 2):
+        common = [c for c, v in votes.items() if a in v and b in v]
+        x = pearson([votes[c][a] for c in common], [votes[c][b] for c in common])
+        if x is not None:
+            r[(a, b)] = x
+    return r
+
+def kish(n, rho):
+    return n / (1 + (n - 1) * max(0.0, rho)) if n else 0.0
+
+def participation(seats, r):
+    n = len(seats)
+    if not n:
+        return 0.0
+    f = n + 2 * sum(v * v for v in r.values())
+    return n * n / f
+
+def n_eff_of_votes(votes, drop=()):
+    v = {c: s for c, s in votes.items() if c not in drop}
+    seats = sorted({s for x in v.values() for s in x})
+    cnt = collections.Counter(s for x in v.values() for s in x)
+    seats = [s for s in seats if cnt[s] >= max(4, len(v) // 2)]
+    if len(seats) < 3 or len(v) < 4:
+        return None
+    r = corr_matrix(v, seats)
+    if not r:
+        return None
+    rho = sum(r.values()) / len(r)
+    full = {c: {s: x[s] for s in seats if s in x} for c, x in v.items() if all(s in x for s in seats)}
+    beyond = None
+    if len(full) >= 4:
+        dev = {}
+        for c, x in full.items():
+            m = sum(x.values()) / len(x)
+            dev[c] = {s: x[s] - m for s in seats}
+        rd = corr_matrix(dev, seats)
+        if rd:
+            beyond = round(1 + participation(seats, rd), 2)
+    return {'seats': len(seats), 'indicators': len(v), 'rho': round(rho, 3), 'n_eff': round(kish(len(seats), rho), 2),
+            'n_eff_participation': round(participation(seats, r), 2), 'n_eff_beyond_consensus': beyond}
+
+def n_eff_errors(issues_dir=C.ISSUES_DIR):
+    per = []
+    for r in sorted(C.score_lines(issues_dir), key=lambda r: r.get('session') or ''):
+        err = {}
+        for row in r.get('rows') or []:
+            for seat, v in ((row.get('1d') or {}).get('p') or {}).items():
+                if v and v[0] != 50 and v[1] is not None:
+                    err.setdefault(row.get('asset'), {})[seat] = float(int((v[0] > 50) != bool(v[1])))
+        seats = sorted({s for x in err.values() for s in x})
+        rr = corr_matrix(err, seats) if len(seats) >= 3 and len(err) >= 4 else {}
+        if rr:
+            rho = sum(rr.values()) / len(rr)
+            per.append({'session': r.get('session'), 'seats': len(seats), 'rho': round(rho, 3), 'n_eff': round(kish(len(seats), rho), 2)})
+    if not per:
+        return None
+    return {'measures': 'error_independence', 'method': 'per scored session: mean pairwise correlation of the seats\' error indicators across the '
+                                                        'indicators, n_eff = n/(1+(n-1)rho); averaged over sessions', 'sessions': len(per),
+            'n_eff': round(sum(x['n_eff'] for x in per) / len(per), 2), 'rho': round(sum(x['rho'] for x in per) / len(per), 3), 'per_session': per}
+
+def n_eff_report(issues_dir=C.ISSUES_DIR):
+    runs = _runs(issues_dir)
+    per, per_g = [], []
+    for rid, st in runs:
+        votes = run_votes(st)
+        a, b = n_eff_of_votes(votes), n_eff_of_votes(votes, LINKED_DROP)
+        if a:
+            per.append({'run': rid, **a})
+        if b:
+            per_g.append({'run': rid, **b})
+
+    def mean(rows, k):
+        xs = [x[k] for x in rows if x.get(k) is not None]
+        return round(sum(xs) / len(xs), 2) if xs else None
+
+    def ci(rows, k):
+        return cluster_bootstrap([[x[k]] for x in rows if x.get(k) is not None], pooled_mean)
+    return {'method': 'for each run: mean pairwise correlation of the seats probabilities across the indicators (rho), n_eff = n/(1+(n-1)rho); '
+                      'participation ratio of the same matrix as a check; the interval is drawn by runs. per_run = ALL seats that answered, with no cut by the seal time '
+                      '(a late answer is in); the number for the score of the day is `counted` (only counted runs, only answers sealed before the reference price)',
+            'label': 'by the correlation of probabilities, including the link between markets; all answering seats, no cut by the seal time (main: `counted`)',
+            'runs': len(per),
+            'measures': 'picture_similarity', 'what_it_is': 'how alike the seats\' probability pictures across the indicators are (the correlation of '
+                                                           'their probabilities), over all who answered, without the seal-time cut (see `counted` for the main number); NOT the independence of their errors — see n_eff_errors',
+            'n_eff_errors': n_eff_errors(issues_dir),
+            'counted': n_eff_counted(issues_dir),
+            'per_run': per, 'mean': {'n_eff': mean(per, 'n_eff'), 'n_eff_participation': mean(per, 'n_eff_participation'), 'rho': mean(per, 'rho'),
+                                     'n_eff_ci': ci(per, 'n_eff')},
+            'one_per_group': {'drops': list(LINKED_DROP), 'per_run': per_g, 'n_eff': mean(per_g, 'n_eff'), 'rho': mean(per_g, 'rho')},
+            'n_eff_beyond_consensus': mean(per, 'n_eff_beyond_consensus'),
+            'beyond_note': 'voices left after the consensus of each indicator is taken out: 1 + the participation ratio of the correlation of the '
+                           'deviations; close to the number of seats when they differ each in their own way, lower when camps of seats agree '
+                           'beyond the common signal'}
+
+def _t(x):
+    try:
+        return datetime.datetime.fromisoformat(str(x).replace('Z', '+00:00')).timestamp() if x else None
+    except ValueError:
+        return None
+
+def sealed_before_ref(run_id, issue, issues_dir=C.ISSUES_DIR):
+    sd = C.day_of_1d(run_id)
+    z = C.zone()
+    t_open = datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=z).timestamp()
+    seal_at = (issue.get('seal') or {}).get('at') or issue.get('asked_at')
+    t_btc = _t(seal_at) or t_open
+    in_book = any(r.get('run_id') == run_id and r.get('kind') == 'answer' for r in C.read_jsonl(C.book_path(issues_dir)))
+    by_open = by_btc = None
+    if in_book:
+        by_open = C.counted_answers(run_id, issue, t_open, issues_dir)
+        by_btc = C.counted_answers(run_id, issue, t_btc, issues_dir)
+    seats = {}
+    for seat in issue.get('answers') or {}:
+        if in_book:
+            t_o, t_b = _t((by_open.get(seat) or {}).get('_at')), _t((by_btc.get(seat) or {}).get('_at'))
+            basis = 'book_sealed_at' if t_o is not None or t_b is not None else 'none'
+            seats[seat] = {'at': t_o, 'basis': basis, 'before_open': t_o is not None and t_o <= t_open, 'before_btc': t_b is not None and t_b <= t_btc}
+            continue
+        t, basis = _t((issue.get('answered_at') or {}).get(seat)), 'answered_at'
+        if t is None:
+            t = _t(((issue.get('metas') or {}).get(seat) or {}).get('at'))
+        seats[seat] = {'at': t, 'basis': basis if t is not None else 'none', 'before_open': t is not None and t < t_open,
+                       'before_btc': t is not None and t < t_btc}
+    return {'ref': {'open': t_open, 'btc': t_btc}, 'seats': seats}
+
+LATE_NOTE = ('Статья №9 п.92: the rows left out of this number because their answer was sealed after the reference price (late_ref: an own '
+             'reference, a different event) - from 2026-10-21 (same_event) they are in no shared statistic; earlier sessions keep them, as published. '
+             'n_late_excluded counts cells (answer x market), n_late_answers the answer lines, late_seats who they were; a count, not a list of who did not answer. late_cells = those cells one by one (own reference time, the 1-minute bar, the own price, late_s against the shared reference).')
+
+def late_excluded(issues_dir=C.ISSUES_DIR):
+    cells, answers, seats, sess_, by_h = 0, set(), set(), set(), {}
+    lines = [(r, '1d') for r in C.score_lines(issues_dir)] + [(r, r.get('h')) for r in _horizon_lines(issues_dir)]
+    for r, h in lines:
+        sess = r.get('session') or r.get('run_id')
+        if not C.same_event_rule(sess) or ('h' in r and h == '1d'):
+            continue
+        for row in r.get('rows') or []:
+            d = row if 'h' in r else (row.get('1d') or {})
+            for seat in d.get('late_ref') or {}:
+                if 'h' not in r:
+                    cells += 1
+                    answers.add((r.get('run_id'), seat))
+                    seats.add(seat)
+                    sess_.add(sess)
+                by_h[h] = by_h.get(h, 0) + 1
+    return {'n_late_excluded': cells, 'n_late_answers': len(answers), 'late_seats': sorted(seats), 'sessions': len(sess_),
+            'by_horizon': dict(sorted(by_h.items())), 'note': LATE_NOTE}
+
+def _with_late(d, late):
+    if isinstance(d, dict) and late:
+        d.setdefault('n_late_excluded', late['n_late_excluded'])
+        d.setdefault('late_seats', late['late_seats'])
+    return d
+
+def n_eff_counted(issues_dir=C.ISSUES_DIR):
+    counted = {r.get('run_id') for r in C.score_lines(issues_dir)}
+    per, per_g = [], []
+    for rid, st in _runs(issues_dir):
+        if rid not in counted:
+            continue
+        sb = sealed_before_ref(rid, st, issues_dir)
+        votes = {}
+        for code, v in run_votes(st).items():
+            key = 'before_btc' if code == 'BTC' else 'before_open'
+            kept = {seat: p for seat, p in v.items() if sb['seats'].get(seat, {}).get(key)}
+            if kept:
+                votes[code] = kept
+        info = {'run': rid, 'seats_counted': sorted(k for k, x in sb['seats'].items() if x['before_open']),
+                'seats_after_reference': sorted(k for k, x in sb['seats'].items() if not x['before_open']),
+                'time_basis': {k: x['basis'] for k, x in sorted(sb['seats'].items())}}
+        a, b = n_eff_of_votes(votes), n_eff_of_votes(votes, LINKED_DROP)
+        if a:
+            per.append({**info, **a})
+        if b:
+            per_g.append({**info, **b})
+    xs = [x['n_eff'] for x in per]
+    late_ = sorted({s_ for x in per for s_ in x.get('seats_after_reference') or []})
+    return {'n_late_excluded': sum(len(x.get('seats_after_reference') or []) for x in per),
+            'late_seats': late_, 'late_unit': 'answers (seat x run) sealed after the reference price',
+            'rule': 'only runs whose score line counts for their session; only answers sealed strictly before the reference price '
+                    '(09:30 ET of the session; BTC the seal minute); a seat answering after it is out of that run',
+            'time_basis': "the book's seal time of the answer line max(at, booked_at), as the score takes it (basis `book_sealed_at`); answered_at (metas.at) only for a run with "
+                          'no answer line in the book; `time_basis` per run and seat',
+            'ci_label': 'clusters = runs (counted runs only)', 'runs': len(per), 'per_run': per,
+            'mean': {'n_eff': round(sum(xs) / len(xs), 2) if xs else None, 'n_eff_ci': cluster_bootstrap([[x] for x in xs], pooled_mean)},
+            'one_per_group': {'drops': list(LINKED_DROP), 'per_run': per_g}}
+
+def domain(u):
+    m = re.match(r'https?://([^/\[\]?#\s]+)', str(u))
+    if not m:
+        return ''
+    parts = m.group(1).lower().split(':')[0].removeprefix('www.').split('.')
+    if len(parts) >= 3 and parts[-2] in ('co', 'com', 'org', 'net', 'gov', 'ac') and len(parts[-1]) == 2:
+        return '.'.join(parts[-3:])
+    return '.'.join(parts[-2:])
+
+def is_section_page(u):
+    m = re.match(r'https?://[^/]+(/[^?#]*)?', str(u))
+    segs = [s for s in ((m.group(1) if m else '') or '').split('/') if s]
+    if len(segs) > 3:
+        return False
+    return not any(re.search(r'\d', s) or s.count('-') >= 3 or '.' in s for s in segs)
+
+def _jac(a, b):
+    return len(a & b) / len(a | b) if a | b else None
+
+def source_rows(issues_dir=C.ISSUES_DIR, h='1d'):
+    out = []
+    for rid, st in _runs(issues_dir):
+        metas = st.get('metas') or {}
+        for seat, a in (st.get('answers') or {}).items():
+            for code, it in ((a or {}).get('items') or {}).items():
+                p = (it or {}).get(h) or {}
+                if p.get('missing') or not p.get('action'):
+                    continue
+                us = {str(u) for u in p.get('sources') or [] if str(u).startswith('http')}
+                out.append({'run': rid, 'seat': seat, 'asset': code, 'urls': us, 'doms': {domain(u) for u in us} - {''},
+                            'prob': p.get('prob_up'), 'act': p.get('action'), 'side': (metas.get(seat) or {}).get('side')})
+    return out
+
+def _cls(act):
+    return 1 if act in ('buy_strong', 'buy_dips') else -1 if act in ('trim', 'sell') else 0
+
+def _stratified_diff(pairs, key):
+    num = den = strata = 0
+    by = collections.defaultdict(list)
+    for p in pairs:
+        by[p['k']].append(p)
+    for xs in by.values():
+        t = [p['agree'] for p in xs if p[key]]
+        f = [p['agree'] for p in xs if not p[key]]
+        if t and f:
+            w = min(len(t), len(f))
+            num += w * (sum(t) / len(t) - sum(f) / len(f))
+            den += w
+            strata += 1
+    return (num / den if den else None), strata
+
+def shared_effect(rows, key, perms=1000, seed=SEED):
+    by = collections.defaultdict(list)
+    for x in rows:
+        if x['urls']:
+            by[(x['run'], x['asset'])].append(x)
+    pairs = [{'k': k, 'shared': bool(a[key] & b[key]), 'agree': _cls(a['act']) == _cls(b['act'])}
+             for k, xs in by.items() for a, b in itertools.combinations(xs, 2)]
+    sh = [p for p in pairs if p['shared']]
+    if not pairs:
+        return {'pairs': 0}
+    obs, strata = _stratified_diff(pairs, 'shared')
+    out = {'pairs': len(pairs), 'pairs_sharing': len(sh), 'agree_sharing': round(sum(p['agree'] for p in sh) / len(sh), 3) if sh else None,
+           'agree_not_sharing': round(sum(p['agree'] for p in pairs if not p['shared']) / max(1, len(pairs) - len(sh)), 3),
+           'diff_within_strata': round(obs, 3) if obs is not None else None, 'strata': strata, 'p_permutation': None}
+    if obs is not None and perms:
+        rng = random.Random(seed)
+        groups = collections.defaultdict(list)
+        for p in pairs:
+            groups[p['k']].append(p)
+        hit = 0
+        for _ in range(perms):
+            ps = []
+            for xs in groups.values():
+                lab = [p['shared'] for p in xs]
+                rng.shuffle(lab)
+                ps += [dict(p, shared=l) for p, l in zip(xs, lab)]
+            d, _ = _stratified_diff(ps, 'shared')
+            hit += d is not None and abs(d) >= abs(obs) - 1e-12
+        out['p_permutation'] = round(hit / perms, 3)
+    return out
+
+def coerrors(issues_dir, rows):
+    res = {}
+    for r in C.score_lines(issues_dir):
+        for row in r.get('rows') or []:
+            for seat, v in ((row.get('1d') or {}).get('p') or {}).items():
+                if v and v[0] != 50 and v[1] is not None:
+                    res[(r.get('run_id'), row.get('asset'), seat)] = int((v[0] > 50) != bool(v[1]))
+    by = collections.defaultdict(list)
+    for x in rows:
+        if (x['run'], x['asset'], x['seat']) in res and x['doms']:
+            by[(x['run'], x['asset'])].append(x)
+    cnt = {True: [0, 0], False: [0, 0]}
+    for (rid, a), xs in by.items():
+        for x, y in itertools.permutations(xs, 2):
+            if res[(rid, a, x['seat'])]:
+                c = cnt[bool(x['doms'] & y['doms'])]
+                c[0] += 1
+                c[1] += res[(rid, a, y['seat'])]
+    f = lambda c: {'first_wrong': c[0], 'both_wrong_pct': round(100 * c[1] / c[0], 1) if c[0] else None}
+    return {'shared_site': f(cnt[True]), 'other_site': f(cnt[False]), 'note': 'P(second wrong | first wrong) for pairs of seats on one indicator'}
+
+def _page_checks(issues_dir):
+    try:
+        try:
+            from engine import council_sources as CS
+        except ImportError:
+            import council_sources as CS
+        last = {}
+        for _, rows in CS.run_rows(issues_dir):
+            for r in rows:
+                if r.get('sha256'):
+                    last[r['url']] = {'url': r['url'], 'sha256': r['sha256'], 'fetched_at': r.get('fetched_at') or ''}
+        pages = list(last.values())
+        return {'with_sha256': len(pages), 'pages': pages, 'file': 'api/v1/council-sources.json'}
+    except Exception:
+        return {'with_sha256': 0, 'pages': [], 'file': 'api/v1/council-sources.json'}
+
+def sources_report(issues_dir=C.ISSUES_DIR, perms=1000):
+    rows = source_rows(issues_dir)
+    cites = collections.Counter()
+    seats_of = collections.defaultdict(set)
+    urls_all, sec = [], 0
+    for x in rows:
+        for u in x['urls']:
+            d = domain(u)
+            cites[d] += 1
+            seats_of[d].add(x['seat'])
+            urls_all.append(u)
+            sec += is_section_page(u)
+    total = sum(cites.values())
+
+    sh_d = sh_u = tot_d = tot_u = 0
+    jd, ju = [], []
+    url_multi = 0
+    for rid in sorted({x['run'] for x in rows}):
+        rr = [x for x in rows if x['run'] == rid]
+        sd = collections.defaultdict(set)
+        su = collections.defaultdict(set)
+        for x in rr:
+            for d in x['doms']:
+                sd[d].add(x['seat'])
+            for u in x['urls']:
+                su[u].add(x['seat'])
+        url_multi += sum(len(s) >= 2 for s in su.values())
+        seat_d = collections.defaultdict(set)
+        seat_u = collections.defaultdict(set)
+        for x in rr:
+            seat_d[x['seat']] |= x['doms']
+            seat_u[x['seat']] |= x['urls']
+        for s, ds in seat_d.items():
+            tot_d += len(ds)
+            sh_d += sum(len(sd[d]) >= 2 for d in ds)
+        for s, us in seat_u.items():
+            tot_u += len(us)
+            sh_u += sum(len(su[u]) >= 2 for u in us)
+        for a, b in itertools.combinations(sorted(seat_d), 2):
+            if seat_d[a] and seat_d[b]:
+                jd.append(_jac(seat_d[a], seat_d[b]))
+                ju.append(_jac(seat_u[a], seat_u[b]))
+    top = [{'domain': d, 'cites': n, 'share': round(n / total, 3), 'seats': len(seats_of[d])} for d, n in cites.most_common(5)]
+    return {'method': 'answers of every run (1d horizon): sites = last two parts of the host; a link is «shared» when another seat of the same run '
+                      'cites it too; agreement = the same action class (up / hold / down) inside the same run and indicator',
+            'runs': len({x['run'] for x in rows}), 'answers': len(rows), 'answers_without_links': sum(not x['urls'] for x in rows),
+            'citations': total, 'unique_links': len(set(urls_all)), 'sites': len(cites),
+            'top_sites': top, 'top1_share': top[0]['share'] if top else None, 'top3_share': round(sum(t['share'] for t in top[:3]), 3) if top else None,
+            'shared_site_share': round(sh_d / tot_d, 3) if tot_d else None, 'shared_link_share': round(sh_u / tot_u, 3) if tot_u else None,
+            'links_cited_by_2plus_seats': url_multi, 'section_pages': sec, 'section_page_share': round(sec / len(urls_all), 3) if urls_all else None,
+            'mean_jaccard_sites': round(statistics.fmean(v for v in jd if v is not None), 3) if jd else None,
+            'mean_jaccard_links': round(statistics.fmean(v for v in ju if v is not None), 3) if ju else None,
+            'agreement_by_shared_site': shared_effect(rows, 'doms', perms), 'agreement_by_shared_link': shared_effect(rows, 'urls', perms),
+            'page_checks': _page_checks(issues_dir),
+            'joint_errors': coerrors(issues_dir, rows), 'links_in_open_data': 'api/v1/council-forecasts.csv columns source_domains, source_urls'}
+
+TR_WINDOWS = (30, 90, 180)
+TR_READY = 30
+TR_WINDOW_READY = {30: 15, 90: 45, 180: 90}
+TR_BINS = ((50, 60), (60, 70), (70, 80), (80, 101))
+TR_BINS_NOTE = ('calibration[].lo/hi: half-open bins of the stated chance folded to the backed side, [lo, hi) - [50,60) [60,70) [70,80) [80,100], '
+                'lower edge included, 100 in the last; a stated 50 backs no side and is in none, so the first bin holds only chances above 50')
+
+def _cal_add(acc, f, ok):
+    for i, (lo, hi) in enumerate(TR_BINS):
+        if lo <= f < hi:
+            b = acc.setdefault('b', [[0, 0.0, 0] for _ in TR_BINS])[i]
+            b[0] += 1
+            b[1] += f
+            b[2] += int(ok)
+
+def _cal_out(acc):
+    return [{'lo': lo, 'hi': min(hi, 100), 'n': b[0], 'said': round(b[1] / b[0], 1) if b[0] else None,
+             'came': round(100 * b[2] / b[0], 1) if b[0] else None} for (lo, hi), b in zip(TR_BINS, acc.get('b') or [[0, 0.0, 0]] * len(TR_BINS))]
+
+def _pl_window(st, name, lo, hi):
+    h = [(d, v) for d, v, *_ in ((st.get('books') or {}).get(name) or {}).get('history') or []]
+    inside = [(d, v) for d, v in h if lo < d <= hi]
+    if not inside:
+        return None
+    before = [(d, v) for d, v in h if d <= lo]
+    base = before[-1][1] if before else float((C.cfg().get('arena') or {}).get('start_usd', 100000))
+    return {'usd': round(inside[-1][1] - base, 2), 'pct': round((inside[-1][1] / base - 1) * 100, 3) if base else None,
+            'from': before[-1][0] if before else inside[0][0], 'to': inside[-1][0], 'sessions': len(inside)}
+
+def track_record(issues_dir=C.ISSUES_DIR, windows=TR_WINDOWS, arena_state=None):
+    lines = sorted((r for r in C.score_lines(issues_dir) if r.get('kind') == 'score'), key=lambda r: (r.get('session') or '', r.get('run_id') or ''))
+    days = sorted({r.get('session') for r in lines if r.get('session')})
+    out = {'windows_days': list(windows), 'ready_from_sessions': TR_READY, 'scored_sessions': len(days), 'ready': len(days) >= TR_READY,
+           'as_of': days[-1] if days else None, 'calibration_bins': TR_BINS_NOTE, 'windows': {}}
+    if not days:
+        return out
+    last = datetime.date.fromisoformat(days[-1])
+    if arena_state is None:
+        try:
+            arena_state = C.read_json(os.path.join(C.root(issues_dir), 'arena.json'), {}) or {}
+        except Exception:
+            arena_state = {}
+    for w in windows:
+        lo = (last - datetime.timedelta(days=w)).isoformat()
+        cl, hs, seat_cl, cal_c, cal_s = {}, {}, {}, {}, {}
+        for r in lines:
+            sess = r.get('session')
+            if not sess or not (lo < sess <= days[-1]):
+                continue
+            for row in r.get('rows') or []:
+                d = row.get('1d') or {}
+                late = set(d.get('late_ref') or {})
+                o = _outcome(d)
+                for seat, v in (d.get('p') or {}).items():
+                    if not v or v[1] is None or v[0] is None:
+                        continue
+                    seat_cl.setdefault(sess, []).append((v[0] / 100 - v[1]) ** 2)
+                    if v[0] != 50:
+                        _cal_add(cal_s, *((v[0], v[1] == 1) if v[0] > 50 else (100 - v[0], v[1] == 0)))
+                if o is not None and d.get('cw') is not None and any(k not in late for k in d.get('p') or {}):
+                    cl.setdefault(sess, []).append((d['cw'] / 100 - o) ** 2)
+                    if d['cw'] != 50:
+                        hs.setdefault(sess, []).append(int((d['cw'] > 50) == bool(o)))
+                        _cal_add(cal_c, *((d['cw'], o == 1) if d['cw'] > 50 else (100 - d['cw'], o == 0)))
+        cls = [cl[k] for k in sorted(cl)]
+        sc = [seat_cl[k] for k in sorted(seat_cl)]
+        hh = [hs[k] for k in sorted(hs)]
+        n_h = sum(map(len, hh))
+        nw = len({d for d in days if lo < d})
+        out['windows'][str(w)] = {
+            'from_after': lo, 'to': days[-1], 'sessions': nw, 'ready_from_sessions': TR_WINDOW_READY.get(w, TR_READY), 'ready': nw >= TR_WINDOW_READY.get(w, TR_READY),
+            'council': {'n': sum(map(len, cls)), 'brier': round(pooled_mean(cls), 4) if cls else None, 'brier_ci': cluster_bootstrap(cls, pooled_mean),
+                        'hit_rate': round(sum(map(sum, hh)) / n_h, 4) if n_h else None, 'calibration': _cal_out(cal_c)},
+            'seats_pooled': {'n': sum(map(len, sc)), 'brier': round(pooled_mean(sc), 4) if sc else None, 'calibration': _cal_out(cal_s)},
+            'pnl': {'council_account': _pl_window(arena_state, '_council', lo, days[-1]), 'sp500_account': _pl_window(arena_state, '_spy', lo, days[-1])
+                    if (arena_state.get('books') or {}).get('_spy') else None,
+                    'note': "the league's accounts after costs; an account that began inside the window counts from $100 000"}}
+    return out
+
+def vs_sp500(arena_state=None, issues_dir=C.ISSUES_DIR):
+    if arena_state is None:
+        try:
+            arena_state = C.read_json(os.path.join(C.root(issues_dir), 'arena.json'), {}) or {}
+        except Exception:
+            arena_state = {}
+    books = arena_state.get('books') or {}
+    start = float((C.cfg().get('arena') or {}).get('start_usd', 100000))
+    spy = [(d, v) for d, v, *_ in (books.get('_spy') or {}).get('history') or []]
+    out = {}
+    if not spy:
+        return out
+    for name, b in sorted(books.items()):
+        if name.startswith('_') and name != '_council':
+            continue
+        h = [(d, v) for d, v, *_ in b.get('history') or []]
+        if not h:
+            continue
+        d0, d1 = h[0][0], h[-1][0]
+        before = [v for d, v in spy if d < d0]
+        at_end = [v for d, v in spy if d <= d1]
+        if not at_end:
+            continue
+        base_spy = before[-1] if before else start
+        r_a, r_s = (h[-1][1] / start - 1) * 100, (at_end[-1] / base_spy - 1) * 100
+        out[name] = {'from': d0, 'to': d1, 'sessions': len(h), 'return_pct': round(r_a, 3), 'sp500_pct': round(r_s, 3),
+                     'vs_sp500': round(r_a - r_s, 3)}
+    return out
+
+CORRECTIONS_RULE = ('one rule: a cell given by a line of kind `correction` (council-forecasts.csv: line_kind, sealed_at = the seal time of that line) is NOT in '
+                    'the published days (their score and every number here stand as published); a horizon closed after its sealed_at counts it, apart (nr); '
+                    'every other cell counts by its status (counted, counted_50)')
+
+def recount_from_csv(text):
+    import csv
+    import io
+    acc = {}
+    for r in csv.DictReader(io.StringIO(text)):
+        if r.get('horizon') != '1d' or r.get('status') != 'counted' or r.get('line_kind') != 'issue':
+            continue
+        if r.get('prob_up') in (None, '') or r.get('actual_pct') in (None, '') or str(r.get('draw')) == 'True':
+            continue
+        pu = float(r['prob_up'])
+        if pu == 50:
+            continue
+        o = 1 if float(r['actual_pct']) > 0 else 0
+        acc.setdefault(r['seat'], []).append((pu / 100 - o) ** 2)
+    return {k: {'n': len(v), 'brier': round(sum(v) / len(v), 4)} for k, v in sorted(acc.items())}
+
+def corrections_block(issues_dir=C.ISSUES_DIR):
+    n = 0
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'correction' and r.get('restore'):
+            n += sum(len(hs or {}) for hs in r['restore'].values())
+    return {'rule': CORRECTIONS_RULE, 'cells_from_correction_lines': n, 'csv_columns': ['line_kind (issue | correction)', 'sealed_at']}
+
+def session_versions(cells=None, issues_dir=C.ISSUES_DIR):
+    try:
+        from engine import council_event as EV
+    except ImportError:
+        import council_event as EV
+    out = {}
+    if cells is not None:
+        for sess, cs in cells.items():
+            for (rid, _) in cs:
+                out.setdefault(sess, EV.methodology_version_of_run(rid, sess))
+    else:
+        for r in sorted(C.score_lines(issues_dir), key=lambda r: (r.get('session') or '', r.get('run_id') or '')):
+            sess = r.get('session') or r.get('run_id')
+            out.setdefault(sess, EV.methodology_version_of_run(r.get('run_id'), sess))
+    return out
+
+def pair_segments(issues_dir=C.ISSUES_DIR, cells=None):
+    try:
+        from engine import council_event as EV
+    except ImportError:
+        import council_event as EV
+    cells = pair_cells(issues_dir) if cells is None else cells
+    sv = session_versions(cells)
+    per = {}
+    for sess in sorted(cells):
+        v = sv.get(sess) or EV.methodology_version(sess)
+        seats = sorted({s for c in cells[sess].values() for s in c})
+        for a, b in itertools.combinations(seats, 2):
+            ds = [c[a] - c[b] for c in cells[sess].values() if a in c and b in c]
+            if ds:
+                per.setdefault(v, {}).setdefault((a, b), []).append(ds)
+    out = {}
+    for v, pp in sorted(per.items()):
+        for (a, b), cl in sorted(pp.items()):
+            ci = weighted_interval(cl)
+            dist = None if ci is None else bool(ci['lo'] > 0 or ci['hi'] < 0)
+            out.setdefault(v, {})[f'{a}|{b}'] = {'a': a, 'b': b, 'sessions': len(cl), 'cells': sum(map(len, cl)), 'mean_diff': round(pooled_mean(cl), 4),
+                                                'ci': ci, 'better': (b if ci['lo'] > 0 else a) if dist else None}
+    return out
+
+def portfolio_segments(issues_dir=C.ISSUES_DIR, arena_state=None, sv=None):
+    try:
+        from engine import council_event as EV
+    except ImportError:
+        import council_event as EV
+    if arena_state is None:
+        arena_state = C.read_json(os.path.join(C.root(issues_dir), 'arena.json'), {}) or {}
+    books = arena_state.get('books') or {}
+    if sv is None:
+        try:
+            sv = session_versions(issues_dir=issues_dir)
+        except Exception:
+            sv = {}
+    ver = lambda d: sv.get(d) or EV.methodology_version(d)
+    spy = [(h[0], h[1]) for h in (books.get('_spy') or {}).get('history') or [] if len(h) > 1]
+
+    out = {}
+    for acct, b in sorted(books.items()):
+        if ':' in acct:
+            continue
+        hist = [(h[0], float(h[1])) for h in (b.get('history') or []) if len(h) > 1 and h[1]]
+        for v in sorted({ver(d) for d, _ in hist}):
+            seg = [(d, x) for d, x in hist if ver(d) == v]
+            before = [x for d, x in hist if d < seg[0][0]]
+            base = before[-1] if before else seg[0][1]
+            r = seg[-1][1] / base - 1
+            sb = [x for d, x in spy if d < seg[0][0]]
+            ss = [(d, x) for d, x in spy if seg[0][0] <= d <= seg[-1][0]]
+            base_s = sb[-1] if (before and sb) else (ss[0][1] if ss else None)
+            rs = (ss[-1][1] / base_s - 1) if ss else None
+            out.setdefault(v, {})[acct] = {'from': seg[0][0], 'to': seg[-1][0], 'sessions': len(seg), 'return_pct': round(r * 100, 3),
+                                           'sp500_pct': None if rs is None else round(rs * 100, 3),
+                                           'vs_sp500': None if rs is None else round((r - rs) * 100, 3)}
+    return out
+
+def method_segments(issues_dir=C.ISSUES_DIR, losses=None):
+    try:
+        from engine import council_event as EV
+    except ImportError:
+        import council_event as EV
+    losses = sessions_losses(issues_dir) if losses is None else losses
+    try:
+        sv = session_versions(issues_dir=issues_dir)
+    except Exception:
+        sv = {}
+
+    def seg(by_session):
+        cl = [by_session[k] for k in sorted(by_session)]
+        n = sum(map(len, cl))
+        return {'n': n, 'sessions': len(cl), 'brier': round(pooled_mean(cl), 4), 'brier_ci': cluster_bootstrap(cl, pooled_mean)} if n else None
+    versions = {}
+    for name, frm, what in EV.METHODS:
+        versions[name] = {'from_session': frm if frm > '0' else None, 'rules': what, 'participants': {}}
+    for who, e in sorted(losses.items()):
+        for basis, key in (('no_draws', 'sessions'), ('all_rows', 'all')):
+            groups = {}
+            for sess, xs in (e.get(key) or {}).items():
+                groups.setdefault(sv.get(sess) or EV.methodology_version(sess), {})[sess] = xs
+            for v, bs in groups.items():
+                x = seg(bs)
+                if x:
+                    versions[v]['participants'].setdefault(who, {})[basis] = x
+    try:
+        for v in versions.values():
+            v['pairs'], v['portfolios'] = {}, {}
+        for v, ps in pair_segments(issues_dir).items():
+            versions.setdefault(v, {'from_session': None, 'rules': None, 'participants': {}, 'pairs': {}, 'portfolios': {}})['pairs'] = ps
+        for v, ps in portfolio_segments(issues_dir).items():
+            versions.setdefault(v, {'from_session': None, 'rules': None, 'participants': {}, 'pairs': {}, 'portfolios': {}})['portfolios'] = ps
+    except Exception as e:
+        for v in versions.values():
+            v.setdefault('pairs', {})
+            v.setdefault('portfolios', {})
+        versions[next(iter(versions))]['segments_error'] = type(e).__name__
+    return {'rule': 'one segment per version of the rules in force on the session\'s date; the Brier of a segment uses only its own sessions '
+                    '(interval by whole sessions, null under ' + str(MIN_SESSIONS) + '). The segments do not replace the continuous score',
+            'versions': versions}
+
+def _sharp_safe(which, issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    try:
+        try:
+            from engine import council_sharp
+            from engine.council_horizons import dataset_csv
+            from engine import council_calibration
+        except ImportError:
+            import council_sharp
+            from council_horizons import dataset_csv
+            import council_calibration
+        rows = list(csv.DictReader(io.StringIO(dataset_csv(issues_dir))))
+        if which == 'n_eff_by_horizon':
+            return council_sharp.n_eff_by_horizon(rows)
+        return council_sharp.sharpness_report(rows, council_calibration.crowd_rows(issues_dir), C.read_jsonl(C.book_path(issues_dir)),
+                                              {r.get('run_id') for r in C.score_lines(issues_dir)})
+    except Exception as e:
+        return {'error': type(e).__name__}
+
+def build(issues_dir=C.ISSUES_DIR, sim=True, perms=1000):
+    lines = sorted(C.score_lines(issues_dir), key=lambda r: r.get('session') or '')
+    runs = _runs(issues_dir)
+    out = {'license': 'CC BY 4.0', 'version': VERSION, 'generated': C.iso(C.now_utc()), 'seed': SEED,
+            'sample': {'scored_sessions': len(lines), 'first_session': lines[0].get('session') if lines else None,
+                       'last_session': lines[-1].get('session') if lines else None,
+                       'runs_with_answers': len(runs), 'min_sessions_for_interval': MIN_SESSIONS,
+                       'bootstrap_from_sessions': BOOTSTRAP_FROM,
+                       'note': 'an interval appears from 5 scored sessions (Student t on the sessions\' means, approximate), from 20 by the bootstrap by '
+                               'sessions; the 12 indicators of a day are one cluster'},
+            'brier': brier_intervals(issues_dir), 'cells': cells_report(issues_dir), 'benchmarks': consensus_report(issues_dir), 'estimators': estimators_report(issues_dir), 'pairs': pairs_report(issues_dir), 'momentum': momentum(issues_dir), 'momentum_naive': momentum_naive(issues_dir), 'corrections': corrections_block(issues_dir), 'power': power_report(issues_dir, sim=sim), 'power_brier': brier_power(issues_dir, sim=sim),
+            'horizons': horizon_intervals(issues_dir), 'ranks': _ranks_safe(issues_dir), 'vs_sp500': {'what': 'the account\'s return minus the S&P 500 account\'s over the same dates, from the close before its first day (pp)',
+                                                                  'accounts': vs_sp500(issues_dir=issues_dir)},
+            'n_eff': n_eff_report(issues_dir), 'n_eff_by_horizon': _sharp_safe('n_eff_by_horizon', issues_dir), 'sharpness': _sharp_safe('sharpness', issues_dir), 'sources': sources_report(issues_dir, perms),
+            'track_record': track_record(issues_dir), 'method_segments': method_segments(issues_dir)}
+    try:
+        try:
+            from engine import council_decomp as DC
+        except ImportError:
+            import council_decomp as DC
+        out['portfolio_decomposition'] = DC.portfolio_decomposition(C.read_json(os.path.join(C.root(issues_dir), 'arena.json'), {}) or {})
+    except Exception as e:
+        out['portfolio_decomposition_error'] = type(e).__name__
+    try:
+        out['goal'] = goal_report(issues_dir)
+    except Exception:
+        pass
+    try:
+        try:
+            from engine import council_open_fields as OF, council_claim_status as CLS
+        except ImportError:
+            import council_open_fields as OF, council_claim_status as CLS
+        out.update(OF.crowd_floor())
+        out.update(OF.scored(issues_dir))
+        if isinstance(out.get('goal'), dict):
+            out['goal'].update(OF.crowd_floor())
+            out['goal']['primary_rule'] = dict(PRIMARY_RULE)
+        out['evidence_level'] = OF.evidence_block(CLS.runs_of(issues_dir))
+    except Exception:
+        pass
+    try:
+        late = late_excluded(issues_dir)
+        out['late_excluded'] = late
+        try:
+            try:
+                from engine import council_late_cells as LC_
+            except ImportError:
+                import council_late_cells as LC_
+            late['late_cells'] = LC_.cells_flat(issues_dir)
+        except Exception:
+            pass
+        for k in ('brier', 'cells', 'benchmarks', 'estimators', 'pairs', 'momentum', 'track_record'):
+            _with_late(out.get(k), late)
+        if isinstance(out.get('horizons'), dict):
+            for h, x in (out['horizons'].get('horizons') or {}).items():
+                if isinstance(x, dict):
+                    x.setdefault('n_late_excluded', (late.get('by_horizon') or {}).get(h, 0))
+    except Exception:
+        pass
+    with_snapshot_id(out, issues_dir)
+    return out
+
+def with_snapshot_id(d, issues_dir=C.ISSUES_DIR):
+    try:
+        try:
+            from engine import council_snapshot_open as SO
+        except ImportError:
+            import council_snapshot_open as SO
+        si = SO.latest_id(issues_dir)
+        if si and si.get('snapshot_id') and isinstance(d, dict):
+            d['snapshot_id'], d['snapshot_run'] = si['snapshot_id'], si['run_id']
+    except Exception:
+        pass
+    return d
+
+def write(site_dir, issues_dir=C.ISSUES_DIR):
+    path = os.path.join(site_dir, 'api', 'v1', FILE)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(with_snapshot_id(build(issues_dir), issues_dir), f, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(tmp, path)
+    write_satellites(site_dir, issues_dir)
+    return path
+
+def write_satellites(site_dir, issues_dir=C.ISSUES_DIR):
+    try:
+        try:
+            from engine import council_snapshot_open
+        except ImportError:
+            import council_snapshot_open
+        council_snapshot_open.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'council-snapshot: {type(e).__name__}: {e}', issues_dir)
+    try:
+        rep = estimators_report(issues_dir, with_events=True)
+        if 'error' not in rep:
+            rep.update({'license': 'CC BY 4.0', 'generated': C.iso(C.now_utc())})
+            with_snapshot_id(rep, issues_dir)
+            path = os.path.join(site_dir, 'api', 'v1', 'council-estimators.json')
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            tmp = path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as f:
+                json.dump(rep, f, ensure_ascii=False, indent=1, sort_keys=True)
+            os.replace(tmp, path)
+    except Exception as e:
+        C.log(f'council-estimators: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_costs
+        except ImportError:
+            import council_costs
+        council_costs.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'council-costs: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_arena_more
+        except ImportError:
+            import council_arena_more
+        council_arena_more.write_accounts_dictionary(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'accounts-dictionary: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_sources
+        except ImportError:
+            import council_sources
+        council_sources.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'council-sources: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_attempts
+        except ImportError:
+            import council_attempts
+        council_attempts.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'council-attempts: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_calibration
+        except ImportError:
+            import council_calibration
+        council_calibration.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'council-calibration: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_arena_repeats
+        except ImportError:
+            import council_arena_repeats
+        council_arena_repeats.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'council-repeats: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_talk
+        except ImportError:
+            import council_talk
+        council_talk.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'council-talk: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_arena_modal
+        except ImportError:
+            import council_arena_modal
+        council_arena_modal.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'arena-modalities: {type(e).__name__}: {e}', issues_dir)
+    try:
+        try:
+            from engine import council_arena_roles
+        except ImportError:
+            import council_arena_roles
+        council_arena_roles.write(site_dir, issues_dir)
+    except Exception as e:
+        C.log(f'arena-roles: {type(e).__name__}: {e}', issues_dir)
+    for name in ('council_claim_origin', 'council_regime', 'council_feed_open', 'council_day_card', 'council_league_card', 'council_crowd_contracts', 'council_seat_versions', 'council_ots_block_times', 'council_claim_status', 'council_root_copies', 'council_dataset_meta', 'council_book_schema', 'council_repro_open', 'council_run_facts', 'council_rho_checks', 'council_methodology', 'council_distinct', 'council_block_test', 'council_spectral', 'council_class_sensitivity', 'council_power_sensitivity', 'council_attempts_by_seat', 'council_clim_delta', 'council_late_cells', 'council_experiment_funnel', 'council_calib_rules', 'council_given_numbers', 'council_rank_sessions', 'council_horizon_profile', 'council_strike_ref', 'council_event_v2', 'council_nearest_arenas', 'council_parquet', 'council_open_ids'):
+        try:
+            try:
+                mod = importlib.import_module('engine.' + name)
+            except ImportError:
+                mod = importlib.import_module(name)
+            mod.write(site_dir, issues_dir)
+        except Exception as e:
+            C.log(f'{name}: {type(e).__name__}: {e}', issues_dir)
+
+if __name__ == '__main__':
+    print(json.dumps(build(), ensure_ascii=False, indent=1, sort_keys=True))

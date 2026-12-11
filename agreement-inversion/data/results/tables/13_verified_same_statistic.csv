@@ -1,0 +1,7 @@
+group,pairs,K,N,share,lo,hi,coverage,accuracy
+"august, without GPT, all 106",45,96,691,0.13893,0.03149,0.31014,0.1906,0.19853
+"august, without GPT, 24 Verified",45,28,150,0.18667,0.0,0.57145,0.18568,0.27017
+"august, without GPT, 82 outside Verified",45,67,538,0.12454,0.0279,0.28145,0.19206,0.18025
+"august, all pairs, 24 Verified",55,59,181,0.32597,0.01128,0.78,0.177,0.4243
+"july, all pairs, all 106",36,5,717,0.00697,0.0,0.03967,0.19838,0.04596
+"july, all pairs, 24 Verified",36,4,157,0.02548,0.0,0.15154,0.19907,0.07234

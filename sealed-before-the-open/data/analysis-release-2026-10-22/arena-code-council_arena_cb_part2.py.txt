@@ -1,0 +1,260 @@
+from __future__ import annotations
+
+import copy
+import datetime
+import os
+import re
+import sys
+
+try:
+    from engine import council as C
+except ImportError:
+    import council as C
+
+_PARENT = None
+
+def _bind(name):
+    global _PARENT
+    _PARENT = sys.modules[name]
+
+def _M():
+    return _PARENT or sys.modules.get('engine.council_arena_cb') or sys.modules['council_arena_cb']
+
+def no_search(seats_cfg):
+    out = copy.deepcopy(seats_cfg or {})
+    for rec in (out.get('seats') or {}).values():
+        for r in (rec, rec.get('profile2') if isinstance(rec, dict) else None):
+            if isinstance(r, dict):
+                r['search'] = dict(r.get('search') if isinstance(r.get('search'), dict) else {}, want='off', closed_book=True)
+                r.pop('search_required', None)
+                r.pop('composite', None)
+    return out
+
+EV = {}
+VERIFIED = ('codex',)
+
+CODEX_OFF = ('apps', 'plugins', 'remote_plugin', 'browser_use', 'browser_use_external', 'computer_use', 'in_app_browser')
+CLI_PROG = {'chatgpt': 'codex', 'grok': 'grok', 'kimi': 'kimi', 'mimo': 'mimo'}
+KIMI_AGENT = os.path.join(C.ENGINE_DIR, 'prompts', 'kimi-closed-agent.md')
+MIMO_AGENT = 'seat-closed'
+
+MIMO_AGENT_TEXT = ('---\ndescription: A closed-book seat - reads its own folder only: no web search, no web pages, no commands, no writes.\n'
+                   'mode: primary\npermission:\n  "*": deny\n  read: allow\n  grep: allow\n  glob: allow\n  list: allow\n  websearch: deny\n'
+                   '  webfetch: deny\n  bash: deny\n  edit: deny\n  write: deny\n  patch: deny\n  task: deny\n---\n'
+                   'You are a closed-book seat. Answer only from the task you are given. You have no web search and no web pages.\n')
+
+def bare_cmd(cmd, env=None):
+    cmd = list(cmd or [])
+    prog = os.path.basename(str(cmd[0])) if cmd else ''
+    if prog == 'codex':
+        cmd = [x for x in cmd if x != '--search']
+        cmd = ['web_search="disabled"' if x == 'web_search="live"' else x for x in cmd]
+        if 'web_search="disabled"' not in cmd:
+            cmd[1:1] = ['-c', 'web_search="disabled"']
+        i = cmd.index('exec') + 1 if 'exec' in cmd else 1
+        for f_ in CODEX_OFF:
+            if f_ not in cmd:
+                cmd[i:i] = ['--disable', f_]
+        return cmd, env, 'codex'
+    if prog == 'grok':
+        return (cmd if '--disable-web-search' in cmd else cmd[:1] + ['--disable-web-search'] + cmd[1:]), env, 'grok'
+    if prog == 'kimi' and '--agent-file' in cmd:
+        i = cmd.index('--agent-file')
+        cmd[i + 1] = KIMI_AGENT
+        return cmd, env, 'kimi'
+    if prog == 'mimo' and '--agent' in cmd:
+        i = cmd.index('--agent')
+        cmd[i + 1] = MIMO_AGENT
+        if env:
+            env = {k: v for k, v in env.items() if k != 'MIMOCODE_ENABLE_EXA'}
+        return cmd, env, 'mimo'
+    if prog == 'claude' or (cmd and str(cmd[0]).endswith('/claude')):
+        return cmd + (['--tools', '', '--strict-mcp-config'] if '--tools' not in cmd else []), env, 'claude'
+    return cmd, env, None
+
+def mimo_agent_ready():
+    try:
+        home = os.path.expanduser(C.dl().CLI_CELLS['mimo'][2])
+        p = os.path.join(home, 'config', 'mimocode', 'agent', f'{MIMO_AGENT}.md')
+        if not os.path.isfile(p) or open(p, encoding='utf-8').read() != MIMO_AGENT_TEXT:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write(MIMO_AGENT_TEXT)
+        return True
+    except Exception:
+        return False
+
+def wrap_runner(base, ev, mimo_ok=True):
+    def run(cmd, **kw):
+        new, env, prog = bare_cmd(cmd, kw.get('env'))
+        if prog == 'mimo' and not mimo_ok:
+            new, env, prog = list(cmd), kw.get('env'), None
+        if prog:
+            ev.setdefault(prog, {})['flags'] = True
+            if env is not None:
+                kw['env'] = env
+        p = base(new, **kw)
+        if prog == 'claude':
+            used = sorted(set(re.findall(r'"type"\s*:\s*"tool_use"[^{}]*?"name"\s*:\s*"([^"]+)"', str(getattr(p, 'stdout', '') or ''))))
+            ev.setdefault('claude', {}).setdefault('tools_used', [])
+            ev['claude']['tools_used'] = sorted(set(ev['claude']['tools_used']) | set(used))
+        return p
+    return run
+
+class _Bare:
+
+    def __init__(self, inner):
+        object.__setattr__(self, '_inner', inner)
+
+    def __getattr__(self, k):
+        return getattr(self._inner, k)
+
+    def __setattr__(self, k, v):
+        if k == 'tools':
+            return
+        setattr(self._inner, k, v)
+
+_NoTools = _Bare
+
+class NoSearchBrain:
+
+    def __init__(self, D, secs):
+        self.D, self.secs = D, secs
+
+    def with_model(self, model, timeout_s=None, effort=None):
+        import subprocess
+        import sys as _sys
+        b = self.D.Brain('opus', (), timeout_s=int(timeout_s or self.secs), effort='max')
+        b.insure = False
+        bm = _sys.modules.get(type(b).__module__)
+        base = getattr(b, 'run', subprocess.run)
+        if base is subprocess.run and bm is not None and hasattr(bm, 'stall_runner') and not getattr(bm, 'under_test', lambda: True)():
+            base = bm.stall_runner(bm.STALL_S)
+        b.run = wrap_runner(base, _M().EV)
+        return _Bare(b)
+
+def search_state(seat, sub, ev=None):
+    ev = _M().EV if ev is None else ev
+    pr = (((C.read_json(os.path.join(sub, 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {})
+    web = pr.get('via') == 'web' or bool(pr.get('web_fallback')) or (seat != 'claude' and seat not in (ev.get('cli_seats') or ()))
+    if seat == 'claude' and not web:
+        c = ev.get('claude') or {}
+        if not c.get('flags'):
+            return 'not guaranteed (told in words)'
+        return f'on (seen: {", ".join(c["tools_used"])})' if c.get('tools_used') else 'off (verified)'
+    if not web:
+        prog = CLI_PROG.get(seat, '')
+        if not (ev.get(prog) or {}).get('flags'):
+            return 'not guaranteed (told in words)'
+        return 'off (verified)' if prog in VERIFIED else 'off (switches set, not verified live)'
+    s = (C.read_json(os.path.join(sub, f'web-{seat}', 'answers', f'{seat}.mode.json'), {}) or {}).get('search') or {}
+    if isinstance(s, dict) and s.get('want') == 'off' and s.get('state') == 'off':
+        return 'off (toggle clicked, state read)' if s.get('clicked') else 'off (state read)'
+    if isinstance(s, dict) and s.get('state') == 'on':
+        return 'not guaranteed (toggle stayed on)'
+    return 'not guaranteed (told in words)'
+
+def via_web(seat, sub, ev=None):
+    ev = _M().EV if ev is None else ev
+    pr = (((C.read_json(os.path.join(sub, 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {})
+    return pr.get('via') == 'web' or bool(pr.get('web_fallback')) or (seat != 'claude' and seat not in (ev.get('cli_seats') or ()))
+
+SETTINGS = os.path.join(C.ENGINE_DIR, 'council-cb.json')
+
+def settings():
+    s = C.read_json(_M().SETTINGS, {}) or {}
+    return {'ask': s.get('ask', True) is not False, 'late_policy': s.get('late_policy') or 'skip', 'last_start_minute': int(s.get('last_start_minute', 39))}
+
+def ask_on(issues_dir=C.ISSUES_DIR):
+    if os.path.exists(os.path.join(C.root(issues_dir), 'CB_OFF')):
+        return False, 'выключено флагом daily/council/CB_OFF'
+    if not settings()['ask']:
+        return False, 'выключено в engine/council-cb.json (ask: false)'
+    return True, ''
+
+def window_wait(now=None):
+    t = (now or C.now_utc()).astimezone(C.zone())
+    last = settings()['last_start_minute']
+    if 11 <= t.minute <= last:
+        return 0
+    nxt = (t + datetime.timedelta(hours=1 if t.minute > last else 0)).replace(minute=11, second=0, microsecond=0)
+    return max(0, int((nxt - t).total_seconds()))
+
+def quota_skip(seat, run_id, issues_dir, now=None):
+    pr = (((C.read_json(os.path.join(C.run_dir(run_id, issues_dir), 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {})
+    try:
+        from engine.council_arena_repeats import is_limit
+    except ImportError:
+        from council_arena_repeats import is_limit
+    if is_limit(pr.get('web_fallback')):
+        return 'на лимите в выпуске'
+    try:
+        try:
+            from engine.council_guard import latest_decisions
+        except ImportError:
+            from council_guard import latest_decisions
+        t = (now or C.now_utc()).astimezone(C.zone())
+        wk = t.date() - datetime.timedelta(days=t.weekday())
+        since = datetime.datetime(wk.year, wk.month, wk.day, tzinfo=C.zone())
+        d = (latest_decisions(issues_dir, since, now) or {}).get(seat) or {}
+        m = d.get('portfolio')
+        if m is not None and not m[1]:
+            return 'решение основной лиги отклонено — сначала страж'
+    except Exception:
+        pass
+    return ''
+
+T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179,
+       13: 2.160, 14: 2.145, 15: 2.131, 20: 2.086, 30: 2.042}
+
+def n_eff(probs, min_common=4):
+    seats = sorted(s for s, v in probs.items() if sum(1 for x in v.values() if x is not None) >= min_common)
+    rs = []
+    for i, a_ in enumerate(seats):
+        for b_ in seats[i + 1:]:
+            ks = [k for k in probs[a_] if probs[a_].get(k) is not None and probs[b_].get(k) is not None]
+            if len(ks) < min_common:
+                continue
+            x, y = [probs[a_][k] for k in ks], [probs[b_][k] for k in ks]
+            mx, my = sum(x) / len(x), sum(y) / len(y)
+            den = (sum((p - mx) ** 2 for p in x) * sum((q - my) ** 2 for q in y)) ** 0.5
+            if den:
+                rs.append(sum((p - mx) * (q - my) for p, q in zip(x, y)) / den)
+    n = len(seats)
+    if n < 2 or not rs:
+        return None, None, n
+    rho = sum(rs) / len(rs)
+    return round(min(float(n), n / (1 + (n - 1) * rho)) if 1 + (n - 1) * rho > 0 else float(n), 2), round(rho, 3), n
+
+def spread(ws):
+    ws = [dict(w, _cash=max(0.0, 1 - sum(w.values()))) for w in ws]
+    ds = [0.5 * sum(abs(a_.get(k, 0) - b_.get(k, 0)) for k in set(a_) | set(b_)) for i, a_ in enumerate(ws) for b_ in ws[i + 1:]]
+    return round(sum(ds) / len(ds), 3) if ds else None
+
+def paired_brier(rows_1d, o_pu, c_pu):
+    out = {}
+    for name, pick in (('brier', lambda d: {**(d.get('p') or {}), **(d.get('p50') or {})}), ('brier_all_rows', lambda d: d.get('pall') or {})):
+        bo, bc = [], []
+        for code, d in rows_1d.items():
+            for seat, v in pick(d).items():
+                pc = (c_pu.get(seat) or {}).get(code)
+                if pc is None or not isinstance(v, (list, tuple)) or len(v) < 2 or v[1] is None or seat not in o_pu:
+                    continue
+                o_ = float(v[1])
+                bo.append((float(v[0]) / 100 - o_) ** 2)
+                bc.append((float(pc) / 100 - o_) ** 2)
+        n = len(bo)
+        out[name] = ({'open': round(sum(bo) / n, 4), 'closed': round(sum(bc) / n, 4),
+                      'closed_minus_open': round((sum(bc) - sum(bo)) / n, 4), 'cells': n} if n else None)
+    return out
+
+def ci95(xs):
+    n = len(xs)
+    if n < 2:
+        return {'mean': round(xs[0], 4), 'lo': None, 'hi': None, 'sessions': 1} if n else None
+    m = sum(xs) / n
+    sd = (sum((x - m) ** 2 for x in xs) / (n - 1)) ** 0.5
+    k = max((d for d in T95 if d <= n - 1), default=1)
+    t = T95[k] if n - 1 <= 30 else 1.96
+    h = t * sd / n ** 0.5
+    return {'mean': round(m, 4), 'lo': round(m - h, 4), 'hi': round(m + h, 4), 'sessions': n}

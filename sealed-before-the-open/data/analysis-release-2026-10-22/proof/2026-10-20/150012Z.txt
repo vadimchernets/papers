@@ -1,0 +1,9 @@
+Poly A1 Trends: the books as they stood at 2026-10-20T15:00:12Z.
+Each line: a book, how many lines of it, the sha256 of those lines, the hash of its last line.
+Check: head -n <lines> <book> | shasum -a 256
+daily/duels.jsonl: 116 lines, sha256 54ede11d76926de079c627183979271441cb3525e5a72d5b05504a5ce8320430, last link 116b579f7afc88db0cda0742e705c3e06e278e3033d4f9b72ec11824709a1cd5
+daily/forecasts.jsonl: 1035 lines, sha256 e7574fa6456c445ecb59acd2d0675554a671dfa2c15371abfa7bae6a581446c8
+forecastbench/book.jsonl: 18 lines, sha256 df3d7ab8170fdae3bb29cfc30732b4819c4b62278ddcc29ccc2847a583529549
+daily/council/book.jsonl: 165 lines, sha256 651c11faba6a5c61314048049aae99291d72a87147cfa5023c104049e041ca21, last link 626ce9df47667f37a8590be234c8e3e6d2758fd6f9641c80563e803bfc1cbaa0
+daily/duels.jsonl boundary: first sealed line 8, prefix sha256 e619d691781c0dc1519d817f3f1ecec8c525e81689bdeccd4f2bf3cda6eaece0
+The lines before it were written before the seal: head -n <line - 1> <book> | shasum -a 256

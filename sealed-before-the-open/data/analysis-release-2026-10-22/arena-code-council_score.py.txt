@@ -1,0 +1,633 @@
+from __future__ import annotations
+
+import datetime
+import os
+import time
+
+try:
+    from engine.council_base import (ISSUES_DIR, book_path, cfg, council_portfolio, dl, iso, log, now_utc, read_json, read_jsonl, run_dir,
+                                     write_json, zone)
+    from engine.council_prices import (_ts, asset_close, bars, day_of_1d, memo_bars, price_at, session_close)
+    from engine.council_answers import (consensus)
+    from engine import council_pricecheck as PC_
+except ImportError:
+    from council_base import (ISSUES_DIR, book_path, cfg, council_portfolio, dl, iso, log, now_utc, read_json, read_jsonl, run_dir,
+                              write_json, zone)
+    from council_prices import (_ts, asset_close, bars, day_of_1d, memo_bars, price_at, session_close)
+    from council_answers import (consensus)
+    import council_pricecheck as PC_
+
+def with_restored(items, restores):
+    if not restores:
+        return items
+    out = {code: dict(hs or {}) for code, hs in items.items()}
+    for rs in restores:
+        for code, hs in (rs or {}).items():
+            for h, p in (hs or {}).items():
+                if ((out.get(code) or {}).get(h) or {}).get('missing', True):
+                    out.setdefault(code, {})[h] = {**p, 'missing': False, 'restored': True}
+    return out
+
+COUNTED_FIRST_FROM = '2026-11-02'
+COUNTED_FIRST_RULE = ("From the session of 2026-11-02 (session 11): within a run, each seat's first well-formed answer line sealed before "
+                      "the reference counts; later lines of the same seat are labelled retries (sealed and published, outside the count; "
+                      "council-forecasts.csv status `retry`). A seat with no line sealed before the reference keeps its first line after it, "
+                      "scored from its own reference price, as before. Before this session the line sealed last before the reference counts, as sealed.")
+
+def counted_first(session):
+    return str(session)[:10] >= COUNTED_FIRST_FROM
+
+def counted_answers(run_id, issue, t_ref, issues_dir=ISSUES_DIR):
+    cur = dict(issue.get('answers') or {})
+    before, after, any_line = {}, {}, False
+    first_ = counted_first(day_of_1d(run_id))
+    lines_ = {}
+    book = read_jsonl(book_path(issues_dir))
+    back = {}
+    for r in book:
+        if r.get('run_id') == run_id and r.get('kind') == 'correction' and r.get('restore'):
+            back.setdefault(r.get('of'), []).append(r['restore'])
+    for r in book:
+        if r.get('run_id') != run_id or r.get('kind') != 'answer' or r.get('seat') not in cur:
+            continue
+        any_line = True
+        t = max((_ts(x) or 0) for x in (r.get('at'), r.get('booked_at')))
+        if not t:
+            continue
+        if first_:
+            if not r.get('items'):
+                continue
+            lines_.setdefault(r['seat'], []).append(r.get('n'))
+        x = {**cur[r['seat']], 'items': _unread(with_restored(r.get('items') or {}, back.get(r.get('n'))), r), 'portfolio': r.get('portfolio'), 'pro_portfolio': r.get('pro_portfolio'),
+             '_at': iso(datetime.datetime.fromtimestamp(t, datetime.timezone.utc)), '_n': r.get('n'),
+             '_own': r.get('at')}
+        if t <= t_ref:
+            if not (first_ and r['seat'] in before):
+                before[r['seat']] = x
+        elif r['seat'] not in after:
+            after[r['seat']] = x
+    if not any_line:
+        return {k: {**v, '_at': ((issue.get('metas') or {}).get(k) or {}).get('at'), '_own': ((issue.get('metas') or {}).get(k) or {}).get('at')}
+                for k, v in cur.items()}
+    out = {seat: before.get(seat) or after[seat] for seat in cur if seat in before or seat in after}
+    if first_:
+        for seat, x in out.items():
+            x['_retries'] = [n for n in lines_.get(seat, []) if n != x.get('_n')]
+    return out
+
+def _roll_hours(code, t_ref, issues_dir=None):
+    if not code:
+        return []
+    try:
+        try:
+            from engine import council_contracts as K_
+        except ImportError:
+            import council_contracts as K_
+        return K_.noise_rolls(code, t_ref, issues_dir or ISSUES_DIR)
+    except Exception:
+        return []
+
+def noise_of(bs, t_ref, c=None, code=None, issues_dir=None):
+    c = c or cfg()
+    rolls = _roll_hours(code, t_ref, issues_dir)
+    pts = [(t_, x) for t_, x in bs if t_ < t_ref][-4 * 390:]
+    rets = [abs(pts[i][1] / pts[i - 1][1] - 1) * 100 for i in range(1, len(pts)) if pts[i - 1][1]
+            and not any(r - 3600 <= pts[i][0] < r + 3600 for r in rolls)]
+    return float(c['thresholds']['noise_sigma']) * (sum(rets) / len(rets) * (390 ** 0.5)) if len(rets) >= 100 else None
+
+DRAW_BAND_FROM = '2026-10-21'
+
+def draw_band_method(c=None):
+    c = c or cfg()
+    k = float(c['thresholds']['noise_sigma'])
+    h = _hz()
+    return {'formula': 'band_% = k x mean(|1-minute return|, %) x sqrt(390)', 'k': k, 'k_config_key': 'thresholds.noise_sigma',
+            'what_it_is': 'k times a scale of a day\'s move taken from the minute bars: mean(|1-minute return|) x sqrt(390) is about 0.8 of the day\'s standard '
+                          'deviation for normal returns, so the band is about 0.08 sigma_day (k is a factor, not a sigma)',
+            'estimator': 'the mean absolute one-minute return (in %) over the minute bars before the reference price; x sqrt(390) scales a minute to a 390-minute session',
+            'window': 'FIXED: the last 4 x 390 minute bars strictly before the reference price (4 sessions of minutes); under 100 minute moves there is no band '
+                      '(a late rescore keeps the run\'s first one)',
+            'rolls': 'futures: the minute moves across a recorded change of contract (its hour and the one before) are left out (№144)',
+            'draw': '|move| < band is a draw',
+            'longer_horizons': {
+                'formula': 'band_% = k x mean(|daily return|, %) x sqrt(N)',
+                'estimator': 'the mean absolute close-to-close return of the last 60 New York days before the reference price (hourly bars, the last hourly close of '
+                             'each day), a session that holds a recorded change of contract left out; N = the horizon\'s sessions, BTC the horizon\'s calendar days',
+                'N': dict(h.N), 'N_btc_days': dict(h.BTC_DAYS),
+                'note': 'a different estimator from the day\'s (daily closes, not minutes); score_h lines carry the band as `noise`'},
+            'brier_events': {'brier_all_rows': 'the event "close above the reference price (move > 0)" on EVERY row, a draw included, with its true sign; the MAIN Brier '
+                                               f'for the sessions from {DRAW_BAND_FROM} (field `pall` of the score line)',
+                             'brier': 'the event "up" with draws left out — the second figure; the only one for the days published before ' + DRAW_BAND_FROM
+                                      + ' (not recounted)'},
+            'in_score_line': 'rows[*].1d.noise (the band, %), rows[*].1d.draw'}
+
+def noise_pre(snap, c=None, bars_of=None):
+    c = c or cfg()
+    bars_of = bars_of or memo_bars(bars)
+    t_ref = int(datetime.datetime.fromisoformat(str(snap.get('at')).replace('Z', '+00:00')).timestamp()) if snap.get('at') else int(now_utc().timestamp())
+    out = {}
+    for a in c['assets']:
+        try:
+            v = noise_of(bars_of(a['series']), t_ref, c, a['code'])
+        except Exception:
+            v = None
+        if v is not None:
+            out[a['code']] = round(v, 4)
+    return {'at': snap.get('at'), 'n': out}
+
+def _hz():
+    try:
+        from engine import council_horizons as H
+    except ImportError:
+        import council_horizons as H
+    return H
+
+SAME_EVENT_FROM = '2026-10-21'
+
+def same_event_rule(session):
+    return str(session)[:10] >= SAME_EVENT_FROM
+
+MISSING50_FROM = '2026-10-20'
+
+def gave_forecasts(ans):
+    return any(not (p or {}).get('missing') and ((p or {}).get('prob_up') is not None or (p or {}).get('action'))
+               for hs in ((ans or {}).get('items') or {}).values() for p in (hs or {}).values())
+
+def _unread(items, row):
+    if not row.get('reader') or not row.get('dropped'):
+        return items
+    try:
+        try:
+            from engine.council_ai_reader import mark_unread
+        except ImportError:
+            from council_ai_reader import mark_unread
+        return mark_unread(items, row)
+    except Exception:
+        return items
+
+def scored_cell(p, ans, session):
+    if not p.get('missing') and p.get('prob_up') is not None:
+        return p
+    if p.get('unread'):
+        return None
+    if str(session) >= MISSING50_FROM and gave_forecasts(ans):
+        return {'prob_up': 50, 'missing50': True}
+    return None
+
+SCORE_GIVE_UP_DAYS = 3
+
+CLOSE_BAR_FROM = '2026-10-21'
+CLOSE_BAR_RULE = ('From 2026-10-21 the score row records the minute of the end bar it used (1d.close_at). A market scored in an earlier pass '
+                  'keeps its prices, its outcome, its noise threshold and the late answers\' own reference prices and outcomes in every later pass, '
+                  'except one: a CONFIRMED end bar. An end bar is confirmed when it is at most 60 seconds before the end of the event, or when the '
+                  'series already has a bar after the end (a thin series with no bar in the last minute: its last bar up to the end). While the '
+                  'scored end bar is earlier and not confirmed, the issue stays in the score queue (close_pending). Once a confirmed end bar later '
+                  'than the scored one has come, the close is scored again from it, once; the reference price stays the accepted one. This is never '
+                  'silent: the book gets a correction line (kind correction, close_refresh: the earlier close, its minute, the new close, its minute) '
+                  'and the row carries close_refresh. 3 hours after the end with no confirmed bar the wait is over: the scored early bar stands and '
+                  'is named in close_early, the issue leaves the queue, and a later bar that is still early changes nothing; only a confirmed bar, '
+                  'if the score is run again, corrects it (once, as above). Only an explicit price_fix line replaces prices otherwise.')
+CLOSE_BAR_V2_FROM = '2026-10-22'
+
+CLOSE_BAR_RULE_2110 = ('From 2026-10-21 the score row records the minute of the end bar it used (1d.close_at). A market scored in an '
+                       "earlier pass keeps its prices, its outcome, its noise threshold and the late answers' own reference prices and "
+                       'outcomes in every later pass, except one: when its end bar was more than 60 seconds before the end of the event and '
+                       "may not be the last bar of the asset's session, the issue stays in the score queue (close_pending). The FULL end "
+                       'bar is the last bar of the session: a bar at most 60 seconds before the end; or, when the series already has a bar '
+                       'after the end (a thin series with no bar in the last minute), the last bar up to the end; or, 3 hours after the end '
+                       'with no newer bar up to it, the bar there is. Once a full bar later than the scored one has come, the close is '
+                       'scored again from it; the reference price stays the accepted one, and a later bar that is still not full changes '
+                       'nothing. This is never silent: the book gets a correction line (kind correction, close_refresh: the earlier close, '
+                       'its minute, the new close, its minute) and the row carries close_refresh. End bars more than 60 seconds before the '
+                       "end that stand as the session's last are named in close_early. Only an explicit price_fix line replaces prices "
+                       'otherwise.')
+
+def close_bar_rule(run_day):
+    return ('close_bar_refresh_v2', CLOSE_BAR_RULE) if str(run_day)[:10] >= CLOSE_BAR_V2_FROM else ('close_bar_refresh', CLOSE_BAR_RULE_2110)
+
+END_BAR_SETTLE_S = 3 * 3600
+
+def end_bar_confirmed(bs, t1, t_end):
+    if t1 is None:
+        return False
+    return t1 >= t_end - 60 or bool(bs and bs[-1][0] > t_end)
+
+def is_scored_now(n_rows, n_assets, t_close, now_ts):
+    return n_rows >= n_assets or (n_rows >= n_assets - 1 and now_ts >= t_close + 3 * 3600) or now_ts >= t_close + SCORE_GIVE_UP_DAYS * 86400
+
+def price_fixes(run_id, issues_dir=ISSUES_DIR):
+    out = {}
+    for r in read_jsonl(book_path(issues_dir)):
+        f = r.get('price_fix') if r.get('run_id') == run_id and r.get('kind') == 'correction' else None
+        if isinstance(f, dict) and f.get('asset') and f.get('p0') and f.get('p1'):
+            out[f['asset']] = {**f, 'n': r.get('n')}
+    return out
+
+def score(run_id, issues_dir=ISSUES_DIR, bars_of=None, check_of=None):
+    c = cfg()
+    folder = run_dir(run_id, issues_dir)
+    issue = read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    if not issue.get('answers'):
+        return None
+    z = zone()
+    sd = day_of_1d(run_id)
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=z).timestamp())
+    t_close = int(datetime.datetime(sd.year, sd.month, sd.day, *session_close(sd), tzinfo=z).timestamp())
+    seal_at = (issue.get('seal') or {}).get('at') or issue.get('asked_at')
+    t_seal = int(datetime.datetime.fromisoformat(seal_at.replace('Z', '+00:00')).timestamp()) if seal_at else t_open
+    live_ = bars_of is None
+    if check_of is None and live_ and sd.isoformat() >= PC_.PRICE_CHECK_FROM:
+        check_of = PC_.Pass()
+    bars_of = memo_bars(bars_of or bars)
+    counted = counted_answers(run_id, issue, t_open, issues_dir)
+    counted_btc = counted_answers(run_id, issue, t_seal, issues_dir)
+    seat_at = {k: _ts(v.get('_at')) for k, v in counted.items()}
+    seat_at_btc = {k: _ts(v.get('_at')) for k, v in counted_btc.items()}
+    sides_ = {s_: x for x, ss in (issue.get('roster') or {}).items() for s_ in ss}
+    on_open = {k: {'items': {c_: {h: ({'missing': True} if (p or {}).get('restored') else p) for h, p in (hs or {}).items()}
+                             for c_, hs in (v.get('items') or {}).items()}}
+               for k, v in counted.items() if (seat_at.get(k) or 0) <= t_open}
+    cons_open = (consensus(on_open, sides_, session=sd.isoformat()) or {}).get('cons') or {} if on_open else {}
+    cons_btc = cons_open
+    if same_event_rule(sd):
+        on_btc = {k: {'items': {c_: {h: ({'missing': True} if (p or {}).get('restored') else p) for h, p in (hs or {}).items()}
+                                for c_, hs in (v.get('items') or {}).items()}}
+                  for k, v in counted_btc.items() if (seat_at_btc.get(k) or 0) <= t_seal}
+        cons_btc = (consensus(on_btc, sides_, session=sd.isoformat()) or {}).get('cons') or {} if on_btc else {}
+    rows, per_seat, own_seat = [], {}, {}
+    fixes = price_fixes(run_id, issues_dir)
+    refreshes = []
+    v2_ = str(run_id)[:10] >= CLOSE_BAR_V2_FROM
+    pending = []
+    early_all = []
+    for a in c['assets']:
+        code = a['code']
+        try:
+            bs = bars_of(a['series'])
+            time.sleep(0.5)
+        except Exception as e:
+            log(f'{run_id}: счёт {code}: {type(e).__name__}', issues_dir)
+            continue
+        if code == 'BTC':
+            t_ref, t_end = t_seal, _hz().t_end(a, sd, '1d', t_seal)
+            (t0, p0), (t1, p1) = price_at(bs, t_seal), price_at(bs, t_end, after=False)
+            if t0 is None or t1 is None or t1 < t_end - 600:
+                continue
+        else:
+            t_ref, t_end = t_open, _hz().t_end(a, sd, '1d', t_open)
+            (t0, p0), (t1, p1) = price_at(bs, t_open), price_at(bs, t_end, after=False)
+
+            if t0 is None or t1 is None or t0 > t_open + 900 or t1 < t_end - 900:
+                continue
+        pcheck, kept, refresh = None, None, None
+        prow = next((r_ for r_ in ((issue.get('evening') or {}).get('rows') or []) if r_.get('asset') == code), None)
+        prev_at = _ts(((prow or {}).get('1d') or {}).get('close_at'))
+        d_prev = (prow or {}).get('1d') or {}
+        acc_prev = ((prow or {}).get('price_check') or {}).get('accepted') or {}
+        frz = prow is not None and check_of is not None
+        p0_keep = None
+
+        now_ts_ = now_utc().timestamp()
+        wait_over = now_ts_ >= t_end + END_BAR_SETTLE_S
+        conf1 = end_bar_confirmed(bs, t1, t_end)
+
+        by_ = 'confirmed' if conf1 else ('wait_over' if (wait_over and not v2_) else None)
+        if (prow and check_of is not None and not fixes.get(code) and prev_at is not None and prev_at < t_end - 60
+                and not d_prev.get('close_final') and t1 > prev_at and by_):
+            d_ = d_prev
+            p0_keep = acc_prev.get('p0') or d_.get('ref')
+            refresh = {'close_was': d_.get('close'), 'close_at_was': d_.get('close_at'), 'ref_was': d_.get('ref'),
+                       'draw_was': d_.get('draw'), 'actual_pct_was': d_.get('actual_pct'),
+                       'close_at': iso(datetime.datetime.fromtimestamp(t1, datetime.timezone.utc)), 'from': CLOSE_BAR_FROM, 'by': by_}
+            frozen = None
+        else:
+            frozen = prow
+        fix = fixes.get(code)
+        if fix:
+            p0, p1 = fix['p0'], fix['p1']
+            was = (prow or {}).get('price_check') or {}
+            pcheck = {'status': 'corrected', 'of': (was.get('of') if was.get('status') == 'corrected' else was) or None, 'correction_n': fix.get('n'),
+                      **({'why': fix['why']} if fix.get('why') else {})}
+        elif frozen and frozen.get('price_check'):
+            pcheck = dict(prow['price_check'])
+            acc = pcheck.get('accepted') or {'p0': (prow.get('1d') or {}).get('ref'), 'p1': (prow.get('1d') or {}).get('close')}
+            if acc.get('p0') and acc.get('p1'):
+                p0, p1 = acc['p0'], acc['p1']
+                kept = acc
+        elif frozen and check_of is not None and (prow.get('1d') or {}).get('ref') and (prow.get('1d') or {}).get('close'):
+            d_ = prow['1d']
+            p0, p1 = d_['ref'], d_['close']
+            kept = {'p0': p0, 'p1': p1, 'outcome': None if d_.get('draw') else int((d_.get('actual_pct') or 0) > 0)}
+        elif check_of is not None:
+            if p0_keep:
+                p0 = p0_keep
+            waits, pcheck = check_of(code, sd, t0, p0, t1, p1, t_end, now_utc().timestamp(), run_id, issues_dir)
+            if waits:
+                continue
+            use = (pcheck or {}).pop('_use', None)
+            if use:
+                p0, p1 = use['p0'], use['p1']
+            if p0_keep:
+                p0 = p0_keep
+                if pcheck is not None:
+                    pcheck['ref_kept'] = True
+        act = (p1 / p0 - 1) * 100
+        prev_noise = next(((r_.get('1d') or {}).get('noise') for r_ in ((issue.get('evening') or {}).get('rows') or [])
+                           if r_.get('asset') == code and (r_.get('1d') or {}).get('noise') is not None), None)
+        noise = noise_of(bs, t_ref, c, code, issues_dir)
+        if noise is None:
+            closes = [x for t_, x in bs if t_ < t_ref][-4 * 390:]
+            rets = [abs(closes[i] / closes[i - 1] - 1) * 100 for i in range(1, len(closes)) if closes[i - 1]]
+            noise = prev_noise if prev_noise is not None else (float(c['thresholds']['noise_sigma']) * (sum(rets) / len(rets) * (390 ** 0.5)) if rets else 0)
+        if frz:
+            nz_ = acc_prev.get('noise') if acc_prev.get('noise') is not None else d_prev.get('noise')
+            if nz_ is not None:
+                noise = nz_
+        outcome = None if abs(act) < noise else (1 if act > 0 else 0)
+        if kept is not None and 'outcome' in kept:
+            outcome = kept['outcome']
+        late_ref_prev = (acc_prev.get('late_ref') or d_prev.get('late_ref') or {}) if frz else {}
+        late_o_prev = {}
+        if kept is not None:
+            late_o_prev = acc_prev.get('late_outcome') or {k: (None if v.get('draw') else int((v.get('actual_pct') or 0) > 0))
+                                                            for k, v in (d_prev.get('own_event') or {}).items()}
+        late_o = {}
+        close_at = (((prow or {}).get('1d') or {}).get('close_at') if kept is not None
+                    else iso(datetime.datetime.fromtimestamp(t1, datetime.timezone.utc)))
+
+        ca_ = _ts(close_at)
+
+        close_final = bool(fix or refresh is not None or (kept is not None and d_prev.get('close_final'))
+                           or (ca_ is not None and ca_ >= t1 and end_bar_confirmed(bs, ca_, t_end))
+                           or (ca_ is not None and ca_ >= t1 and wait_over and not v2_))
+        if check_of is not None and ca_ is not None and ca_ < t_end - 60:
+            early_all.append(code)
+        if (check_of is not None and ca_ is not None and ca_ < t_end - 60 and not close_final
+                and not wait_over):
+            pending.append(code)
+        if refresh is not None:
+            refresh.update(close=p1, ref=p0, draw=outcome is None, actual_pct=round(act, 3))
+            refreshes.append({'asset': code, **refresh})
+        elif kept is not None and (prow or {}).get('close_refresh'):
+            refresh = prow['close_refresh']
+        right, best = 0, (None, 1e9)
+        of = 0
+        probs, late, probs50 = {}, {}, {}
+        own_ev = {}
+        pall = {}
+        wrong_n = 0
+        for seat, ans in (counted_btc if code == 'BTC' else counted).items():
+            p = ((ans.get('items') or {}).get(code) or {}).get('1d') or {}
+            p = None if p.get('restored') else scored_cell(p, ans, sd.isoformat())
+            if p is None:
+                continue
+            o_, a_ = outcome, act
+            sa = seat_at_btc.get(seat) if code == 'BTC' else seat_at.get(seat)
+            if sa is not None and sa > t_ref:
+                if sa >= t_end:
+                    continue
+                pl = late_ref_prev.get(seat) or price_at(bs, sa)[1]
+                if not pl:
+                    continue
+                a_ = (p1 / pl - 1) * 100
+                o_ = late_o_prev[seat] if seat in late_o_prev else (None if abs(a_) < noise else (1 if a_ > 0 else 0))
+                late[seat] = pl
+                late_o[seat] = o_
+                if same_event_rule(sd):
+                    ok_o = None if o_ is None or p['prob_up'] == 50 else ((p['prob_up'] > 50) == bool(o_))
+                    own_ev[seat] = {'reference_at': iso(datetime.datetime.fromtimestamp(sa, datetime.timezone.utc)), 'ref': pl,
+                                    'actual_pct': round(a_, 3), 'draw': o_ is None, 'prob_up': p['prob_up'], 'right': ok_o,
+                                    'brier': None if o_ is None else round((p['prob_up'] / 100 - o_) ** 2, 4)}
+                    po = own_seat.setdefault(seat, {'n': 0, 'right': 0, 'brier': []})
+                    if ok_o is not None:
+                        po['n'] += 1
+                        po['right'] += int(ok_o)
+                    if own_ev[seat]['brier'] is not None:
+                        po['brier'].append(own_ev[seat]['brier'])
+                    continue
+            pall[seat] = [p['prob_up'], int(a_ > 0)]
+            if p['prob_up'] == 50:
+                br50 = None if o_ is None else round((0.5 - o_) ** 2, 4)
+                ps = per_seat.setdefault(seat, {'n': 0, 'right': 0, 'brier': [], 'nb': 0})
+                if br50 is not None:
+                    ps['brier'].append(br50)
+                    if not p.get('missing50'):
+                        probs50[seat] = [50, o_]
+                    ps['nm'] = ps.get('nm', 0) + int(bool(p.get('missing50')))
+                continue
+            of += 1
+            up = p['prob_up'] > 50
+            ok = None if o_ is None or p['prob_up'] == 50 else (up == bool(o_))
+            br = None if o_ is None else round((p['prob_up'] / 100 - o_) ** 2, 4)
+            err = abs((p.get('exp_pct') or 0) - a_)
+            if ok:
+                right += 1
+            if err < best[1]:
+                best = (seat, err)
+            ps = per_seat.setdefault(seat, {'n': 0, 'right': 0, 'brier': [], 'nb': 0})
+            if ok is not None:
+                ps['n'] += 1
+                ps['right'] += int(ok)
+            if br is not None:
+                ps['brier'].append(br)
+                probs[seat] = [p['prob_up'], o_]
+            if ok is False:
+                wrong_n = wrong_n + 1
+        if pcheck is not None and kept is None:
+            pcheck['accepted'] = {'p0': p0, 'p1': p1, 'outcome': outcome, 'noise': noise,
+                                  **({'late_ref': dict(late), 'late_outcome': late_o} if late else {})}
+        cw = (((cons_btc if code == 'BTC' else cons_open).get(code) or {}).get('1d')) or {}
+        world = (cw.get('poly') or {}).get('world')
+        exp = None if world is None or world == 50 else ('up' if world > 50 else 'down')
+        decided = outcome is not None and (right + wrong_n) > 0
+        together = {'all_wrong': decided and right == 0 and wrong_n >= 4,
+                    'minority_right': decided and exp is not None and (exp == 'up') != bool(outcome) and right > 0}
+        rows.append({'asset': code, **{k: v for k, v in together.items() if v}, **({'price_check': pcheck} if pcheck else {}),
+                     **({'close_refresh': {k: v for k, v in refresh.items() if k != 'asset'}} if refresh else {}), '1d': {'expected': exp,
+                                           'ref': p0, 'close': p1, **({'close_at': close_at} if close_at else {}),
+                                           **({'close_final': True} if check_of is not None and close_final else {}), 'actual_pct': round(act, 3), 'draw': outcome is None,
+                                           'right': right, 'of': of, 'closest': best[0], 'p': probs, 'noise': round(noise, 4),
+                                           'cw': world,
+                                           **({'p50': probs50} if probs50 else {}),
+                                           **({'pall': pall} if pall else {}),
+                                           **({'late_ref': late} if late else {}),
+                                           **({'own_event': own_ev} if own_ev else {})}})
+    if hasattr(check_of, 'summary'):
+        check_of.summary(run_id, issues_dir)
+    prev = issue.get('evening') or {}
+    if prev.get('rows') and not {r_.get('asset') for r_ in prev['rows']} <= {r_['asset'] for r_ in rows}:
+
+        if now_utc().timestamp() >= t_close + SCORE_GIVE_UP_DAYS * 86400:
+            miss = [a['code'] for a in c['assets'] if a['code'] not in {r_.get('asset') for r_ in prev['rows']}]
+            if miss:
+                prev['missing'] = miss
+            if prev.get('close_pending'):
+                prev['close_early'] = prev.pop('close_pending')
+            issue['status'] = 'scored'
+            write_json(os.path.join(folder, 'issue.json'), issue)
+            return prev
+        return None
+    gave_up = now_utc().timestamp() >= t_close + SCORE_GIVE_UP_DAYS * 86400
+    if (prev.get('close_pending') and not refreshes and not fixes
+            and {r_['asset'] for r_ in rows} == {r_.get('asset') for r_ in prev.get('rows') or []}):
+
+        changed = False
+        fin_ = {r_['asset']: (r_.get('1d') or {}).get('close_final') for r_ in rows}
+        for r_ in prev.get('rows') or []:
+            d_ = r_.get('1d') or {}
+            if fin_.get(r_.get('asset')) and not d_.get('close_final'):
+                d_['close_final'] = True
+                changed = True
+        if gave_up or not pending:
+            prev.pop('close_pending', None)
+            if early_all:
+                prev['close_early'] = sorted(early_all)
+            log(f'{run_id}: счёт {sd}: ожидание полного бара закрытия окончено'
+                + (f' ({",".join(sorted(early_all))} — последний бар раньше конца, остаётся)' if early_all else ''), issues_dir)
+            changed = True
+        elif sorted(pending) != prev.get('close_pending'):
+            prev['close_pending'] = sorted(pending)
+            changed = True
+        if issue.get('status') != 'scored' and is_scored_now(len(rows), len(c['assets']), t_close, now_utc().timestamp()):
+            issue['status'] = 'scored'
+            miss = [a['code'] for a in c['assets'] if a['code'] not in {r_['asset'] for r_ in rows}]
+            if miss:
+                prev['missing'] = miss
+            changed = True
+        if changed:
+            issue['evening'] = prev
+            write_json(os.path.join(folder, 'issue.json'), issue)
+        return prev if gave_up else None
+    if not rows:
+        if issue.get('status') != 'scored' and not prev.get('rows') and now_utc().timestamp() >= t_close + SCORE_GIVE_UP_DAYS * 86400:
+            sr = council_portfolio().session_run(sd, issues_dir)
+            issue['evening'] = ev = {'at': iso(now_utc()), 'session': sd.isoformat(), 'rows': [], 'seats': {}, 'portfolio_changes': [],
+                                     'counts': bool(sr and sr.get('run_id') == run_id), 'no_data': True,
+                                     'missing': [a['code'] for a in c['assets']]}
+            issue['status'] = 'scored'
+            write_json(os.path.join(folder, 'issue.json'), issue)
+            log(f'{run_id}: счёт дня {sd}: нет данных ни по одному показателю — день закрыт «нет данных»', issues_dir)
+            return ev
+        return None
+    ev = {'at': iso(now_utc()), 'session': sd.isoformat(), 'rows': rows, 'portfolio_changes': [],
+          **({'close_pending': sorted(pending)} if pending and not gave_up else {}),
+          **({'close_early': sorted(early_all)} if early_all and (gave_up or not pending) else {}),
+          'seats': {k: {'n': v['n'], 'right': v['right'], 'brier': round(sum(v['brier']) / len(v['brier']), 4) if v['brier'] else None,
+                        'nb': len(v['brier']), **({'nm': v['nm']} if v.get('nm') else {})} for k, v in per_seat.items()},
+          **({'own_seats': {k: {'n': v['n'], 'right': v['right'], 'brier': round(sum(v['brier']) / len(v['brier']), 4) if v['brier'] else None,
+                                'nb': len(v['brier'])} for k, v in own_seat.items()}} if own_seat else {})}
+    sr = council_portfolio().session_run(sd, issues_dir)
+    counts = bool(sr and sr.get('run_id') == run_id)
+    ev['counts'] = counts
+    try:
+        pf = council_portfolio().portfolio_step(sd, issues_dir, bars_of) if counts else None
+        if pf:
+            ev['portfolio_changes'] = pf['changes']
+            ev['portfolio'] = pf['values']
+        else:
+            for k_ in ('portfolio_changes', 'portfolio'):
+                if (issue.get('evening') or {}).get(k_) is not None:
+                    ev[k_] = issue['evening'][k_]
+    except Exception as e:
+        log(f'{run_id}: портфель {sd}: {type(e).__name__}: {e}', issues_dir)
+    second_ = sorted(r_['asset'] for r_ in rows if (r_.get('price_check') or {}).get('status') == 'resolved_second')
+    if second_ and counts and ev.get('portfolio') is not None:
+        ev['portfolio_price_note'] = {'markets': second_, 'league_prices': 'yahoo_bars',
+                                      'score_prices': 'second_source_by_majority'}
+        log(f'{run_id}: сверка цен {sd}: {",".join(second_)} — счёт по цене второго источника (большинство), шаг портфелей лиги по барам Yahoo; помечено', issues_dir)
+    issue['evening'] = ev
+
+    if is_scored_now(len(rows), len(c['assets']), t_close, now_utc().timestamp()):
+        issue['status'] = 'scored'
+        miss = [a['code'] for a in c['assets'] if a['code'] not in {r_['asset'] for r_ in rows}]
+        if miss:
+            ev['missing'] = miss
+    seals = dl().seals
+    if refreshes:
+        done_ = {(r_.get('close_refresh') or {}).get('asset') + '@' + str((r_.get('close_refresh') or {}).get('close_at'))
+                 for r_ in read_jsonl(book_path(issues_dir)) if r_.get('run_id') == run_id and r_.get('kind') == 'correction' and r_.get('close_refresh')}
+        for rf in refreshes:
+            if f"{rf['asset']}@{rf['close_at']}" not in done_:
+                seals.append(book_path(issues_dir), {'kind': 'correction', 'run_id': run_id, 'session': sd.isoformat(), 'at': ev['at'],
+                                                     'close_refresh': rf, 'rule_name': close_bar_rule(run_id)[0],
+                                                     'rule': close_bar_rule(run_id)[1],
+                                                     **_versions_of(run_id, sd, None, None, issues_dir)}, name='daily/council/book.jsonl')
+                log(f"{run_id}: счёт {sd}: {rf['asset']} пересчитан по полному бару закрытия ({rf['close_at_was']} -> {rf['close_at']}), строка коррекции", issues_dir)
+    write_json(os.path.join(folder, 'issue.json'), issue)
+    seals.append(book_path(issues_dir), {'kind': 'score' if counts else 'score_view', 'run_id': run_id, 'session': sd.isoformat(), 'at': ev['at'], 'rows': rows, 'seats': ev['seats'],
+                                          **({'own_seats': ev['own_seats']} if ev.get('own_seats') else {}),
+                                          **({'portfolio_price_note': ev['portfolio_price_note']} if ev.get('portfolio_price_note') else {}),
+                                          **_versions_of(run_id, sd, counted, counted_btc, issues_dir)},
+                 name='daily/council/book.jsonl')
+    log(f'{run_id}: счёт дня {sd}: {len(rows)} показателей', issues_dir)
+    if counts:
+        try:
+            try:
+                from engine import council_rating_b as RB
+            except ImportError:
+                import council_rating_b as RB
+            rb = RB.build(run_id, issues_dir)
+            log(f'{run_id}: рейтинг B: {(rb or {}).get("kind") or "ждёт шага лиги или мало строк"}', issues_dir)
+        except Exception as e:
+            log(f'{run_id}: рейтинг B: {type(e).__name__}: {e}', issues_dir)
+        if live_:
+            try:
+                try:
+                    from engine import council_contracts as K_
+                except ImportError:
+                    import council_contracts as K_
+                K_.step(sd, issues_dir=issues_dir)
+            except Exception as e:
+                log(f'{run_id}: контракты: {type(e).__name__}: {e}', issues_dir)
+    return ev
+
+def _versions_of(run_id, sd, counted, counted_btc, issues_dir=ISSUES_DIR):
+    try:
+        try:
+            from engine import council_versions as V
+        except ImportError:
+            import council_versions as V
+        if not V.applies(sd.isoformat()):
+            return {}
+        if counted is None:
+            return {'versions': V.versions(sd.isoformat(), V.run_models(run_id, issues_dir))}
+        book = read_jsonl(book_path(issues_dir))
+        refs, models = V.answer_refs(run_id, counted, issues_dir, book)
+        out = {'versions': V.versions(sd.isoformat(), models)}
+        if refs:
+            out['answer_refs'] = refs
+        refs_b, _m = V.answer_refs(run_id, counted_btc or {}, issues_dir, book)
+        diff_b = {k: v for k, v in refs_b.items() if refs.get(k) != v}
+        if diff_b:
+            out['answer_refs_btc'] = diff_b
+        return out
+    except Exception as e:
+        log(f'{run_id}: версии строки счёта: {type(e).__name__}: {e}', issues_dir)
+        return {}
+
+def score_lines(issues_dir=ISSUES_DIR):
+    last = {}
+    for r in read_jsonl(book_path(issues_dir)):
+        if r.get('kind') in ('score', 'score_view'):
+            last[r.get('run_id')] = r
+    return [r for r in last.values() if r.get('kind') == 'score']
+
+def league(issues_dir=ISSUES_DIR):
+    out = {}
+    for r in score_lines(issues_dir):
+        if r.get('kind') != 'score':
+            continue
+        for seat, v in (r.get('seats') or {}).items():
+            o = out.setdefault(seat, {'n': 0, 'right': 0, 'bs': 0.0, 'bn': 0})
+            o['n'] += int(v.get('n') or 0)
+            o['right'] += int(v.get('right') or 0)
+            if v.get('brier') is not None:
+                k_ = int(v.get('nb') or v.get('n') or 1)
+                o['bs'] += float(v['brier']) * k_
+                o['bn'] += k_
+    c50 = {}
+    for r in score_lines(issues_dir):
+        for seat, v in (r.get('seats') or {}).items():
+            c50[seat] = c50.get(seat, 0) + int(v.get('nm') or 0)
+    return {k: {'n': v['n'], 'right': v['right'], 'brier': round(v['bs'] / v['bn'], 4) if v['bn'] else None, 'counted_50': c50.get(k, 0)}
+            for k, v in out.items()}

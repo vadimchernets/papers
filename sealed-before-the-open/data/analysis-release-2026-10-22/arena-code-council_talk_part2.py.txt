@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import sys
+import time
+
+try:
+    from engine import council as C
+    from engine import council_arena as AR
+    from engine import council_arena_repeats as RP
+except ImportError:
+    import council as C
+    import council_arena as AR
+    import council_arena_repeats as RP
+
+_PARENT = None
+
+def _bind(name):
+    global _PARENT
+    _PARENT = sys.modules[name]
+
+def _M():
+    return _PARENT or sys.modules.get('engine.council_talk') or sys.modules['council_talk']
+
+FROM = '2026-10-18'
+
+TALK_KIND, COURT_KIND = 'council_talk', 'council_court'
+
+def state_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'talk.json')
+
+def _week(st, wk):
+    return ((st or {}).get('weeks') or {}).get(wk) or {}
+
+def _sha(x):
+    return hashlib.sha256((x if isinstance(x, str) else json.dumps(x, ensure_ascii=False, sort_keys=True)).encode('utf-8')).hexdigest()
+
+def _codes():
+    return list((AR.A().get('instruments') or {}))
+
+def talk_lines(book, wk=None):
+    return [r for r in book if r.get('kind') == TALK_KIND and (wk is None or r.get('week_run') == wk)]
+
+def court_lines(book, wk=None):
+    return [r for r in book if r.get('kind') == COURT_KIND and (wk is None or r.get('week_run') == wk)]
+
+def accepted_talk(book, wk):
+    ok = [r for r in talk_lines(book, wk) if r.get('ok')]
+    return max(ok, key=lambda r: r.get('at') or '') if ok else None
+
+def targets_of(line):
+    out = []
+    for c in (line or {}).get('critiques') or []:
+        if c.get('ok') and c.get('seat') and c['seat'] not in out:
+            out.append(c['seat'])
+    return out
+
+def phase(wk, book, w, s):
+    if w.get('done'):
+        return None
+    line = accepted_talk(book, wk)
+    if not line:
+        return 'chair' if len(w.get('chairs') or []) < s['chair_tries'] else None
+    answered = {r.get('seat') for r in court_lines(book, wk) if r.get('talk_at') == line.get('at')}
+    left = [x for x in targets_of(line) if x not in answered]
+    return 'court' if left and len((w.get('court') or {}).get('rounds') or []) < s['court_tries'] else None
+
+def due(now=None, issues_dir=C.ISSUES_DIR, alive=None, due_run=None):
+    s = _M().settings()
+    if not s.get('enabled') or not AR.A():
+        return None
+    t = (now or C.now_utc()).astimezone(C.zone())
+    lo, hi = s['start_minutes']
+    if not lo <= t.minute <= hi or RP.blocked(t, s):
+        return None
+    wk = RP.week_run(issues_dir)
+    if not wk or wk[:10] < FROM:
+        return None
+    if (t.date() - datetime.date.fromisoformat(wk[:10])).days > s['max_age_days']:
+        return None
+    w = _week(C.read_json(state_path(issues_dir), {}) or {}, wk)
+    if w.get('at') and time.time() - float(w['at']) < s['every_s']:
+        return None
+    ph = phase(wk, C.read_jsonl(C.book_path(issues_dir)), w, s)
+    if not ph:
+        return None
+    if ph == 'chair' and len(sealed(wk, issues_dir, now)) < int(s['min_portfolios']):
+        return None
+    try:
+        from engine import council_kick as K
+    except ImportError:
+        import council_kick as K
+    alive = alive or K.alive
+    runs = sorted(x for x in os.listdir(C.root(issues_dir)) if x[:4].isdigit())[-6:]
+    if any(alive(os.path.join(C.run_dir(r, issues_dir), 'run.pid')) for r in runs):
+        return None
+    if any(alive(os.path.join(C.root(issues_dir), f)) for f in PIDS):
+        return None
+    if (due_run or K.due_run)(now, issues_dir):
+        return None
+    return wk, ph
+
+PIDS = ('guard.pid', 'repeats.pid', 'intraday.pid', 'sp100.pid', 'talk.pid', 'modal.pid', 'roles.pid', 'oldver.pid', 'legal-web.pid')
+
+def sealed(wk, issues_dir=C.ISSUES_DIR, now=None):
+    t_ref = int((now or C.now_utc()).timestamp())
+    iss = C.read_json(os.path.join(C.run_dir(wk, issues_dir), 'issue.json'), {}) or {}
+    last = {}
+    try:
+        for seat, ans in (C.counted_answers(wk, iss, t_ref, issues_dir) or {}).items():
+            if ans.get('portfolio') is not None and (C._ts(ans.get('_at')) or 0) <= t_ref:
+                last[seat] = (C._ts(ans.get('_at')) or 0, ans['portfolio'], 'answer')
+    except Exception:
+        pass
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'bench' and r.get('run_id') == wk and r.get('seat'):
+            at = C._ts(r.get('at')) or 0
+            if at <= t_ref and (r['seat'] not in last or at >= last[r['seat']][0]):
+                last[r['seat']] = (at, r.get('portfolio') or {}, 'bench')
+    books = (C.read_json(AR.arena_path(issues_dir), {}) or {}).get('books') or {}
+    codes = set(_codes())
+    out = {}
+    for seat, (at, pf, src) in last.items():
+        if not (pf or {}).get('ok'):
+            continue
+        if pf.get('hold'):
+            w = {k: float(v) for k, v in ((books.get(seat) or {}).get('now_w') or {}).items() if k in codes and v}
+        else:
+            w = {k: float(v) for k, v in (pf.get('weights') or {}).items() if k in codes}
+        out[seat] = {'weights': w, 'cash': round(max(0.0, 1 - sum(w.values())), 6), 'hold': bool(pf.get('hold')),
+                     'at': C.iso(datetime.datetime.fromtimestamp(at, datetime.timezone.utc)) if at else None, 'source': src,
+                     **{k: pf.get(k) for k in ('why_text', 'risk', 'revise_if', 'mandate') if pf.get(k)}, 'conf': dict(pf.get('conf') or {})}
+    return out

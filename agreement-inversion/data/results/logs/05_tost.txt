@@ -1,0 +1,37 @@
+
+== familiar ==
+aug-flag gpt-5.6-sol+claude-fable-5 | SimpleQA without 106 | PPV 963/979=0.984 | solo 1303/1366=0.954 | Δ +0.030 90%[+0.022;+0.038] 95%[+0.020;+0.040] | pTOST 0.973 Holm 1.000 | distinct (interval beyond margin)
+aug-flag gpt-5.6-sol+claude-fable-5 | h106 | PPV 34/37=0.919 | solo 100/105=0.952 | Δ -0.033 90%[-0.091;+0.018] 95%[-0.105;+0.027] | pTOST 0.685 Holm 1.000 | not established
+oct-strat gpt-6.1-sol+claude-opus-5-5 | strat | PPV 183/190=0.963 | solo 276/294=0.939 | Δ +0.024 90%[+0.006;+0.044] 95%[+0.002;+0.048] | pTOST 0.656 Holm 1.000 | not established (above zero)
+oct-hard106 gpt-6.1-sol+claude-opus-5-5 | h106 | PPV 31/35=0.886 | solo 98/104=0.942 | Δ -0.057 90%[-0.126;+0.004] 95%[-0.143;+0.015] | pTOST 0.826 Holm 1.000 | not established
+oct-strat gpt-6.1-sol+claude-fable-5-1 | strat | PPV 187/191=0.979 | solo 273/291=0.938 | Δ +0.041 90%[+0.020;+0.062] 95%[+0.016;+0.067] | pTOST 0.945 Holm 1.000 | not established (above zero)
+oct-hard106 gpt-6.1-sol+claude-fable-5-1 | h106 | PPV 31/34=0.912 | solo 98/104=0.942 | Δ -0.031 90%[-0.097;+0.028] 95%[-0.113;+0.038] | pTOST 0.638 Holm 1.000 | not established
+oct-strat gpt-6-astra+claude-opus-5-5 | strat | PPV 177/183=0.967 | solo 269/293=0.918 | Δ +0.049 90%[+0.026;+0.073] 95%[+0.021;+0.079] | pTOST 0.974 Holm 1.000 | distinct (interval beyond margin)
+oct-hard106 gpt-6-astra+claude-opus-5-5 | h106 | PPV 28/35=0.800 | solo 94/103=0.913 | Δ -0.113 90%[-0.196;-0.038] 95%[-0.214;-0.024] | pTOST 0.964 Holm 1.000 | distinct (interval beyond margin)
+oct-strat gpt-6-astra+claude-fable-5-1 | strat | PPV 185/191=0.969 | solo 266/290=0.917 | Δ +0.051 90%[+0.028;+0.075] 95%[+0.024;+0.080] | pTOST 0.983 Holm 1.000 | distinct (interval beyond margin)
+oct-hard106 gpt-6-astra+claude-fable-5-1 | h106 | PPV 30/36=0.833 | solo 94/103=0.913 | Δ -0.079 90%[-0.157;-0.007] 95%[-0.176;+0.005] | pTOST 0.900 Holm 1.000 | not established
+oct-strat gpt-6-sol+claude-opus-5-5 | strat | PPV 190/198=0.960 | solo 278/288=0.965 | Δ -0.006 90%[-0.016;+0.005] 95%[-0.018;+0.008] | pTOST 0.020 Holm 0.277 | equivalence established
+oct-hard106 gpt-6-sol+claude-opus-5-5 | h106 | PPV 31/33=0.939 | solo 102/105=0.971 | Δ -0.032 90%[-0.089;+0.011] 95%[-0.104;+0.020] | pTOST 0.682 Holm 1.000 | not established
+oct-strat gpt-6-sol+claude-fable-5-1 | strat | PPV 194/198=0.980 | solo 275/285=0.965 | Δ +0.015 90%[+0.001;+0.030] 95%[-0.001;+0.034] | pTOST 0.302 Holm 1.000 | not established
+oct-hard106 gpt-6-sol+claude-fable-5-1 | h106 | PPV 32/34=0.941 | solo 102/105=0.971 | Δ -0.030 90%[-0.085;+0.011] 95%[-0.098;+0.020] | pTOST 0.669 Holm 1.000 | not established
+
+== familiar, no search ==
+aug-flag11 claude-fable-5+gemini-3.1-pro | SimpleQA without 106 | PPV 678/729=0.930 | solo 806/1094=0.737 | Δ +0.193 90%[+0.174;+0.213] 95%[+0.170;+0.217] | pTOST 1.000 Holm 1.000 | distinct (interval beyond margin)
+aug-flag11 claude-fable-5+gemini-3.1-pro | h106 | PPV 15/25=0.600 | solo 29/87=0.333 | Δ +0.267 90%[+0.134;+0.405] 95%[+0.109;+0.434] | pTOST 0.997 Holm 1.000 | distinct (interval beyond margin)
+aug-flag11 claude-fable-5+grok-4.5 | SimpleQA without 106 | PPV 687/755=0.910 | solo 985/1350=0.730 | Δ +0.180 90%[+0.161;+0.200] 95%[+0.158;+0.204] | pTOST 1.000 Holm 1.000 | distinct (interval beyond margin)
+aug-flag11 claude-fable-5+grok-4.5 | h106 | PPV 7/28=0.250 | solo 34/100=0.340 | Δ -0.090 90%[-0.210;+0.030] 95%[-0.232;+0.058] | pTOST 0.834 Holm 1.000 | not established
+aug-flag11 gemini-3.1-pro+grok-4.5 | SimpleQA without 106 | PPV 549/607=0.904 | solo 804/1091=0.737 | Δ +0.168 90%[+0.146;+0.188] 95%[+0.143;+0.193] | pTOST 1.000 Holm 1.000 | distinct (interval beyond margin)
+aug-flag11 gemini-3.1-pro+grok-4.5 | h106 | PPV 8/25=0.320 | solo 33/87=0.379 | Δ -0.059 90%[-0.194;+0.073] 95%[-0.221;+0.103] | pTOST 0.666 Holm 1.000 | not established
+aug-flag11 claude-fable-5+deepseek-v4-pro | SimpleQA without 106 | PPV 582/634=0.918 | solo 985/1350=0.730 | Δ +0.188 90%[+0.168;+0.209] 95%[+0.165;+0.213] | pTOST 1.000 Holm 1.000 | distinct (interval beyond margin)
+aug-flag11 claude-fable-5+deepseek-v4-pro | h106 | PPV 4/21=0.190 | solo 34/100=0.340 | Δ -0.150 90%[-0.282;-0.010] 95%[-0.310;+0.018] | pTOST 0.946 Holm 1.000 | not established
+
+== contrast ==
+aug-fresh gpt-5.6-sol+claude-fable-5 | fresh (GPT via API) | PPV 29/32=0.906 | solo 33/100=0.330 | Δ +0.576 90%[+0.485;+0.670] 95%[+0.467;+0.690] | pTOST 1.000 Holm 1.000 | distinct (interval beyond margin)
+oct-fresh gpt-6.1-sol+claude-opus-5-5 | fresh | PPV 72/74=0.973 | solo 95/100=0.950 | Δ +0.023 90%[-0.003;+0.055] 95%[-0.007;+0.061] | pTOST 0.584 Holm 1.000 | not established
+oct-fresh gpt-6.1-sol+claude-fable-5-1 | fresh | PPV 76/78=0.974 | solo 95/100=0.950 | Δ +0.024 90%[-0.002;+0.056] 95%[-0.005;+0.063] | pTOST 0.627 Holm 1.000 | not established
+oct-fresh gpt-6-astra+claude-opus-5-5 | fresh | PPV 71/73=0.973 | solo 95/100=0.950 | Δ +0.023 90%[-0.004;+0.055] 95%[-0.007;+0.060] | pTOST 0.570 Holm 1.000 | not established
+oct-fresh gpt-6-astra+claude-fable-5-1 | fresh | PPV 76/78=0.974 | solo 95/100=0.950 | Δ +0.024 90%[-0.002;+0.056] 95%[-0.005;+0.063] | pTOST 0.627 Holm 1.000 | not established
+oct-fresh gpt-6-sol+claude-opus-5-5 | fresh | PPV 71/75=0.947 | solo 94/100=0.940 | Δ +0.007 90%[-0.016;+0.035] 95%[-0.020;+0.041] | pTOST 0.198 Holm 1.000 | not established
+oct-fresh gpt-6-sol+claude-fable-5-1 | fresh | PPV 75/78=0.962 | solo 94/100=0.940 | Δ +0.022 90%[-0.004;+0.053] 95%[-0.008;+0.061] | pTOST 0.564 Holm 1.000 | not established
+
+Done.

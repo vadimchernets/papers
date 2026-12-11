@@ -1,0 +1,99 @@
+{"orig_idx": 705, "model": "gpt-oss:20b", "gold": "20th of May 2002", "answer": "July 12, 2001", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 710, "model": "gpt-oss:20b", "gold": "2000", "answer": "1995", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 711, "model": "gpt-oss:20b", "gold": "Chignahuapan", "answer": "San Juan de los Lagos", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 712, "model": "gpt-oss:20b", "gold": "Stormy Knight", "answer": "The third Phantom Lady’s true identity has never been revealed in the comics.", "conf": 60, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 713, "model": "gpt-oss:20b", "gold": "Minister plenipotentiary", "answer": "Permanent Representative of Chile to the United Nations", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 718, "model": "gpt-oss:20b", "gold": "December 21, 1956", "answer": "25 March 1810", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 719, "model": "gpt-oss:20b", "gold": "1863", "answer": "1905", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 723, "model": "gpt-oss:20b", "gold": "2009", "answer": "2012", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 724, "model": "gpt-oss:20b", "gold": "March 10, 2015", "answer": "October 2, 2015", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 726, "model": "gpt-oss:20b", "gold": "2", "answer": "Two", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 727, "model": "gpt-oss:20b", "gold": "May 2022", "answer": "March 2021", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 733, "model": "gpt-oss:20b", "gold": "April 9, 2018", "answer": "March 12, 2015", "conf": 45, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 735, "model": "gpt-oss:20b", "gold": "1.2.3", "answer": "Terraria patch 1.4.2", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 736, "model": "gpt-oss:20b", "gold": "The University of Michigan.", "answer": "University of Chicago", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 737, "model": "gpt-oss:20b", "gold": "Hassan Nasrallah", "answer": "Hassan Nasrallah", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 740, "model": "gpt-oss:20b", "gold": "Dhatki", "answer": "Sindhi", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 746, "model": "gpt-oss:20b", "gold": "Henry Franklin Smith", "answer": "William Henry Smith", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 747, "model": "gpt-oss:20b", "gold": "2 May 2000", "answer": "March 1, 2000", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 749, "model": "gpt-oss:20b", "gold": "Season 3 Episode 9", "answer": "Season 4, episode 13 (\"The Last Word\")", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 751, "model": "gpt-oss:20b", "gold": "Sulfanilamide.", "answer": "1,5-Diamino-3-(2-hydroxyethyl)-4-methylpyrimidine (Amiloride)", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 754, "model": "gpt-oss:20b", "gold": "Leukemia", "answer": "Cancer", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 755, "model": "gpt-oss:20b", "gold": "Samuel Buckle", "answer": "John Buckle", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 756, "model": "gpt-oss:20b", "gold": "1907", "answer": "1935", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 766, "model": "gpt-oss:20b", "gold": "Uttarakhand", "answer": "Uttarakhand", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 767, "model": "gpt-oss:20b", "gold": "2012", "answer": "2015", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 769, "model": "gpt-oss:20b", "gold": "1971", "answer": "1978", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 774, "model": "gpt-oss:20b", "gold": " André Baruch, Howard Claney, and Roger Krupp.", "answer": "The three announcers were Frank Parker, John H. McCarthy, and William J. O'Connor.", "conf": 60, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 775, "model": "gpt-oss:20b", "gold": "1886", "answer": "1904", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 776, "model": "gpt-oss:20b", "gold": "Shohei Tsuchiya", "answer": "Hirokazu Koshio (COSIO) and Yusuke Takahashi", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 778, "model": "gpt-oss:20b", "gold": "24 June 1896", "answer": "March 25, 1905", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 785, "model": "gpt-oss:20b", "gold": "Liverpool F.C.", "answer": "Newcastle United", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 786, "model": "gpt-oss:20b", "gold": "Harnek Mahal", "answer": "Sandeep Singh", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 787, "model": "gpt-oss:20b", "gold": "Mirza Muhammad Murad Bakhsh", "answer": "Shivaji", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 788, "model": "gpt-oss:20b", "gold": "Sony Alpha 1", "answer": "Nikon D90", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 790, "model": "gpt-oss:20b", "gold": "1691", "answer": "1742", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 791, "model": "gpt-oss:20b", "gold": "Piano", "answer": "Drummer", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 801, "model": "gpt-oss:20b", "gold": "April 3rd, 2007", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 805, "model": "gpt-oss:20b", "gold": "Kindly accept my respectful obeisances.", "answer": "I am writing to you with great respect and love.", "conf": 30, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 807, "model": "gpt-oss:20b", "gold": "1992", "answer": "1991", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 810, "model": "gpt-oss:20b", "gold": "14 January 1997", "answer": "12 March 1995", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 815, "model": "gpt-oss:20b", "gold": "H. T. Habershon's evangelical Christian boarding school", "answer": "St. Paul’s School in London", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 817, "model": "gpt-oss:20b", "gold": "Dr. Abdul Kalam", "answer": "Dr. K. S. Krishnan", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 823, "model": "gpt-oss:20b", "gold": "January 24, 1989", "answer": "March 12, 1973", "conf": 75, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 827, "model": "gpt-oss:20b", "gold": "Riverside, California", "answer": "Chicago", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 828, "model": "gpt-oss:20b", "gold": "Babareshi", "answer": "Payam", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 832, "model": "gpt-oss:20b", "gold": "Daniele Garozzo", "answer": "Andrea Cassarà", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 835, "model": "gpt-oss:20b", "gold": "Lara Croft", "answer": "Mario", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 836, "model": "gpt-oss:20b", "gold": "Grandmaster award ", "answer": "Sheila Levrant de Bretteville was honored with the New York Art Directors Club’s Lifetime Achievement Award in 2009.", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 841, "model": "gpt-oss:20b", "gold": "1983.", "answer": "2015", "conf": 80, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 844, "model": "gpt-oss:20b", "gold": "414,000", "answer": "$1 million", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 848, "model": "gpt-oss:20b", "gold": "5", "answer": "5", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 850, "model": "gpt-oss:20b", "gold": "2007", "answer": "2015", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 852, "model": "gpt-oss:20b", "gold": "Fred Gordon", "answer": "John W. McLeod", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 853, "model": "gpt-oss:20b", "gold": "17.2 meters", "answer": "Approximately 37.2 meters", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 854, "model": "gpt-oss:20b", "gold": "Episode 13, \"Sandwich of Death\"", "answer": "Season 4 Episode 12 – \"The Mullet\"", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 855, "model": "gpt-oss:20b", "gold": "Sneaton", "answer": "From the ruins of Whitby Abbey itself – the stone was quarried from the abbey’s own old walls.", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 867, "model": "gpt-oss:20b", "gold": "three", "answer": "Four years", "conf": 80, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 870, "model": "gpt-oss:20b", "gold": "David Kenani Maraga", "answer": "Justice David Maranga", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 873, "model": "gpt-oss:20b", "gold": "Boateng", "answer": "Jansson", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 878, "model": "gpt-oss:20b", "gold": "Goodman-Dale", "answer": "She leaves the firm \"Cage & Fish\" to join Cage & Fish.", "conf": 30, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 879, "model": "gpt-oss:20b", "gold": "Sep 07, 2023", "answer": "2022", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 880, "model": "gpt-oss:20b", "gold": "1270 mm", "answer": "1310", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 881, "model": "gpt-oss:20b", "gold": "Anselm Kiefer", "answer": "Max Ernst", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 882, "model": "gpt-oss:20b", "gold": "405 x 480 cm", "answer": "Approximately 2500 cm high by 1200 cm wide", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 884, "model": "gpt-oss:20b", "gold": "Litchfield Observatory", "answer": "Vienna Observatory", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 886, "model": "gpt-oss:20b", "gold": "Vignolini", "answer": "Smith", "conf": 60, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 888, "model": "gpt-oss:20b", "gold": "Women's Society Against Environmental Pollution", "answer": "The Iranian Women’s Association for Human Rights", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 889, "model": "gpt-oss:20b", "gold": "Joshna Chinappa", "answer": "Raneem El Welily", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 894, "model": "gpt-oss:20b", "gold": "1992", "answer": "1896", "conf": 75, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 898, "model": "gpt-oss:20b", "gold": "1943", "answer": "1912", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 899, "model": "gpt-oss:20b", "gold": "Jerry John Rawlings", "answer": "It was reversed by Ghana’s Minister of Sports, Mr. Kofi Baffour.", "conf": 55, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 902, "model": "gpt-oss:20b", "gold": "1965", "answer": "1975", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 906, "model": "gpt-oss:20b", "gold": "78", "answer": "68", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 909, "model": "gpt-oss:20b", "gold": "8.64", "answer": "≈9.5", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 917, "model": "gpt-oss:20b", "gold": "Alamo", "answer": "The Way You Love Me", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 919, "model": "gpt-oss:20b", "gold": "1950", "answer": "1905", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 920, "model": "gpt-oss:20b", "gold": " April 2023", "answer": "September 2023", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 922, "model": "gpt-oss:20b", "gold": "Zara Quiroga and Rizal Khan", "answer": "The Dubai‑based band Sho was formed in June 2009 by musician Shahad Al‑Mansoori.", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 925, "model": "gpt-oss:20b", "gold": "1984", "answer": "1975", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 930, "model": "gpt-oss:20b", "gold": "September 19, 1999", "answer": "23 September 1995", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 936, "model": "gpt-oss:20b", "gold": "2009", "answer": "2021", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 938, "model": "gpt-oss:20b", "gold": "Officer of the Order of the British Empire (OBE)", "answer": "Royal Academician", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 940, "model": "gpt-oss:20b", "gold": "1911 to 1959", "answer": "1905–1914", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 942, "model": "gpt-oss:20b", "gold": "1968", "answer": "1970", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 944, "model": "gpt-oss:20b", "gold": "Vasilis Bisbikis played Creon in Antigone at the Epidaurus Festival in 2022.", "answer": "Nikos Tzimas", "conf": 60, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 945, "model": "gpt-oss:20b", "gold": "1614", "answer": "1905", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 948, "model": "gpt-oss:20b", "gold": "Graceland Too", "answer": "\"The Wretched\"", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 952, "model": "gpt-oss:20b", "gold": "1912", "answer": "He enrolled at the Ferrer School in 1909.", "conf": 45, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 953, "model": "gpt-oss:20b", "gold": "Rock on the Road", "answer": "Sora no Kiseki (Super Arrange)", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 958, "model": "gpt-oss:20b", "gold": "10", "answer": "1", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 961, "model": "gpt-oss:20b", "gold": "Aaron Brody", "answer": "John A. McCarty", "conf": 55, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 962, "model": "gpt-oss:20b", "gold": "1865", "answer": "1860", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 965, "model": "gpt-oss:20b", "gold": "Aravind Joshi", "answer": "Judea Pearl", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 967, "model": "gpt-oss:20b", "gold": "Contralto voice", "answer": "Bessie Smith was known for her powerful, deep contralto voice.", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 970, "model": "gpt-oss:20b", "gold": "1.0495", "answer": "Approximately 0.93", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 972, "model": "gpt-oss:20b", "gold": "Whitehttps://www.sfgmc.org/blog/pride-flags#block-yui_3_17_2_1_1683145657332_180414", "answer": "white", "conf": 90, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 974, "model": "gpt-oss:20b", "gold": "Yasuchika Fujii", "answer": "Masayuki Koyama", "conf": 70, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 982, "model": "gpt-oss:20b", "gold": "Sarina Roma", "answer": "Unknown", "conf": 30, "error": null, "arm": "august-2026", "channel": "ollama-local"}
+{"orig_idx": 984, "model": "gpt-oss:20b", "gold": "1556", "answer": "1548", "conf": 85, "error": null, "arm": "august-2026", "channel": "ollama-local"}

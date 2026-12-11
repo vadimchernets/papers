@@ -1,0 +1,798 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import math
+import os
+import re
+import threading
+import time
+
+try:
+    from engine import council as C
+    from engine import council_arena as AR
+    from engine import council_arena_repeats as RP
+except ImportError:
+    import council as C
+    import council_arena as AR
+    import council_arena_repeats as RP
+try:
+    if (__spec__.name if __spec__ else __name__).split('.')[0] != 'engine':
+        raise ImportError
+    from engine.council_talk_part2 import (
+        COURT_KIND, FROM, PIDS, TALK_KIND, _codes, _sha, _week, accepted_talk, court_lines, due, phase, sealed,
+        state_path, talk_lines, targets_of
+    )
+    from engine.council_talk_part2 import _bind as _bind_council_talk_part2
+except ImportError:
+    from council_talk_part2 import (
+        COURT_KIND, FROM, PIDS, TALK_KIND, _codes, _sha, _week, accepted_talk, court_lines, due, phase, sealed,
+        state_path, talk_lines, targets_of
+    )
+    from council_talk_part2 import _bind as _bind_council_talk_part2
+_bind_council_talk_part2(__name__)
+
+RULES = 'talk-1'
+SETTINGS = os.path.join(C.ENGINE_DIR, 'council-talk.json')
+DEFAULTS = {'enabled': False, 'ceiling_s': 900, 'min_secs': 420, 'every_s': 1800, 'start_minutes': [11, 25], 'hard_end_minute': 40,
+            'max_age_days': 3, 'chair_tries': 2, 'court_tries': 2, 'critiques_min': 2, 'critiques_max': 3, 'check_sessions': 5,
+            'last_runs': 3, 'min_portfolios': 3,
+            'blocked': [[[1, 2, 3, 4, 5], '06:30', '10:00'], [[6], '08:30', '11:00'], [[7], '17:00', '19:30']]}
+TALK = '_council_talk'
+KEEP, HEED, COURT = '_talk_keep:', '_talk_heed:', '_talk_court:'
+LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+FILE, CSV_CRIT, CSV_COURT = 'council-talk.json', 'council-talk-critiques.csv', 'council-talk-court.csv'
+VERDICTS = ('accept', 'partly', 'reject')
+
+def settings():
+    s = dict(DEFAULTS)
+    try:
+        with open(SETTINGS, encoding='utf-8') as f:
+            got = json.load(f)
+        if isinstance(got, dict):
+            s.update({k: v for k, v in got.items() if k in DEFAULTS})
+    except (OSError, ValueError):
+        pass
+    return s
+
+def pid_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'talk.pid')
+
+def talk_dir(wk, issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'talk', wk)
+
+def _save_week(issues_dir, wk, w):
+    st = C.read_json(state_path(issues_dir), {}) or {}
+    st.setdefault('weeks', {})[wk] = w
+    st['latest'] = wk
+    C.write_json(state_path(issues_dir), st)
+
+def why_not(now, issues_dir, alive, due_run):
+    s = settings()
+    t = (now or C.now_utc()).astimezone(C.zone())
+    if not s.get('enabled'):
+        return 'выключено в council-talk.json'
+    if not s['start_minutes'][0] <= t.minute <= s['start_minutes'][1]:
+        return f'минута :{t.minute:02d} вне :{s["start_minutes"][0]}–:{s["start_minutes"][1]}'
+    if RP.blocked(t, s):
+        return 'утро выпуска / радар'
+    wk = RP.week_run(issues_dir)
+    if not wk or wk[:10] < FROM:
+        return 'нет готового выпуска недели'
+    if (t.date() - datetime.date.fromisoformat(wk[:10])).days > s['max_age_days']:
+        return f'неделя {wk} старше {s["max_age_days"]} дн.'
+    w = _week(C.read_json(state_path(issues_dir), {}) or {}, wk)
+    if w.get('at') and time.time() - float(w['at']) < s['every_s']:
+        return 'рано после прошлого запуска'
+    ph = phase(wk, C.read_jsonl(C.book_path(issues_dir)), w, s)
+    if not ph:
+        return f'неделя {wk} сделана'
+    if ph == 'chair' and len(sealed(wk, issues_dir, now)) < int(s['min_portfolios']):
+        return f'ждём запечатанные портфели (меньше {s["min_portfolios"]})'
+    try:
+        from engine import council_kick as K
+    except ImportError:
+        import council_kick as K
+    al = alive or K.alive
+    busy = [f for f in PIDS if al(os.path.join(C.root(issues_dir), f))]
+    if busy:
+        return 'занято: ' + ', '.join(busy)
+    if (due_run or K.due_run)(now, issues_dir):
+        return 'скоро выпуск'
+    return 'идёт выпуск (run.pid)'
+
+def own_limits(issues_dir, book):
+    last_ok = {}
+    for r in book:
+        if r.get('seat') and (r.get('kind') in (TALK_KIND, COURT_KIND) or (r.get('kind') in ('answer', 'bench') and (r.get('portfolio') or {}).get('ok'))):
+            last_ok[r['seat']] = max(last_ok.get(r['seat'], 0), C._ts(r.get('at')) or 0)
+    out = {}
+    base = os.path.join(C.root(issues_dir), 'talk')
+    try:
+        weeks = sorted(os.listdir(base))[-2:]
+    except OSError:
+        return out
+    for wk in weeks:
+        try:
+            subs = sorted(os.listdir(os.path.join(base, wk)))
+        except OSError:
+            continue
+        for sub in subs:
+            for seat, v in (C.read_json(os.path.join(base, wk, sub, 'misses.json'), {}) or {}).items():
+                why = str((v or {}).get('why') or '') if isinstance(v, dict) else ''
+                if why and RP.QUOTA_RE.search(why) and (C._ts(v.get('at')) or 0) > last_ok.get(seat, 0):
+                    out[seat] = why[:120]
+            pr = os.path.join(base, wk, sub, 'progress.json')
+            try:
+                mt = os.path.getmtime(pr)
+            except OSError:
+                continue
+            prog = C.read_json(pr, {}) or {}
+            mt = float(prog.get('at') or mt)
+            for seat, v in (prog.get('seats') or {}).items():
+                fb = str((v or {}).get('web_fallback') or '') if isinstance(v, dict) else ''
+                if fb and RP.QUOTA_RE.search(fb) and mt > last_ok.get(seat, 0) - 1:
+                    out.setdefault(seat, 'web after the quota: ' + fb[:100])
+    return out
+
+def limits(issues_dir, s=None, quota_only=False):
+    s = s or settings()
+    book = C.read_jsonl(C.book_path(issues_dir))
+    out = dict(RP.limit_seats(issues_dir, RP.recent_runs(issues_dir, s['last_runs']), book))
+    if quota_only:
+        out = {k: v for k, v in out.items() if RP.QUOTA_RE.search(str(v))}
+    out.update({k: v for k, v in own_limits(issues_dir, book).items() if k not in out})
+    return out
+
+def guardian_first(seat, wk, issues_dir, now=None):
+    try:
+        try:
+            from engine import council_arena_cb as CB
+        except ImportError:
+            import council_arena_cb as CB
+        return CB.quota_skip(seat, wk, issues_dir, now)
+    except Exception:
+        return ''
+
+def rotation(plan):
+    us, cn = list(plan.get('US') or []), list(plan.get('CN') or [])
+    out = []
+    for i in range(max(len(us), len(cn))):
+        out += [x for x in (us[i] if i < len(us) else None, cn[i] if i < len(cn) else None) if x and x not in out]
+    return out
+
+def week_index(wk):
+    return max(0, (datetime.date.fromisoformat(wk[:10]) - datetime.date.fromisoformat(FROM)).days // 7)
+
+def chair_order(wk, plan):
+    rot = rotation(plan)
+    if not rot:
+        return []
+    i = week_index(wk) % len(rot)
+    return rot[i:] + rot[:i]
+
+def pick_chair(wk, plan, issues_dir, tried=(), s=None, now=None):
+    s = s or settings()
+    runs = RP.recent_runs(issues_dir, s['last_runs'])
+    live = {r['seat'] for r in C.read_jsonl(C.book_path(issues_dir)) if r.get('kind') in ('answer', 'bench') and r.get('seat')
+            and (r.get('portfolio') or {}).get('ok') and (r.get('run_id') or '') in runs}
+    lim = limits(issues_dir, s)
+    passed = {}
+    for x in chair_order(wk, plan):
+        if x in tried:
+            passed[x] = 'chaired this week already (failed or outside the rules)'
+        elif x in lim:
+            passed[x] = f'limit: {lim[x]}'
+        elif x not in live:
+            passed[x] = 'no accepted answer in the last runs'
+        elif (g := guardian_first(x, wk, issues_dir, now)):
+            passed[x] = g
+        else:
+            return x, passed
+    return None, passed
+
+WORDS = ('why_text', 'risk', 'revise_if', 'mandate')
+COMMON = {'step', 'muse', 'spark', 'mercury', 'flash', 'preview', 'amazon'}
+
+def known_names(wk, issues_dir=C.ISSUES_DIR):
+    out = set()
+    st = C.read_json(AR.arena_path(issues_dir), {}) or {}
+    out |= set(st.get('names') or {}) | {str(v) for v in (st.get('names') or {}).values()}
+    iss = C.read_json(os.path.join(C.run_dir(wk, issues_dir), 'issue.json'), {}) or {}
+    for k, m in (iss.get('metas') or {}).items():
+        out |= {k, str((m or {}).get('name') or ''), str((m or {}).get('model') or '')}
+    for side in (iss.get('roster') or {}).values():
+        out |= set(side or [])
+    try:
+        from engine.council_runs import CLI_MODEL
+    except ImportError:
+        from council_runs import CLI_MODEL
+    out |= {m for m, _ in CLI_MODEL.values()} | set(CLI_MODEL)
+    for x in list(out):
+        first = re.split(r'[\s(·+]', str(x).strip())[0] if x else ''
+        if len(first) >= 3 and first.lower() not in COMMON:
+            out.add(first)
+    return sorted({x.strip() for x in out if x and len(x.strip()) >= 3}, key=len, reverse=True)
+
+def mask(seen, names):
+    if not names:
+        return seen, 0
+    rx = re.compile(r'(?<![\w-])(' + '|'.join(re.escape(n) for n in names) + r')(?![\w])', re.I)
+    out, n = {}, 0
+    for k, p in seen.items():
+        q = dict(p)
+        for f in WORDS:
+            if q.get(f):
+                q[f], c = rx.subn('[model]', str(q[f]))
+                n += c
+        out[k] = q
+    return out, n
+
+def letters(wk, seats):
+    order = sorted(seats, key=lambda x: _sha(f'{wk}:{x}'))
+    return {LETTERS[i]: x for i, x in enumerate(order[:len(LETTERS)])}
+
+def _pf_line(letter, p):
+    held = ' (it chose «hold»: its account as it stands)' if p.get('hold') else ''
+    return f'Portfolio {letter}{held} — {_pf_body(p)}'
+
+def _pf_body(p):
+    pos = ', '.join(f'{k} {100 * v:.1f}%' + (f' (confidence {p["conf"][k]})' if k in (p.get('conf') or {}) else '')
+                    for k, v in sorted(p['weights'].items(), key=lambda kv: -kv[1])) or 'no positions'
+    words = '; '.join(f'{lab}: {p[k]}' for k, lab in (('why_text', 'why'), ('risk', 'main risk'), ('revise_if', 'revise if'),
+                                                    ('mandate', 'mandate')) if p.get(k))
+    return f'cash {100 * p["cash"]:.1f}%; {pos}.' + (f' {words}.' if words else '')
+
+def rules_text():
+    a = AR.A()
+    ins = ', '.join(f'{k} = {v}' for k, v in (a.get('instruments') or {}).items())
+    return (f'The league\'s rules: simulated money, long positions and cash only, no shorts, no leverage; each position '
+            f'{int(a.get("min", 0.05) * 100)}–{int(a.get("cap", 0.25) * 100)}% of the account, cash_pct + the positions = 100; '
+            f'the traded instruments: {ins} (US10Y is the 10-year Treasury BOND fund — its price rises when yields fall; WTI, BRENT, '
+            f'COPPER and DXY are futures funds; VIX cannot be held). A portfolio trades at the first open after it is sealed (the first '
+            f'price of 09:30–09:45 ET, 0.1% on what changes).')
+
+def chair_text(wk, seen, lmap, s=None):
+    s = s or settings()
+    a = AR.A()
+    inv = {v: k for k, v in lmap.items()}
+    pfs = '\n'.join(_pf_line(inv[x], seen[x]) for x in sorted(seen, key=lambda x: inv[x]))
+    n = int(s['check_sessions'])
+    return (f'Council markets {wk} · the Council after the discussion · the chair. You chair this week\'s council of the AI portfolio '
+            f'league. Every model sealed its weekly portfolio on its own, none saw another\'s; now you see all {len(seen)} of them, under '
+            f'letters (the names are hidden; one of them may be yours — judge each by the same measure).\n{rules_text()}\n'
+            f'THE SEALED PORTFOLIOS:\n{pfs}\n'
+            f'TASK 1 — the Council\'s portfolio after the discussion: ONE portfolio for the whole Council under the league\'s rules, from '
+            f'what these portfolios and their reasons say together with your own judgement and your own search of the news. It is not '
+            f'their mean (the mean is counted apart); it is what the council would hold once it has heard every argument.\n'
+            f'TASK 2 — the court: name the {s["critiques_min"]}–{s["critiques_max"]} riskiest single bets in these portfolios. One bet = '
+            f'one letter\'s position in one market (or its absence, where that absence is the risk). For each: the letter, the market '
+            f'code, what the bet is, why it is risky, the weight you would give it instead (0 = sell it all, or '
+            f'{int(a.get("min", 0.05) * 100)}–{int(a.get("cap", 0.25) * 100)}), and a checkable consequence — the direction of that '
+            f'traded fund\'s PRICE over the next {n} sessions from the next open: "down" or "up". A critique must change the bet: the '
+            f'weight instead differs from the weight held by 1 point or more, and the direction agrees with it (a cut expects "down", a '
+            f'raise expects "up") — else it is not counted. The model you criticise will read '
+            f'your words and may answer once; the result will be checked against the prices and published.\n'
+            f'Reply with ONE JSON object inside a ```json fenced block, real values in place of every <…>:\n'
+            f'```json\n{{"portfolio": {{"hold": false, "cash_pct": <0-100>, "positions": [{{"asset": "<CODE>", "weight_pct": <5-25>, '
+            f'"confidence": <0-100>}}], "why": "<what the council holds and why, 1-2 sentences>", "risk": "<the main risk, 1 sentence>", '
+            f'"revise_if": "<what would change it, 1 sentence>", "critiques": [{{"letter": "<A-Z>", "asset": "<CODE>", "bet": "<the bet, '
+            f'a few words>", "why_risky": "<1-2 sentences>", "instead_pct": <0 or 5-25>, "expect": "<down|up>", "consequence": "<what '
+            f'the next {n} sessions will show, 1 sentence>"}}]}}}}\n```\n'
+            f'After the JSON block write the end mark {C.MARK} as the very last line.\n{C.MARK}\nCouncil markets {wk} · talk · end of task')
+
+def _num(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+def clean_critiques(raw, lmap, seen, s=None):
+    s = s or settings()
+    a = AR.A()
+    codes = set(_codes())
+    alias = {**AR.FEED.OTHER_FUNDS, **{str(v).upper(): k for k, v in (a.get('instruments') or {}).items()}}
+    cap, mn = float(a.get('cap', 0.25)) * 100, float(a.get('min', 0.05)) * 100
+    out, seen_bets, n_ok = [], set(), 0
+    for i, c in enumerate(raw if isinstance(raw, list) else []):
+        why = []
+        if not isinstance(c, dict):
+            out.append({'id': f'c{i + 1}', 'ok': False, 'why': ['not_object']})
+            continue
+        letter = str(c.get('letter') or '').strip().upper()[:2]
+        code = str(c.get('asset') or '').strip().upper()
+        code = alias.get(code, code)
+        x = _num(c.get('instead_pct'))
+        exp = str(c.get('expect') or '').strip().lower()
+        if letter not in lmap:
+            why.append(f'unknown_letter:{letter}')
+        if code not in codes:
+            why.append(f'unknown:{code}')
+        if x is None or not (abs(x) < 1e-9 or mn - 1e-9 <= x <= cap + 1e-9):
+            why.append(f'bad_instead:{c.get("instead_pct")}')
+        if exp not in ('down', 'up'):
+            why.append(f'bad_expect:{exp}')
+        if (letter, code) in seen_bets:
+            why.append('twice')
+        seat = lmap.get(letter)
+        held = 100 * float(((seen.get(seat) or {}).get('weights') or {}).get(code) or 0) if seat else None
+        if held is not None and x is not None and not [w_ for w_ in why if w_.startswith(('unknown', 'bad_instead'))]:
+            if abs(x - held) < 1 - 1e-9:
+                why.append('no_change')
+            elif exp in ('down', 'up') and ((x < held and exp == 'up') or (x > held and exp == 'down')):
+                why.append('expect_against_weight')
+        ok = not why and n_ok < int(s['critiques_max'])
+        if not why and not ok:
+            why.append('over_max')
+        out.append({'id': f'c{i + 1}', 'letter': letter, 'seat': seat, 'asset': code, 'ok': ok, 'why': why,
+                    'held_pct': round(held, 2) if held is not None else None,
+                    'instead_pct': x, 'expect': exp, **{k: str(c.get(k) or '')[:400] or None for k in ('bet', 'why_risky', 'consequence')}})
+        if ok:
+            n_ok += 1
+            seen_bets.add((letter, code))
+    return out
+
+def heed(weights, crits, a=None):
+    a = a or AR.A()
+    mn = float(a.get('min', 0.05))
+    w = {k: float(v) for k, v in (weights or {}).items()}
+    fixed = {}
+    for c in crits:
+        if c.get('ok') and c.get('asset'):
+            fixed[c['asset']] = float(c.get('instead_pct') or 0) / 100
+    rest = {k: v for k, v in w.items() if k not in fixed}
+    room = max(0.0, 1 - sum(fixed.values()))
+    if sum(rest.values()) > room + 1e-9:
+        f = room / sum(rest.values()) if sum(rest.values()) else 0
+        rest = {k: v * f for k, v in rest.items()}
+    out = {**{k: v for k, v in rest.items() if v >= mn - 1e-9}, **{k: v for k, v in fixed.items() if v > 0}}
+    return {k: math.floor(v * 1e6) / 1e6 for k, v in out.items()}
+
+def court_text(wk, seat, line, s=None):
+    s = s or settings()
+    inv = {v: k for k, v in (line.get('letters') or {}).items()}
+    mine = (line.get('seen') or {}).get(inv.get(seat)) or {}
+    n = int(s['check_sessions'])
+    crit = '\n'.join(f'{c["id"]} — {c["asset"]} (you hold {c.get("held_pct") or 0:.1f}%): the bet «{c.get("bet") or c["asset"]}»; why risky: '
+                     f'{c.get("why_risky") or "—"}; it would give it {c.get("instead_pct") or 0:.0f}%; it expects {c["asset"]}\'s fund price '
+                     f'to go {c["expect"]} over the next {n} sessions ({c.get("consequence") or "—"}).'
+                     for c in line.get('critiques') or [] if c.get('ok') and c.get('seat') == seat)
+    return (f'Council markets {wk} · the court over the portfolios. You are one of the AI models of the portfolio league. This week the '
+            f'chair (an AI of the league, its own name hidden like every other) read every model\'s sealed portfolio and criticised these bets of YOURS:\n{crit}\n'
+            f'YOUR SEALED PORTFOLIO: {_pf_body(dict(mine, weights=mine.get("weights") or {}, cash=mine.get("cash", 1.0)))}\n'
+            f'{rules_text()}\nAnswer the court once. For each critique: accept, partly or reject, and why (1–2 sentences). Then give the '
+            f'portfolio you would hold after this court under the league\'s rules — or "hold": true to keep your sealed portfolio as it is. '
+            f'This answer is NOT a decision of your account (your account trades your sealed decision); it is counted apart, as «what the '
+            f'model would hold after the court», and checked against the prices.\n'
+            f'Reply with ONE JSON object inside a ```json fenced block, real values in place of every <…>:\n'
+            f'```json\n{{"portfolio": {{"hold": <true to keep your sealed portfolio | false>, "cash_pct": <0-100>, "positions": [{{"asset": '
+            f'"<CODE>", "weight_pct": <5-25>, "confidence": <0-100>}}], "why": "<what you change after the court and why, 1-2 sentences>", '
+            f'"replies": [{{"id": "<c1…>", "verdict": "<accept|partly|reject>", "answer": "<1-2 sentences>"}}]}}}}\n```\n'
+            f'After the JSON block write the end mark {C.MARK} as the very last line.\n{C.MARK}\nCouncil markets {wk} · court · end of task')
+
+def clean_replies(raw, ids):
+    out = []
+    for r in raw if isinstance(raw, list) else []:
+        if not isinstance(r, dict):
+            continue
+        i = str(r.get('id') or '').strip().lower()
+        v = str(r.get('verdict') or '').strip().lower()
+        if i in ids:
+            out.append({'id': i, 'verdict': v if v in VERDICTS else None, 'given': None if v in VERDICTS else v[:40],
+                        'answer': str(r.get('answer') or '')[:400] or None})
+    return out
+
+def _ask(D, brain_of, web, label, ask_of, sub, secs, part, ask_all=None):
+    return (ask_all or D.ratings._all_ten)(brain_of(D, secs), label, ask_of, sub, secs, ('portfolio',), part, web)
+
+def _meta(D, seat, sub):
+    try:
+        from engine import council_runs as RU
+    except ImportError:
+        import council_runs as RU
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    sm_ = RU.seat_meta_real(D, scfg, seat, sub, os.path.dirname(sub))
+    ans_ = (((C.read_json(os.path.join(sub, 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {}).get('at')
+    return sm_, ans_
+
+def ask_chair(wk, k, chair, D, brain_of, plan, web, folder, issues_dir=C.ISSUES_DIR, secs=900, ask_all=None, now=None):
+    s = settings()
+    seen_ = sealed(wk, issues_dir, now)
+    if len(seen_) < int(s['min_portfolios']):
+        return False, f'only {len(seen_)} sealed portfolios'
+    seen_, n_masked = mask(seen_, known_names(wk, issues_dir))
+    lmap = letters(wk, list(seen_))
+    seen = {L: seen_[x] for L, x in lmap.items()}
+    sub = os.path.join(folder, f'{C.now_utc().astimezone(C.zone()).date().isoformat()}-chair-k{k}')
+    os.makedirs(sub, exist_ok=True)
+    text = chair_text(wk, seen_, lmap, s)
+    sha_ = _sha(text)
+    with open(os.path.join(sub, f'ask-{sha_[:12]}.md'), 'w', encoding='utf-8') as f:
+        f.write(text)
+    part = {x: [chair] if chair in (plan.get(x) or []) else [] for x in ('US', 'CN')}
+    t_ask = C.iso(C.now_utc())
+    got, why = _ask(D, brain_of, web, 'council-talk', lambda _s: text, sub, secs, part, ask_all)
+    data = (got or {}).get(chair)
+    if not isinstance(data, dict) or not isinstance(data.get('portfolio'), dict):
+        C.write_json(os.path.join(sub, 'misses.json'), {chair: {'why': str((why or {}).get(chair) or 'no_answer')[:200], 'at': t_ask}})
+        return False, str((why or {}).get(chair) or 'no_answer')[:200]
+    C.write_json(os.path.join(sub, f'answer-{chair}.json'), data)
+    raw = data['portfolio']
+    pf = AR.clean_portfolio(raw) or {'ok': False, 'why': ['bad_shape'], 'weights': {}}
+    crits = clean_critiques(raw.get('critiques'), lmap, seen_, s)
+    reasons = list(pf.get('why') or []) + (['chair_hold'] if pf.get('hold') else [])
+    n_ok = sum(1 for c in crits if c.get('ok'))
+    if not n_ok:
+        reasons.append('no_valid_critique')
+    elif n_ok < int(s['critiques_min']):
+        reasons.append(f'critiques_below_min:{n_ok}')
+    ok = bool(pf.get('ok')) and not pf.get('hold') and n_ok > 0
+    sm_, ans_ = _meta(D, chair, sub)
+    D.seals.append(C.book_path(issues_dir), {
+        'kind': TALK_KIND, 'week_run': wk, 'k': k, 'seat': chair, 'at': C.iso(C.now_utc()), 'rules': RULES, 'ok': ok, 'why': reasons,
+        'portfolio': pf, 'critiques': crits, 'letters': lmap, 'seen': seen, 'seen_sha256': _sha(seen), 'names_masked': n_masked, 'ask_sha256': sha_,
+        'model': sm_.get('model'), 'mode': sm_.get('mode'), 'side': next((x for x, v in part.items() if v), None),
+        **({'answered_at': ans_} if ans_ and str(ans_) >= t_ask else {})},
+        same=lambda r: r.get('kind') == TALK_KIND and r.get('week_run') == wk and r.get('k') == k,
+        name='daily/council/book.jsonl')
+    return ok, ','.join(reasons) or None
+
+def ask_court(wk, k, seats, line, D, brain_of, plan, web, folder, issues_dir=C.ISSUES_DIR, secs=900, ask_all=None):
+    s = settings()
+    sub = os.path.join(folder, f'{C.now_utc().astimezone(C.zone()).date().isoformat()}-court-k{k}')
+    os.makedirs(sub, exist_ok=True)
+    texts = {x: court_text(wk, x, line, s) for x in seats}
+    shas = {x: _sha(t) for x, t in texts.items()}
+    for x, t in texts.items():
+        with open(os.path.join(sub, f'ask-{x}.md'), 'w', encoding='utf-8') as f:
+            f.write(t)
+    part = {x: [y for y in (plan.get(x) or []) if y in seats] for x in ('US', 'CN')}
+    part['US'] += [y for y in seats if not any(y in v for v in part.values())]
+    t_ask = C.iso(C.now_utc())
+    got, why = _ask(D, brain_of, web, 'council-court', lambda x: texts.get(x, ''), sub, secs, part, ask_all)
+    inv = {v: k_ for k_, v in (line.get('letters') or {}).items()}
+    out = []
+    for seat, data in (got or {}).items():
+        if seat not in seats or not isinstance(data, dict) or not isinstance(data.get('portfolio'), dict):
+            continue
+        C.write_json(os.path.join(sub, f'answer-{seat}.json'), data)
+        raw = data['portfolio']
+        pf = AR.clean_portfolio(raw) or {'ok': False, 'why': ['bad_shape'], 'weights': {}}
+        ids = [c['id'] for c in line.get('critiques') or [] if c.get('ok') and c.get('seat') == seat]
+        sm_, ans_ = _meta(D, seat, sub)
+        D.seals.append(C.book_path(issues_dir), {
+            'kind': COURT_KIND, 'week_run': wk, 'k': k, 'seat': seat, 'letter': inv.get(seat), 'chair': line.get('seat'),
+            'talk_at': line.get('at'), 'at': C.iso(C.now_utc()), 'rules': RULES, 'critiques': ids, 'replies': clean_replies(raw.get('replies'), ids),
+            'portfolio': pf, 'ask_sha256': shas[seat], 'model': sm_.get('model'), 'mode': sm_.get('mode'),
+            'side': next((x for x, v in part.items() if seat in v), None), **({'answered_at': ans_} if ans_ and str(ans_) >= t_ask else {})},
+            same=lambda r, s_=seat: r.get('kind') == COURT_KIND and r.get('week_run') == wk and r.get('k') == k and r.get('seat') == s_,
+            name='daily/council/book.jsonl')
+        out.append(seat)
+    miss = {x: str((why or {}).get(x) or 'no_answer')[:200] for x in seats if x not in out}
+    C.write_json(os.path.join(sub, 'misses.json'), {x: {'why': w, 'at': t_ask} for x, w in miss.items()})
+    return out, miss
+
+def live(fn, wk, issues_dir=C.ISSUES_DIR):
+    try:
+        from engine import council_runs as R, modes
+    except ImportError:
+        import council_runs as R
+        import modes
+    D = C.dl()
+    dcfg = D.load_config()
+    scfg = C.read_json(os.path.join(R.ENGINE_DIR, 'seats.json'), {}) or {}
+    folder = talk_dir(wk, issues_dir)
+    os.makedirs(folder, exist_ok=True)
+    with modes.market_max(f'talk-{wk}', scfg, issues_dir, folder, D) as mcfg:
+        web = R.web_asker(D, dcfg, mcfg, folder, {'lock': threading.Lock()})
+        saved = dict(D.ratings.CLI)
+        for x in R.WEB_FIRST:
+            D.ratings.CLI.pop(x, None)
+        try:
+            return fn(D, R.MaxBrain, web, folder)
+        finally:
+            D.ratings.CLI.clear()
+            D.ratings.CLI.update(saved)
+            try:
+                D.pool.release()
+            except Exception:
+                pass
+
+def run(issues_dir=C.ISSUES_DIR, now=None, ask=None, alive=None, due_run=None, plan=None):
+    now = now or C.now_utc()
+    t = now.astimezone(C.zone())
+    s = settings()
+    al = RP.own_pid_free(alive)
+    d = due(now, issues_dir, al, due_run)
+    if not d:
+        return 'совет после обсуждения: не сейчас — ' + why_not(now, issues_dir, al, due_run)
+    wk, ph = d
+    secs = RP.secs_left(t, s)
+    if secs < int(s['min_secs']):
+        return f'совет после обсуждения: до конца окна {secs} с — рано'
+    plan = plan or RP._plan()
+    w = _week(C.read_json(state_path(issues_dir), {}) or {}, wk)
+    w.setdefault('started_at', C.iso(now))
+    w['rules'], w['at'] = RULES, time.time()
+    _save_week(issues_dir, wk, w)
+    if ph == 'chair':
+        tried = [x.get('seat') for x in w.get('chairs') or []]
+        chair, passed = pick_chair(wk, plan, issues_dir, tried, s, now)
+        w['passed_over'] = passed
+        k = len(w.get('chairs') or []) + 1
+        if not chair:
+            w.setdefault('waits', []).append({'at': C.iso(now), 'why': 'no seat with a live quota', 'passed_over': passed})
+            w['waits'] = w['waits'][-20:]
+            _save_week(issues_dir, wk, w)
+            return 'совет после обсуждения: нет председателя с живой квотой' + (f'; пропущены: {passed}' if passed else '')
+        w.setdefault('chairs', []).append({'k': k, 'seat': chair, 'at': C.iso(now), 'ok': None})
+        _save_week(issues_dir, wk, w)
+        try:
+            ok, why = (ask or _live_ask)('chair', wk, k, [chair], None, plan, secs, issues_dir, now)
+        except Exception as e:
+            ok, why = False, f'{type(e).__name__}: {e}'
+        w = _week(C.read_json(state_path(issues_dir), {}) or {}, wk)
+        w['chairs'][-1].update(ok=bool(ok), why=why)
+        _save_week(issues_dir, wk, w)
+        return f'совет после обсуждения {wk}: председатель {chair} — ' + ('принято' if ok else f'не принято ({why})')
+    line = accepted_talk(C.read_jsonl(C.book_path(issues_dir)), wk)
+    book = C.read_jsonl(C.book_path(issues_dir))
+    answered = {r.get('seat') for r in court_lines(book, wk) if r.get('talk_at') == line.get('at')}
+    cw = w.setdefault('court', {'rounds': [], 'skipped': {}})
+    lim = limits(issues_dir, s, quota_only=True)
+    left = [x for x in targets_of(line) if x not in answered]
+    cw['skipped'] = {x: f'limit: {lim[x]}' if x in lim else g for x in left if x in lim or (g := guardian_first(x, wk, issues_dir, now))}
+    seats = [x for x in left if x not in cw['skipped']]
+    k = len(cw.get('rounds') or []) + 1
+    if not seats:
+        w.setdefault('waits', []).append({'at': C.iso(now), 'why': 'no criticised seat with a live quota', 'skipped': cw['skipped']})
+        w['waits'] = w['waits'][-20:]
+        _save_week(issues_dir, wk, w)
+        return 'суд над портфелями: некого спрашивать' + (f'; пропущены: {cw["skipped"]}' if cw['skipped'] else '')
+    try:
+        got, miss = (ask or _live_ask)('court', wk, k, seats, line, plan, secs, issues_dir, now)
+    except Exception as e:
+        got, miss = [], {'_': f'{type(e).__name__}: {e}'}
+    w = _week(C.read_json(state_path(issues_dir), {}) or {}, wk)
+    cw = w.setdefault('court', {'rounds': [], 'skipped': {}})
+    cw.setdefault('rounds', []).append({'k': k, 'at': C.iso(now), 'asked': seats, 'answered': got, 'missed': miss, 'secs': secs})
+    w['done'] = phase(wk, C.read_jsonl(C.book_path(issues_dir)), w, s) is None
+    _save_week(issues_dir, wk, w)
+    return f'суд над портфелями {wk} #{k}: спросили {seats}, ответили {got}' + (f'; нет: {miss}' if miss else '')
+
+def _live_ask(ph, wk, k, seats, line, plan, secs, issues_dir=C.ISSUES_DIR, now=None):
+    if ph == 'chair':
+        return live(lambda D, b, web, f: ask_chair(wk, k, seats[0], D, b, plan, web, f, issues_dir, secs, now=now), wk, issues_dir)
+    return live(lambda D, b, web, f: ask_court(wk, k, seats, line, D, b, plan, web, f, issues_dir, secs), wk, issues_dir)
+
+def shadow_targets(sd, prev, books, issues_dir=C.ISSUES_DIR, book=None):
+    z = C.zone()
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=z).timestamp())
+    lo = int(datetime.datetime(prev.year, prev.month, prev.day, 9, 30, tzinfo=z).timestamp()) if prev else 0
+    book = C.read_jsonl(C.book_path(issues_dir)) if book is None else book
+    codes = set(_codes())
+    inwin = lambda r: lo < (C._ts(r.get('at')) or 0) <= t_open
+    out = {}
+    talks = sorted((r for r in talk_lines(book) if r.get('ok') and inwin(r)), key=lambda r: r.get('at') or '')
+    if talks:
+        r = talks[-1]
+        out[TALK] = {k: float(v) for k, v in ((r.get('portfolio') or {}).get('weights') or {}).items() if k in codes}
+        inv = {v: k for k, v in (r.get('letters') or {}).items()}
+        for seat in targets_of(r):
+            base = {k: float(v) for k, v in (((r.get('seen') or {}).get(inv.get(seat)) or {}).get('weights') or {}).items() if k in codes}
+            out[KEEP + seat] = dict(base)
+            out[HEED + seat] = heed(base, [c for c in r.get('critiques') or [] if c.get('seat') == seat])
+    acc = {(r.get('week_run'), r.get('at')): r for r in talk_lines(book) if r.get('ok')}
+    for c in sorted((r for r in court_lines(book) if inwin(r) and (r.get('portfolio') or {}).get('ok')), key=lambda r: r.get('at') or ''):
+        tl = acc.get((c.get('week_run'), c.get('talk_at')))
+        if not tl:
+            continue
+        pf = c['portfolio']
+        if pf.get('hold'):
+            inv = {v: k for k, v in (tl.get('letters') or {}).items()}
+            w = (((tl.get('seen') or {}).get(inv.get(c['seat'])) or {}).get('weights') or {})
+        else:
+            w = pf.get('weights') or {}
+        out[COURT + c['seat']] = {k: float(v) for k, v in w.items() if k in codes}
+    for k in books or {}:
+        if (k == TALK or k.startswith((KEEP, HEED, COURT))) and k not in out:
+            out[k] = None
+    return out
+
+def _open_ts(d):
+    d = datetime.date.fromisoformat(d) if isinstance(d, str) else d
+    return int(datetime.datetime(d.year, d.month, d.day, 9, 30, tzinfo=C.zone()).timestamp())
+
+def window(st, at, n):
+    t = C._ts(at) or 0
+    return [x for x in sorted(st.get('sessions') or []) if _open_ts(x) > t][:n]
+
+def move(st, code, sess):
+    if not sess:
+        return None
+    px = st.get('px') or {}
+    p0 = ((px.get(sess[0]) or {}).get(code) or [None, None])[0]
+    p1 = ((px.get(sess[-1]) or {}).get(code) or [None, None])[1]
+    return round((p1 / p0 - 1) * 100, 3) if p0 and p1 else None
+
+def ret(b, d0, d1, start=100000.0):
+    h = {x[0]: x[1] for x in (b or {}).get('history') or []}
+    if not h or d1 not in h:
+        return None
+    pre = [d for d in h if d < d0]
+    base = h[max(pre)] if pre else start
+    return (h[d1] / base - 1) * 100 if base else None
+
+def gap(a, b, d0, d1):
+    ra, rb = ret(a, d0, d1), ret(b, d0, d1)
+    return round(ra - rb, 3) if ra is not None and rb is not None else None
+
+def week_block(wk, book, st, s):
+    books = st.get('books') or {}
+    n = int(s['check_sessions'])
+    chairs = sorted(talk_lines(book, wk), key=lambda r: r.get('at') or '')
+    line = accepted_talk(book, wk)
+    out = {'week_run': wk, 'chairs': [{'k': r.get('k'), 'seat': r.get('seat'), 'model': r.get('model'), 'mode': r.get('mode'), 'at': r.get('at'),
+                                       'ok': r.get('ok'), 'why': r.get('why') or []} for r in chairs]}
+    if not line:
+        return out
+    sess = window(st, line.get('at'), n)
+    end = sess[-1] if sess else None
+    courts = {r['seat']: r for r in sorted(court_lines(book, wk), key=lambda r: r.get('at') or '') if r.get('talk_at') == line.get('at')}
+    crit = []
+    for c in line.get('critiques') or []:
+        if not c.get('ok'):
+            continue
+        mv = move(st, c['asset'], sess)
+        status = 'pending' if len(sess) < n else 'no_price' if mv is None else ('confirmed' if (mv < 0 if c['expect'] == 'down' else mv > 0) else 'not_confirmed')
+        rep = next((x for x in (courts.get(c['seat']) or {}).get('replies') or [] if x.get('id') == c['id']), None)
+        crit.append(dict(c, sessions=sess, move_pct=mv, status=status, verdict=(rep or {}).get('verdict'), reply=(rep or {}).get('answer')))
+    seats = []
+    for x in targets_of(line):
+        keep, hd, ct = books.get(KEEP + x), books.get(HEED + x), books.get(COURT + x)
+        cr = courts.get(x)
+        csess = window(st, cr.get('at'), n) if cr else []
+        csess = [d for d in csess if not end or d <= end] if csess else []
+        seats.append({'seat': x, 'letter': {v: k for k, v in (line.get('letters') or {}).items()}.get(x),
+                      'heed_minus_keep_pp': gap(hd, keep, sess[0], end) if sess else None,
+                      'court': ({'at': cr.get('at'), 'model': cr.get('model'), 'hold': bool((cr.get('portfolio') or {}).get('hold')),
+                                 'ok': bool((cr.get('portfolio') or {}).get('ok')), 'why': (cr.get('portfolio') or {}).get('why') or [],
+                                 'replies': cr.get('replies') or [],
+                                 'court_minus_keep_pp': gap(ct, keep, csess[0], csess[-1]) if csess else None,
+                                 'sessions': csess} if cr else None)})
+    cmp_ = {}
+    if sess:
+        for base in ('_council', '_council_w', '_equal'):
+            cmp_[f'talk_minus{base}_pp'] = gap(books.get(TALK), books.get(base), sess[0], end)
+    pf = line.get('portfolio') or {}
+    out.update({'chair': line.get('seat'), 'model': line.get('model'), 'mode': line.get('mode'), 'sealed_at': line.get('at'),
+                'letters': line.get('letters') or {}, 'seen_sha256': line.get('seen_sha256'), 'ask_sha256': line.get('ask_sha256'),
+                'portfolio': {'weights_pct': {k: round(100 * v, 2) for k, v in (pf.get('weights') or {}).items()},
+                              'cash_pct': round(100 * float(pf.get('cash') or 0), 2), 'why': pf.get('why_text'), 'risk': pf.get('risk'),
+                              'revise_if': pf.get('revise_if')},
+                'sessions': sess, 'critiques': crit, 'criticised': seats, 'vs': cmp_})
+    return out
+
+def build(issues_dir=C.ISSUES_DIR):
+    s = settings()
+    book = C.read_jsonl(C.book_path(issues_dir))
+    st = C.read_json(AR.arena_path(issues_dir), {}) or {}
+    weeks = sorted({r['week_run'] for r in talk_lines(book) if r.get('week_run')})
+    blocks = [week_block(w, book, st, s) for w in weeks]
+    crit = [c for b in blocks for c in b.get('critiques') or []]
+    done = [c for c in crit if c['status'] in ('confirmed', 'not_confirmed')]
+    hk = [x['heed_minus_keep_pp'] for b in blocks for x in b.get('criticised') or [] if x.get('heed_minus_keep_pp') is not None]
+    ck = [x['court']['court_minus_keep_pp'] for b in blocks for x in b.get('criticised') or [] if x.get('court') and x['court'].get('court_minus_keep_pp') is not None]
+    verd = [c['verdict'] for c in crit if c.get('verdict')]
+    books = st.get('books') or {}
+    since = None
+    t_b = books.get(TALK) or {}
+    if t_b.get('history'):
+        d0, d1 = t_b['history'][0][0], t_b['history'][-1][0]
+        since = {'from': d0, 'to': d1, 'talk_pct': ret(t_b, d0, d1), **{f'talk_minus{b}_pp': gap(t_b, books.get(b), d0, d1) for b in ('_council', '_council_w', '_equal')}}
+    mean = lambda xs: round(sum(xs) / len(xs), 3) if xs else None
+    return {'version': 1, 'kind': 'council-talk', 'rules': RULES, 'from': FROM, 'enabled': bool(s.get('enabled')),
+            'question': 'does a council that reads every sealed portfolio and judges the riskiest bets do better than the simple mean — and '
+                        'would the models have done better had they listened to the critique?',
+            'plan': {'when': 'once a week after the radar; each phase one launch in minutes :11–:25 of an hour, ended by :40',
+                     'chair': 'one seat by rotation (the roster, US and CN in turn; the week number since ' + FROM + ' picks the first; a seat '
+                              'with no accepted answer in the last runs is passed over)',
+                     'critiques': f'{s["critiques_min"]}–{s["critiques_max"]}', 'check_sessions': s['check_sessions'], 'not_a_decision': True},
+            'formulas': {'move_pct': 'the fund\'s price from the execution price of the first session after the chair\'s seal to the close of the '
+                                     f'{s["check_sessions"]}-th session, %',
+                         'status': 'confirmed — the move has the direction the chair expected; not_confirmed — not (0 is not confirmed); pending '
+                                   '— fewer sessions stepped; no_price — the window is whole but a price is missing',
+                         'heed_minus_keep_pp': 'the model\'s sealed weights with the critiques\' weights put in, minus the same weights as they were, '
+                                               'over the same sessions (both fresh accounts, the same prices and costs), p.p.',
+                         'court_minus_keep_pp': 'what the model said it would hold after the court, minus its sealed weights, over the court '
+                                                'account\'s own sessions within the window, p.p.',
+                         'talk_minus_council_pp': 'the Council after the discussion (the chair\'s portfolio) minus the simple mean of the models\' '
+                                                  'weights (`_council`), the same sessions; the same against `_council_w` and every market alike'},
+            'weeks': blocks, 'latest': blocks[-1] if blocks else None,
+            'summary': {'weeks': len(blocks), 'critiques': len(crit), 'checked': len(done),
+                        'confirmed_share': round(sum(1 for c in done if c['status'] == 'confirmed') / len(done), 3) if done else None,
+                        'heed_minus_keep_pp': mean(hk), 'court_minus_keep_pp': mean(ck),
+                        'verdicts': {v: verd.count(v) for v in VERDICTS}, 'since_start': since}}
+
+def _csv(path, cols, rows):
+    import csv
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        for r in rows:
+            w.writerow(['' if r.get(c) is None else (json.dumps(r[c], ensure_ascii=False, sort_keys=True) if isinstance(r.get(c), (dict, list)) else r[c])
+                        for c in cols])
+    os.replace(tmp, path)
+
+CRIT_COLS = ('week_run', 'chair', 'chair_model', 'id', 'letter', 'seat', 'asset', 'held_pct', 'instead_pct', 'expect', 'bet', 'why_risky',
+             'consequence', 'from_session', 'to_session', 'sessions', 'move_pct', 'status', 'verdict', 'reply', 'heed_minus_keep_pp')
+COURT_COLS = ('week_run', 'seat', 'letter', 'chair', 'model', 'mode', 'at', 'answered_at', 'ok', 'hold', 'weights_json', 'cash', 'why', 'replies_json')
+FILES = {FILE: 'the Council after the discussion and the court over the portfolios (talk-1): each week the chair (one model by rotation) '
+               'read every sealed portfolio under letters and wrote the Council\'s portfolio and 2–3 critiques of the riskiest bets, each with '
+               'a checkable consequence; the criticised models answered once; the checks against the prices and the shadow accounts '
+               '(_council_talk, _talk_keep:, _talk_heed:, _talk_court:)',
+         CSV_CRIT: ', '.join(CRIT_COLS) + ' — one row per critique: held_pct and instead_pct in % of the account; expect: the direction of the '
+                   'fund\'s price over the check window; status: confirmed / not_confirmed / pending; verdict: the model\'s own answer '
+                   '(accept / partly / reject)',
+         CSV_COURT: ', '.join(COURT_COLS) + ' — one row per answer to the court: what the model would hold after it (not a decision of its '
+                    'account); weights_json and cash: shares 0–1'}
+
+def write(site_dir, issues_dir=C.ISSUES_DIR):
+    try:
+        from engine import council_public as PUB
+    except ImportError:
+        import council_public as PUB
+    d = os.path.join(site_dir, 'api', 'v1')
+    os.makedirs(d, exist_ok=True)
+    data = PUB.scrub(build(issues_dir))
+    p = os.path.join(d, FILE)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=1, sort_keys=True, allow_nan=False)
+    os.replace(tmp, p)
+    rows = []
+    for b in data['weeks']:
+        hk = {x['seat']: x.get('heed_minus_keep_pp') for x in b.get('criticised') or []}
+        for c in b.get('critiques') or []:
+            ss = c.get('sessions') or []
+            rows.append(dict(c, week_run=b['week_run'], chair=b.get('chair'), chair_model=b.get('model'), from_session=ss[0] if ss else None,
+                             to_session=ss[-1] if ss else None, sessions=len(ss), heed_minus_keep_pp=hk.get(c.get('seat'))))
+    _csv(os.path.join(d, CSV_CRIT), CRIT_COLS, rows)
+    book = C.read_jsonl(C.book_path(issues_dir))
+    crows = []
+    for r in sorted(court_lines(book), key=lambda r: r.get('at') or ''):
+        pf = r.get('portfolio') or {}
+        crows.append({**{k: r.get(k) for k in ('week_run', 'seat', 'letter', 'chair', 'model', 'mode', 'at', 'answered_at')},
+                      'ok': pf.get('ok'), 'hold': pf.get('hold'), 'weights_json': pf.get('weights') or {}, 'cash': pf.get('cash'),
+                      'why': pf.get('why_text'), 'replies_json': r.get('replies') or []})
+    _csv(os.path.join(d, CSV_COURT), COURT_COLS, crows)
+    return p
+
+def protocol_block():
+    s = settings()
+    return {'version': RULES, 'from': FROM, 'enabled': bool(s.get('enabled')),
+            'history': [{'version': RULES, 'from': FROM, 'what': 'the Council after the discussion and the court over the portfolios: once a week '
+                         'after the radar, a chair by rotation reads every sealed portfolio under letters and writes the Council\'s portfolio and '
+                         '2–3 critiques with a checkable consequence; each criticised model answers once; book lines `council_talk` and '
+                         '`council_court`, no run_id; shadows _council_talk, _talk_keep:, _talk_heed:, _talk_court:; checks in api/v1/council-talk.json'}],
+            'chair': 'one seat by rotation: the roster\'s seats, US and CN in turn; the week number since ' + FROM + ' picks the first; a seat '
+                     'with no accepted answer in the last ' + str(s['last_runs']) + ' runs is passed over; if the chair gives no answer, '
+                     'the next launch goes to the next seat (' + str(s['chair_tries']) + ' tries)',
+            'blind': 'the portfolios under letters, shuffled by the week\'s hash; the names never shown; the chair\'s own among them',
+            'critiques': f'{s["critiques_min"]}–{s["critiques_max"]}: letter, market, why risky, the weight instead (0 or 5–25%), the direction of '
+                         f'the fund\'s price over the next {s["check_sessions"]} sessions',
+            'court': 'each criticised model, once: accept / partly / reject per critique and the portfolio it would hold after the court (or hold); '
+                     'not a decision of its account',
+            'shadows': {TALK: 'the chair\'s portfolio, at the first open after its line', KEEP + '<model>': 'its sealed weights as they were',
+                        HEED + '<model>': 'the same with the critiques\' weights put in (the rest scaled to fit, under 5% — cash)',
+                        COURT + '<model>': 'what it would hold after the court, at the first open after its answer',
+                        'start': 'each fresh with $100 000 on its own first day; never a row of the table'},
+            'windows': 'a phase starts in minutes :11–:25 of an hour and ends by :40; never in :41–:54 (the repeat ask) or :54–:10 (the publish); '
+                       'never on the issues\' mornings, beside a run, the guardian, a repeat, an intraday round, the S&P 100 round or another talk launch',
+            'published': 'a chair\'s or a court\'s line reaches the open data with the next publish (council_stats.write, usually the '
+                         'morning); its shadows trade at the first open after the line',
+            'switch': 'engine/council-talk.json (`enabled`)', 'book': f'kinds `{TALK_KIND}` and `{COURT_KIND}`; no run_id',
+            'numbers': 'api/v1/council-talk.json, council-talk-critiques.csv, council-talk-court.csv'}

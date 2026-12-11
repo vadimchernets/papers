@@ -1,0 +1,682 @@
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import re
+import time
+import urllib.parse
+
+try:
+    from engine import council as C
+except ImportError:
+    import council as C
+
+N = {'1d': 1, '1w': 5, '1m': 21, '6m': 126}
+BTC_DAYS = {'1d': 1, '1w': 7, '1m': 30, '6m': 182}
+
+def _unread_of(row):
+    try:
+        try:
+            from engine.council_ai_reader import unread_cells
+        except ImportError:
+            from council_ai_reader import unread_cells
+        return unread_cells(row)
+    except Exception:
+        return set()
+
+def end_session(sd, n):
+    d, k = sd, 1
+    while k < n:
+        d += datetime.timedelta(days=1)
+        if C.is_session(d):
+            k += 1
+    return d
+
+def hourly(symbol):
+    u = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=730d&interval=1h'
+    r = C.get_json(u)['chart']['result'][0]
+    q = ((r.get('indicators') or {}).get('quote') or [{}])[0]
+    out = []
+    for t, hi, lo, c in zip(r.get('timestamp') or [], q.get('high') or [], q.get('low') or [], q.get('close') or []):
+        if c is not None:
+            out.append((int(t), hi if hi is not None else c, lo if lo is not None else c, c))
+    return out
+
+def btc_window(t_seal, sd):
+    close = int(datetime.datetime(sd.year, sd.month, sd.day, *C.session_close(sd), tzinfo=C.zone()).timestamp())
+    end = min(t_seal + 86400, close)
+    return {'start': int(t_seal), 'end': end, 'hours': round((end - t_seal) / 3600, 2), 'capped_by_close': close < t_seal + 86400}
+
+def t_end(a, sd, h, t_ref):
+    if a['code'] == 'BTC':
+        if h == '1d':
+            return btc_window(t_ref, sd)['end']
+        return t_ref + BTC_DAYS[h] * 86400
+    return C.asset_close(a, end_session(sd, N[h]))
+
+def event(issue, code, h='1d'):
+    a = next((x for x in C.cfg()['assets'] if x['code'] == code), {'code': code})
+    h = h if h in N else '1d'
+    sd = C.day_of_1d(issue['run_id'])
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp())
+    t_ref = (C._ts((issue.get('seal') or {}).get('at') or issue.get('asked_at')) or t_open) if code == 'BTC' else t_open
+    te = t_end(a, sd, h, t_ref)
+    if h == '1d':
+        t_score = int(datetime.datetime(sd.year, sd.month, sd.day, *C.session_close(sd), tzinfo=C.zone()).timestamp()) + 1800
+    else:
+        t_score = te + 3600
+    end_tag, old_id = '', None
+    if code == 'BTC':
+        mm = lambda x: datetime.datetime.fromtimestamp(x, datetime.timezone.utc).strftime('%Y%m%dT%H%MZ')
+        end_tag = '@' + mm(t_ref) + '-' + mm(te)
+        old_id = f'{sd.isoformat()}:{code}:{h}@{mm(te)}:mkt'
+    return {'id': f'{sd.isoformat()}:{code}:{h}{end_tag}:mkt', 'code': code, 'h': h, 'session': sd.isoformat(), 'old_id': old_id,
+            't_ref': t_ref, 't_end': te, 't_score': t_score,
+            't_close': min(t_open, te - te % 60) if code == 'BTC' else t_open}
+
+def is_over(a, sd, h, t_ref, now=None):
+    return (now or C.now_utc()).timestamp() >= t_end(a, sd, h, t_ref) + 45 * 60
+
+def touched(p, path, ref=None):
+    pu = p.get('prob_up')
+    if pu is None or pu == 50:
+        return {}
+    up = pu > 50
+    hi = max(x[1] for x in path)
+    lo = min(x[2] for x in path)
+    out = {}
+    if p.get('target') is not None and (ref is None or (p['target'] > ref if up else p['target'] < ref)):
+        out['t'] = bool(hi >= p['target']) if up else bool(lo <= p['target'])
+    if p.get('invalidation') is not None:
+        out['i'] = bool(lo <= p['invalidation']) if up else bool(hi >= p['invalidation'])
+    return out
+
+FINAL_DAYS = 30
+
+def score_h(run_id, h, issues_dir=C.ISSUES_DIR, bars_of=None):
+    c = C.cfg()
+    folder = C.run_dir(run_id, issues_dir)
+    issue = C.read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    ev = issue.get('evening') or {}
+    if not ev.get('rows'):
+        return None
+    view = not ev.get('counts')
+    if view and h == '1d':
+        return None
+    sd = C.day_of_1d(run_id)
+    seal_at = (issue.get('seal') or {}).get('at') or issue.get('asked_at')
+    bars_of = bars_of or C.memo_bars(hourly)
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp())
+    t_seal = C._ts(seal_at) or t_open
+    counted = C.counted_answers(run_id, issue, t_open, issues_dir)
+    counted_btc = C.counted_answers(run_id, issue, t_seal, issues_dir)
+    sides = {s_: x for x, ss in (issue.get('roster') or {}).items() for s_ in ss}
+    on_open = {k: {'items': {c_: {h_: ({'missing': True} if (p_ or {}).get('restored') else p_) for h_, p_ in (hs_ or {}).items()}
+                             for c_, hs_ in (v.get('items') or {}).items()}}
+               for k, v in counted.items() if (C._ts(v.get('_at')) or 0) <= t_open}
+    cons = (C.consensus(on_open, sides, session=sd.isoformat()) or {}).get('cons') or {} if on_open else {}
+    cons_btc = cons
+    if C.same_event_rule(sd):
+        on_btc = {k: {'items': {c_: {h_: ({'missing': True} if (p_ or {}).get('restored') else p_) for h_, p_ in (hs_ or {}).items()}
+                                for c_, hs_ in (v.get('items') or {}).items()}}
+                  for k, v in counted_btc.items() if (C._ts(v.get('_at')) or 0) <= t_seal}
+        cons_btc = (C.consensus(on_btc, sides, session=sd.isoformat()) or {}).get('cons') or {} if on_btc else {}
+    day_rows = {r['asset']: r.get('1d') or {} for r in ev['rows']}
+    rows, per_seat, own_seat, hits, missing, skipped = [], {}, {}, {}, [], []
+    last_end = 0
+    for a in c['assets']:
+        code = a['code']
+        if view and code != 'BTC':
+            continue
+        t_ref = t_seal if code == 'BTC' else t_open
+        te = t_end(a, sd, h, t_ref)
+        last_end = max(last_end, te)
+        d1 = day_rows.get(code)
+        if not d1 or not d1.get('ref'):
+            if issue.get('status') != 'scored':
+                missing.append(code)
+            else:
+                skipped.append(code)
+            continue
+        if not is_over(a, sd, h, t_ref):
+            missing.append(code)
+            continue
+        try:
+            bs = bars_of(a['series'])
+            time.sleep(0.3)
+        except Exception as e:
+            C.log(f'{run_id}: горизонт {h} {code}: {type(e).__name__}', issues_dir)
+            missing.append(code)
+            continue
+        try:
+            try:
+                from engine import council_contracts as K_
+            except ImportError:
+                import council_contracts as K_
+            bs, rolls_ = K_.back_adjust(code, bs, t_ref, issues_dir)
+        except Exception:
+            rolls_ = []
+        fin = [x for x in bs if (x[0] + 3600 <= te if code == 'BTC' else x[0] < te)]
+        if not fin or fin[-1][0] < te - 2 * 3600:
+            missing.append(code)
+            continue
+        p1 = fin[-1][3]
+        day_close = {}
+        for x in bs:
+            if x[0] < t_ref:
+                day_close[datetime.datetime.fromtimestamp(x[0], C.zone()).date()] = x[3]
+        dk = sorted(day_close)[-61:]
+        dc = [day_close[k] for k in dk]
+        try:
+            try:
+                from engine import council_contracts as KN_
+            except ImportError:
+                import council_contracts as KN_
+            roll_days = {datetime.datetime.fromtimestamp(r_, C.zone()).date() for r_ in KN_.noise_rolls(code, t_ref, issues_dir)}
+        except Exception:
+            roll_days = set()
+        rets = [abs(dc[i] / dc[i - 1] - 1) * 100 for i in range(1, len(dc)) if dc[i - 1] and dk[i] not in roll_days]
+        noise = float(c['thresholds']['noise_sigma']) * (sum(rets) / len(rets)) * ((BTC_DAYS[h] if code == 'BTC' else N[h]) ** 0.5) if rets else 0
+        seat_t = {k: C._ts(v.get('_at')) for k, v in (counted_btc if code == 'BTC' else counted).items()}
+        late_refs = {}
+        right = of = 0
+        for seat, ans in (counted_btc if code == 'BTC' else counted).items():
+            p = C.scored_cell(((ans.get('items') or {}).get(code) or {}).get(h) or {}, ans, sd.isoformat())
+            if p is None:
+                continue
+            sa = seat_t.get(seat) or 0
+            late = sa > t_ref
+            ref = d1['ref']
+            if late:
+                ref = (d1.get('late_ref') or {}).get(seat)
+                if ref is None:
+                    aft = [x for x in bs if x[0] >= sa]
+                    if not aft or aft[0][0] >= te:
+                        continue
+                    ref = aft[0][3]
+                late_refs[seat] = ref
+            t0 = sa if late else t_ref
+            path = [x for x in bs if t0 <= x[0] < te and (code != 'BTC' or x[0] + 3600 <= te)]
+            if path:
+                hit = touched(p, path, ref)
+                if hit:
+                    hits.setdefault(seat, []).append(hit)
+            if h == '1d':
+                continue
+            act = (p1 / ref - 1) * 100
+            o_ = None if abs(act) < noise else (1 if act > 0 else 0)
+            own_ = late and C.same_event_rule(sd)
+            ps = (own_seat if own_ else per_seat).setdefault(seat, {'n': 0, 'right': 0, 'brier': []})
+            if o_ is not None:
+                ps['brier'].append(round((p['prob_up'] / 100 - o_) ** 2, 4))
+                ps['nm'] = ps.get('nm', 0) + int(bool(p.get('missing50')))
+                ps['nr'] = ps.get('nr', 0) + int(bool(p.get('restored')))
+            if p['prob_up'] == 50 or o_ is None:
+                continue
+            ok = (p['prob_up'] > 50) == bool(o_)
+            if not own_:
+                of += 1
+                right += int(ok)
+            ps['n'] += 1
+            ps['right'] += int(ok)
+        if h == '1d':
+            continue
+        world = (((((cons_btc if code == 'BTC' else cons).get(code) or {}).get(h)) or {}).get('poly') or {}).get('world')
+        act = (p1 / d1['ref'] - 1) * 100
+        rows.append({'asset': code, 'ref': d1['ref'], 'close': p1, 'end': C.iso(datetime.datetime.fromtimestamp(te, datetime.timezone.utc)),
+                     'actual_pct': round(act, 3), 'draw': abs(act) < noise,
+                     'expected': None if world is None or world == 50 else ('up' if world > 50 else 'down'), 'right': right, 'of': of,
+                     'noise': round(noise, 4), **({'late_ref': late_refs} if late_refs else {}),
+                     **({'rolls': [{k_: r_[k_] for k_ in ('at_et', 'from', 'to', 'ratio')} for r_ in rolls_]} if rolls_ else {})})
+    rec = {'at': C.iso(C.now_utc()), 'h': h, 'session': sd.isoformat(), 'rows': rows,
+           'seats': {k: {'n': v['n'], 'right': v['right'], 'brier': round(sum(v['brier']) / len(v['brier']), 4) if v['brier'] else None,
+                         'nb': len(v['brier']), **({'nm': v['nm']} if v.get('nm') else {}), **({'nr': v['nr']} if v.get('nr') else {})}
+                     for k, v in per_seat.items()},
+           **({'own_seats': {k: {'n': v['n'], 'right': v['right'], 'brier': round(sum(v['brier']) / len(v['brier']), 4) if v['brier'] else None,
+                                 'nb': len(v['brier'])} for k, v in own_seat.items()}} if own_seat else {}),
+           'hits': {k: {'t': sum(1 for x in v if x.get('t')), 'tn': sum(1 for x in v if 't' in x),
+                        'i': sum(1 for x in v if x.get('i')), 'in': sum(1 for x in v if 'i' in x)} for k, v in hits.items()},
+           **({'missing': missing} if missing else {}), **({'skipped': skipped} if skipped else {})}
+    final = not missing or C.now_utc().timestamp() > last_end + FINAL_DAYS * 86400
+    issue = C.read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    issue.setdefault('horizons', {})[h] = dict(rec, final=final)
+    C.write_json(os.path.join(folder, 'issue.json'), issue)
+    if not final:
+        return None
+    kind = 'score_h_view' if view else 'score_h'
+    try:
+        try:
+            from engine import council_versions as V
+        except ImportError:
+            import council_versions as V
+        vers = {'versions': V.versions(sd.isoformat(), V.run_models(run_id, issues_dir))} if V.applies(sd.isoformat()) else {}
+    except Exception:
+        vers = {}
+    C.dl().seals.append(C.book_path(issues_dir), {'kind': kind, 'run_id': run_id, **rec, **vers},
+                        same=lambda r: r.get('kind') == kind and r.get('run_id') == run_id and r.get('h') == h,
+                        name='daily/council/book.jsonl')
+    C.log(f'{run_id}: горизонт {h}: {len(rows)} показателей' + (f', без {missing}' if missing else ''), issues_dir)
+    return rec
+
+def horizons_due(now=None, issues_dir=C.ISSUES_DIR):
+    out = []
+    try:
+        names = sorted(os.listdir(C.root(issues_dir)))
+    except OSError:
+        return []
+    today = (now or C.now_utc()).astimezone(C.zone()).date()
+    for r in names:
+        if not re.match(r'^\d{4}-\d{2}-\d{2}-(am|eve|btc|radar)$', r):
+            continue
+        if (today - datetime.date.fromisoformat(r[:10])).days > 182 + 14 + FINAL_DAYS + 10:
+            continue
+        st = C.read_json(os.path.join(C.run_dir(r, issues_dir), 'issue.json'), {}) or {}
+        ev = st.get('evening') or {}
+        if not ev.get('rows'):
+            continue
+        view = not ev.get('counts')
+        sd = C.day_of_1d(r)
+        t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp())
+        t_seal = C._ts((st.get('seal') or {}).get('at')) or t_open
+        for h in N:
+            if view and h == '1d':
+                continue
+            if ((st.get('horizons') or {}).get(h) or {}).get('final'):
+                continue
+            if all(is_over(a, sd, h, t_seal if a['code'] == 'BTC' else t_open, now) for a in C.cfg()['assets'] if not view or a['code'] == 'BTC'):
+                out.append((r, h))
+    return out
+
+def league_h(issues_dir=C.ISSUES_DIR):
+    last = {}
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'score_h':
+            last[(r.get('run_id'), r.get('h'))] = r
+    out = {}
+    for (_, h), r in last.items():
+        for seat, v in (r.get('seats') or {}).items():
+            o = out.setdefault(h, {}).setdefault(seat, {'n': 0, 'right': 0, 'bs': 0.0, 'bn': 0})
+            o['n'] += int(v.get('n') or 0)
+            o['right'] += int(v.get('right') or 0)
+            if v.get('brier') is not None:
+                k_ = int(v.get('nb') or 1)
+                o['bs'] += float(v['brier']) * k_
+                o['bn'] += k_
+    return {h: {k: {'n': v['n'], 'right': v['right'], 'nb': v['bn'], 'brier': round(v['bs'] / v['bn'], 4) if v['bn'] else None}
+                for k, v in hs.items()} for h, hs in out.items()}
+
+def lines_hit(issues_dir=C.ISSUES_DIR):
+    last = {}
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'score_h':
+            last[(r.get('run_id'), r.get('h'))] = r
+    out = {}
+    for r in last.values():
+        for seat, v in (r.get('hits') or {}).items():
+            o = out.setdefault(seat, {'t': 0, 'tn': 0, 'i': 0, 'in': 0})
+            for k in o:
+                o[k] += int(v.get(k) or 0)
+    return out
+
+def independence(issues_dir=C.ISSUES_DIR, min_pairs=30):
+    wrong_first = both = 0
+    base_n = base_w = 0
+    for r in C.score_lines(issues_dir):
+        for row in r.get('rows') or []:
+            ps = {k: v for k, v in ((row.get('1d') or {}).get('p') or {}).items() if v and v[0] != 50 and v[1] is not None}
+            errs = {k: int((v[0] > 50) != bool(v[1])) for k, v in ps.items()}
+            ks = sorted(errs)
+            for i, a in enumerate(ks):
+                for b in ks[i + 1:]:
+                    for x, y in ((a, b), (b, a)):
+                        base_n += 1
+                        base_w += errs[y]
+                        if errs[x]:
+                            wrong_first += 1
+                            both += errs[y]
+    if wrong_first < min_pairs or not base_n:
+        return None
+    return {'both': round(100 * both / wrong_first, 1), 'base': round(100 * base_w / base_n, 1), 'pairs': wrong_first}
+
+FIELDS = ('run_id', 'session', 'seat', 'model', 'mode', 'line', 'sealed_at', 'status', 'asset', 'horizon', 'action', 'prob_up', 'exp_pct',
+          'target', 'invalidation', 'ref', 'close', 'actual_pct', 'draw', 'source_domains', 'source_urls',
+          'action_word', 'why_missing', 'run_role', 'seat_versions_in_run', 'line_kind', 'reference_at', 'same_event',
+          'cell_status', 'attempt', 'event_id', 'event_reference_at', 'event_end_at', 'methodology_version', 'entry', 'entry_source',
+          'resolver_version', 'aggregation_version', 'disclosed_at',
+          'event_id_v2', 'reference_rule', 'price_provider', 'price_symbol', 'resolution_state', 'model_source', 'reference_price_at', 'methodology_sha256',
+          'climatology_delta', 'asked_at', 'ask_step', 'ask_attempts', 'ask_channel', 'run_role_declared')
+
+def _site(u):
+    try:
+        from engine.council_stats import domain
+    except ImportError:
+        from council_stats import domain
+    return domain(u)
+
+def _ref_cols(o, seat, code, sealed, t_open, t_seal):
+    if not o:
+        return (None, None)
+    if seat in (o.get('late_ref') or {}):
+        return (C.iso(datetime.datetime.fromtimestamp(sealed, datetime.timezone.utc)), False)
+    t_ref = t_seal if code == 'BTC' else t_open
+    if sealed > t_ref:
+        return (None, None)
+    return (C.iso(datetime.datetime.fromtimestamp(t_ref, datetime.timezone.utc)), True)
+
+def ref_bar_at(reference_at):
+    t = C._ts(reference_at) if reference_at else None
+    if t is None:
+        return None
+    return C.iso(datetime.datetime.fromtimestamp(-(-t // 60) * 60, datetime.timezone.utc))
+
+def cell_status(status, prob_up, folded=False):
+    if folded or status == 'refused_shape':
+        return 'invalid'
+    if status == 'counted_50':
+        return 'imputed_50'
+    if status == 'no_answer':
+        return 'miss'
+    try:
+        if prob_up is not None and float(prob_up) == 50:
+            return 'explicit_50'
+    except (TypeError, ValueError):
+        pass
+    return 'elicited'
+
+_TM = {}
+
+def _table_models():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'council-models.json')
+    try:
+        mt = os.path.getmtime(p)
+        if _TM.get('mt') != mt:
+            with open(p, encoding='utf-8') as f:
+                rows = (json.load(f) or {}).get('rows') or []
+            _TM.update(mt=mt, v={x['seat']: str(x['model']).strip() for x in rows
+                                 if isinstance(x, dict) and x.get('seat') and str(x.get('model') or '').strip()})
+        return _TM['v']
+    except Exception:
+        return {}
+
+def _model_of(fx, r):
+    return fx.get('model', r.get('model'))
+
+def seat_models(lines):
+    fixes = {}
+    for r in lines:
+        if r.get('kind') == 'correction' and isinstance(r.get('of'), int):
+            fixes.setdefault(r['of'], {}).update(r.get('fix') or {})
+    vs, hist = {}, {}
+    for r in lines:
+        if r.get('kind') == 'answer':
+            m = _model_of(fixes.get(r.get('n')) or {}, r)
+            if m not in (None, ''):
+                vs.setdefault(r.get('seat'), set()).add(m)
+                hist.setdefault(r.get('seat'), []).append((max(C._ts(r.get('at')) or 0, C._ts(r.get('booked_at')) or 0), m))
+    for v in hist.values():
+        v.sort()
+    return vs, hist
+
+def table_model_if_single(seat, lines):
+    vs, _ = seat_models(lines)
+    return _table_models().get(seat) if len(vs.get(seat) or ()) <= 1 else None
+
+def dataset_csv(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    lines = C.read_jsonl(C.book_path(issues_dir))
+    res, fixes, counts, closed, restored, restored_at, closed_at = {}, {}, set(), set(), {}, {}, {}
+    vers_of = {}
+    done_ev = set()
+    seat_vs, seat_hist = seat_models(lines)
+    book_src = {r.get('n'): r.get('model_source') for r in lines if r.get('kind') == 'answer' and r.get('model_source')}
+    sealed_models = {}
+    restored_cell_at = {}
+    for r in lines:
+        if r.get('kind') == 'correction' and isinstance(r.get('of'), int):
+            fixes.setdefault(r['of'], {}).update(r.get('fix') or {})
+            for code_, hs_ in (r.get('restore') or {}).items():
+                for h_, p_ in (hs_ or {}).items():
+                    restored.setdefault(r['of'], {}).setdefault(code_, {})[h_] = p_
+                    restored_cell_at[(r['of'], code_, h_)] = r.get('at')
+                    restored_at[r['of']] = max(restored_at.get(r['of'], 0), C._ts(r.get('at')) or 0)
+        if r.get('kind') == 'score_h':
+            closed.add((r.get('run_id'), r.get('h')))
+            closed_at[(r.get('run_id'), r.get('h'))] = C._ts(r.get('at')) or 0
+    counts = {r.get('run_id') for r in C.score_lines(issues_dir)}
+    for r in lines:
+        if r.get('kind') in ('score', 'score_h'):
+            for x in r.get('rows') or []:
+                res[(r.get('run_id'), x.get('asset'), r.get('h') or '1d')] = x.get('1d') if r.get('kind') == 'score' else x
+            try:
+                d_ = C.day_of_1d(r.get('run_id')).isoformat()
+            except Exception:
+                d_ = None
+            pend_ = bool(r.get('close_pending')) or bool(((C.read_json(os.path.join(C.run_dir(r.get('run_id'), issues_dir), 'issue.json'), {}) or {})
+                                                          .get('evening') or {}).get('close_pending')) if (d_ and r.get('kind') == 'score' and d_ >= CLOSE_FINAL_FROM) else False
+            for x_ in (r.get('rows') or []) if d_ else ():
+                d1_ = (x_.get('1d') if r.get('kind') == 'score' else x_) or {}
+                if d1_.get('close') is None or pend_:
+                    continue
+                if r.get('kind') == 'score' and d_ >= CLOSE_FINAL_FROM and not d1_.get('close_final'):
+                    continue
+                done_ev.add((r.get('run_id'), x_.get('asset'), r.get('h') or '1d'))
+            vers_of[(r.get('run_id'), r.get('h') or '1d')] = r.get('versions') or {}
+    for r in lines:
+        if r.get('kind') in ('score_view', 'score_h_view'):
+            vers_of.setdefault((r.get('run_id'), r.get('h') or '1d'), r.get('versions') or {})
+    try:
+        try:
+            from engine import council_versions as V_
+        except ImportError:
+            import council_versions as V_
+        disc = V_.disclosed(issues_dir)
+    except Exception:
+        disc = {}
+    try:
+        cur_res, res_applies = V_.RESOLVER_VERSION, V_.applies
+    except Exception:
+        cur_res, res_applies = None, (lambda _s: False)
+    try:
+        try:
+            from engine import council_attempts as AT_
+        except ImportError:
+            import council_attempts as AT_
+        att_log = AT_.line_attempts(issues_dir)
+    except Exception:
+        att_log = {}
+    by_run = {}
+    for r in lines:
+        if r.get('kind') == 'answer' and re.match(r'^\d{4}-\d{2}-\d{2}-', str(r.get('run_id') or '')):
+            by_run.setdefault(r['run_id'], []).append(r)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(FIELDS)
+    ev_cache = {}
+    try:
+        try:
+            from engine import council_methodology as MV
+        except ImportError:
+            import council_methodology as MV
+        meth_sha = MV.run_shas(issues_dir)
+    except Exception:
+        meth_sha = {}
+    FI = {k: i for i, k in enumerate(FIELDS)}
+    try:
+        try:
+            from engine import council_art9_common as K_, council_attempts_by_seat as AB_, council_sharp as SH_
+        except ImportError:
+            import council_art9_common as K_
+            import council_attempts_by_seat as AB_
+            import council_sharp as SH_
+        clim_t, _clim_sha = SH_._clim_table()
+        ask_f = {} if K_.blind(issues_dir) else AB_.seat_facts(issues_dir)
+    except Exception:
+        clim_t, ask_f = {}, {}
+
+    def wave3(row):
+        d = ''
+        try:
+            q = clim_t.get((row[FI['asset']], row[FI['horizon']]))
+            if q is not None and row[FI['prob_up']] not in (None, '') and row[FI['cell_status']] in ('elicited', 'explicit_50'):
+                d = round(float(row[FI['prob_up']]) - round(100 * float(q), 2), 2)
+        except (TypeError, ValueError):
+            d = ''
+        a = ask_f.get((row[FI['run_id']], row[FI['seat']])) or {}
+        rid = str(row[FI['run_id']])
+        role = ('scheduled_run' if rid.endswith('-am') else 'reference_only') if rid[:10] >= '2026-10-21' else 'not_applicable_before_2026-10-21'
+        return [d, a.get('asked_at'), a.get('ask_step'), a.get('ask_attempts'), a.get('ask_channel'), role]
+
+    def own_ref_of(rid_, code_, seat_, line_ok_):
+        if not line_ok_:
+            return None
+        return (((res.get((rid_, code_, '1d')) or {}).get('own_event') or {}).get(seat_) or {}).get('reference_at') or None
+
+    def emit(row, ent=(None, 'none'), own_ref=None):
+        try:
+            from engine import council_event as EV
+        except ImportError:
+            import council_event as EV
+        sday, code_, h_ = datetime.date.fromisoformat(row[1]), row[8], row[9]
+        if own_ref:
+            row[26], row[27] = own_ref, False
+        t_issue = t_seal if code_ == 'BTC' else t_open
+        t_ref = C._ts(row[26]) if row[26] else t_issue
+
+        t_e = C._ts((res.get((row[0], code_, h_)) or {}).get('end') or '') or None
+        k = (sday, code_, h_, t_ref, t_e)
+        if k not in ev_cache:
+            a_ = next((x for x in C.cfg()['assets'] if x['code'] == code_), {'code': code_})
+            fmt = lambda t: C.iso(datetime.datetime.fromtimestamp(t, datetime.timezone.utc))
+            r_, e_ = fmt(t_ref), fmt(t_e if t_e else t_end(a_, sday, h_, t_issue))
+            ev_cache[k] = (EV.event_id(code_, h_, r_, e_), r_, e_)
+        msrc = 'answer'
+        if row[3] in (None, ''):
+            tm_ = _table_models().get(row[2])
+            sv_ = seat_vs.get(row[2]) or ()
+            if len(sv_) <= 1 and tm_:
+                row[3], msrc = tm_, 'seat_table'
+            elif len(sv_) > 1:
+                ts_ = C._ts(row[6]) or 0
+                before_ = [m_ for t_, m_ in seat_hist.get(row[2], ()) if t_ <= ts_]
+                if before_:
+                    row[3], msrc = before_[-1], 'seat_history'
+        elif book_src.get(row[5]) == 'seat_table':
+            msrc = 'seat_table'
+        if str(row[1])[:10] < ENTRY_FROM:
+            ent = (None, None)
+        vv = vers_of.get((row[0], h_)) or {}
+        res_v = vv.get('resolver') or (cur_res if res_applies(row[1]) else None)
+        w.writerow([*row, *ev_cache[k], EV.methodology_version_of_run(row[0], row[1]), *ent, res_v, vv.get('aggregation'), disc.get(row[5]),
+                    *EV.v2_columns(code_, h_, ev_cache[k][1], ev_cache[k][2], res_v),
+                    'resolved' if (row[0], code_, h_) in done_ev else 'unresolved', msrc, ref_bar_at(row[26]), meth_sha.get(row[0]), *wave3(row)])
+
+    for rid in sorted(by_run):
+        issue = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+        sd = C.day_of_1d(rid)
+        t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp())
+        t_seal = C._ts((issue.get('seal') or {}).get('at')) or t_open
+        cnt_open = C.counted_answers(rid, issue, t_open, issues_dir) if issue.get('answers') else {}
+        cnt_btc = C.counted_answers(rid, issue, t_seal, issues_dir) if issue.get('answers') else {}
+        ok = {k: v.get('_n') for k, v in cnt_open.items()}
+        ok_btc = {k: v.get('_n') for k, v in cnt_btc.items()}
+        retry_n = {n_ for v in (*cnt_open.values(), *cnt_btc.values()) for n_ in v.get('_retries') or ()}
+        retry_n -= set(ok.values()) | set(ok_btc.values())
+        t_close = int(datetime.datetime(sd.year, sd.month, sd.day, *C.session_close(sd), tzinfo=C.zone()).timestamp())
+        try:
+            sr_ = (C.council_portfolio().session_run(sd, issues_dir) or {}).get('run_id')
+        except Exception:
+            sr_ = None
+        role = 'session_run' if (rid in counts or rid == sr_) else 'earlier_run'
+        vers = {}
+        for r in by_run[rid]:
+            vers.setdefault(r.get('seat'), set()).add(_model_of(fixes.get(r.get('n')) or {}, r))
+        att = {}
+        seat_k = {}
+        for r in sorted(by_run[rid], key=lambda x: (x.get('n') is None, x.get('n') or 0)):
+            seat_k[r.get('seat')] = seat_k.get(r.get('seat'), 0) + 1
+            att[r.get('n')] = seat_k[r.get('seat')]
+
+            if att_log.get((rid, r.get('seat'), r.get('n'))) is not None:
+                att[r.get('n')] = att_log[(rid, r.get('seat'), r.get('n'))]
+        for r in by_run[rid]:
+            fx = fixes.get(r.get('n')) or {}
+            back = restored.get(r.get('n')) or {}
+            sealed = max(C._ts(r.get('at')) or 0, C._ts(r.get('booked_at')) or 0)
+            for code, hs in sorted((r.get('items') or {}).items()):
+                line_ok = rid in counts and r.get('n') is not None and r.get('n') == (ok_btc if code == 'BTC' else ok).get(r.get('seat'))
+                for h in N:
+                    lk, sat = 'issue', r.get('at')
+                    counted = line_ok and ((h == '1d' and sealed < t_close) or (h != '1d' and (rid, h) in closed))
+                    p = (hs or {}).get(h) or {}
+                    rest = (back.get(code) or {}).get(h) if p.get('missing') else None
+                    if rest:
+                        p = rest
+                        lk, sat = 'correction', restored_cell_at.get((r.get('n'), code, h)) or r.get('at')
+                        status = ('counted' if counted and h != '1d' and closed_at.get((rid, h), 0) >= restored_at.get(r.get('n'), 0)
+                                  else 'restored_not_scored')
+                    elif p.get('missing') and (code, h) in _unread_of(r):
+                        emit([rid, sd.isoformat(), r.get('seat'), _model_of(fx, r), fx.get('mode', r.get('mode')), r.get('n'),
+                                    sat, 'not_counted', code, h, None, None, None, None, None, None, None,
+                                    None, None, '', '', p.get('action_word'), None, role, len(vers.get(r.get('seat')) or ()), lk, None, None,
+                                    'invalid', att.get(r.get('n'))])
+                        continue
+                    elif p.get('missing') or (not p.get('action') and p.get('prob_up') is None):
+
+                        miss50 = counted and C.scored_cell({'missing': True}, {'items': r.get('items')}, sd.isoformat()) is not None
+                        status = 'counted_50' if miss50 else 'refused_shape' if p.get('why_missing') == 'action_not_in_list' else 'no_answer'
+                        o = (res.get((rid, code, h)) or {}) if miss50 else {}
+                        own5 = (o.get('late_ref') or {}).get(r.get('seat')) if o else None
+                        ref5, act5, draw5 = o.get('ref'), o.get('actual_pct'), o.get('draw')
+                        if own5 and o.get('close'):
+                            ref5, act5 = own5, round((o['close'] / own5 - 1) * 100, 3)
+                            draw5 = (abs(act5) < o['noise']) if o.get('noise') is not None else None
+                        emit([rid, sd.isoformat(), r.get('seat'), _model_of(fx, r), fx.get('mode', r.get('mode')), r.get('n'),
+                                    sat, status, code, h, None, 50 if miss50 else None, None, None, None, ref5 if miss50 else None, o.get('close'),
+                                    act5 if miss50 else None, draw5 if miss50 else None, '', '', p.get('action_word'), p.get('why_missing') or 'no_answer', role,
+                                    len(vers.get(r.get('seat')) or ()), lk, *_ref_cols(o, r.get('seat'), code, sealed, t_open, t_seal),
+                                    cell_status(status, None), att.get(r.get('n'))], own_ref=own_ref_of(rid, code, r.get('seat'), line_ok))
+                        continue
+                    else:
+                        status = 'counted' if counted else 'retry' if r.get('n') in retry_n else 'not_counted'
+                    srcs = [str(u).replace(';', '%3B').replace(',', '%2C') for u in p.get('sources') or [] if str(u).startswith('http')]
+                    o = (res.get((rid, code, h)) or {}) if counted and status != 'restored_not_scored' else {}
+                    own = (o.get('late_ref') or {}).get(r.get('seat')) if o else None
+                    ref = own or (o.get('ref') if o else None)
+                    act, draw = o.get('actual_pct'), o.get('draw')
+                    if own and o.get('close'):
+                        act = round((o['close'] / own - 1) * 100, 3)
+                        draw = (abs(act) < o['noise']) if o.get('noise') is not None else None
+                    emit([rid, sd.isoformat(), r.get('seat'), _model_of(fx, r), fx.get('mode', r.get('mode')), r.get('n'), sat,
+                                'not_counted' if status == 'restored_not_scored' else status, code, h, p.get('action'), p.get('prob_up'), p.get('exp_pct'),
+                                p.get('target'), p.get('invalidation'), ref, o.get('close'), act, draw,
+                                ';'.join(sorted({d for d in map(_site, srcs) if d})), ';'.join(srcs),
+                                p.get('action_word'), None, role, len(vers.get(r.get('seat')) or ()), lk,
+                                *(_ref_cols(o, r.get('seat'), code, sealed, t_open, t_seal) if o else (None, None)),
+                                cell_status(status, p.get('prob_up')), att.get(r.get('n'))], entry_of(p, h, ref if ref is not None else (o or {}).get('ref'), sd.isoformat()),
+                         own_ref=own_ref_of(rid, code, r.get('seat'), line_ok))
+    return buf.getvalue()
+
+CLOSE_FINAL_FROM = '2026-10-21'
+ENTRY_FROM = '2026-10-21'
+
+def entry_of(p, h, ref=None, session=None):
+    if session is not None and str(session)[:10] < ENTRY_FROM:
+        return (None, None)
+    if h != '1d' or p.get('action') != 'buy_dips':
+        return (None, 'none')
+    e = p.get('entry')
+    try:
+        e = float(e) if e is not None else None
+    except (TypeError, ValueError):
+        e = None
+    if e is None:
+        return (None, 'default')
+    if ref in (None, ''):
+        return (e, 'no_ref')
+    try:
+        r_ = float(ref)
+    except (TypeError, ValueError):
+        return (e, 'no_ref')
+    return (e, 'own') if e < r_ else (e, 'not_below_ref')

@@ -1,0 +1,787 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import re
+import unicodedata
+
+try:
+    from engine.council_base import (ENGINE_DIR, ISSUES_DIR, MARK, PROMPT, book_path, cfg, dl, iso, log, now_utc, num, read_json, read_jsonl,
+                                     run_dir, write_json, zone)
+    from engine.council_prices import (snapshot_table)
+except ImportError:
+    from council_base import (ENGINE_DIR, ISSUES_DIR, MARK, PROMPT, book_path, cfg, dl, iso, log, now_utc, num, read_json, read_jsonl,
+                              run_dir, write_json, zone)
+    from council_prices import (snapshot_table)
+
+def crowd_ask(cr):
+    try:
+        from engine.council_crowd import ask_lines
+    except ImportError:
+        from council_crowd import ask_lines
+    return ask_lines(cr)
+
+def arena_ask(run_id):
+    try:
+        from engine.council_arena import ask_lines
+    except ImportError:
+        from council_arena import ask_lines
+    try:
+        return ask_lines(run_id)
+    except Exception:
+        return '', ''
+
+FUT_CODES = ('ES', 'NQ', 'YM', 'RTY')
+FUT_MAX_AGE_H = 14
+
+def futures_line(snap, now=None, eve=False):
+    if eve:
+        return ''
+    now = now or now_utc()
+    parts = []
+    for k in FUT_CODES:
+        v = ((snap or {}).get('context') or {}).get(k) or {}
+        pct = v.get('chg_day_pct')
+        if v.get('price') is None or pct is None:
+            continue
+        try:
+            at = datetime.datetime.fromisoformat(str(v.get('at') or (snap or {}).get('at')).replace('Z', '+00:00'))
+            if (now - at).total_seconds() > FUT_MAX_AGE_H * 3600:
+                continue
+        except (TypeError, ValueError):
+            continue
+        parts.append(f'{k} {pct:+.2f}%'.replace('-', '\u2212'))
+    if not parts:
+        return ''
+    return ('Futures against the previous session\'s close (before the open): ' + ', '.join(parts) + '. For the stock indices (SPX, NDX, DJI, SOX) and US10Y the '
+            '"Day %" column of the table is the previous session\'s move, so their opening gap is not in it (the other rows - DXY, VIX, gold, oil, '
+            'copper, BTC - are live): you may take the futures into account. They are context, '
+            'not the reference price, and they are not scored.')
+
+def roster_in_ask(t, run_id, roster):
+    try:
+        from engine.council_crowd import ROSTER_ASK_FROM
+    except ImportError:
+        from council_crowd import ROSTER_ASK_FROM
+    us, cn = len((roster or {}).get('US') or []), len((roster or {}).get('CN') or [])
+    if not (us + cn) or str(run_id)[:10] < ROSTER_ASK_FROM:
+        return t
+    sides = ', '.join(f'{n} from {w}' for n, w in ((us, 'the USA'), (cn, 'China')) if n)
+    t = t.replace('one of 10 AIs (5 from the USA, 5 from China)', f'one of {us + cn} AIs ({sides})', 1)
+    return t.replace('for all 10 AIs', f'for all {us + cn} AIs', 1)
+
+def ask_text(run_id, snap, now=None, c=None, crowd=None, roster=None):
+    c = c or cfg()
+    now = (now or now_utc()).astimezone(zone())
+    with open(PROMPT, encoding='utf-8') as f:
+        tpl = f.read()
+    eve = run_id.endswith(('-eve', '-btc', '-radar'))
+    ref = ('This is a weekend run: the US markets are closed. Your 1d/1w/1m/6m horizons for the '
+           'exchange-traded indicators start at Monday\'s open (09:30 ET); for BTC the 1d horizon is 24 hours from now.'
+           if eve else 'The reference price of every exchange-traded indicator is the 09:30 ET open of today; BTC — the minute of the seal.')
+    fut = futures_line(snap, now, eve)
+    if fut:
+        ref += '\n\n' + fut
+    t = (tpl.replace('{{NOW}}', now.strftime('%A, %B %d, %Y, %H:%M %Z')).replace('{{RUN}}', run_id)
+         .replace('{{REF}}', ref).replace('{{SNAPSHOT}}', snapshot_table(snap, c))
+         .replace('{{CODES}}', ', '.join(a['code'] for a in c['assets'])).replace('{{CROWD}}', crowd_ask(crowd)))
+    t = roster_in_ask(t, run_id, roster)
+    ar_text, ar_json = arena_ask(run_id)
+    t = t.replace('{{ARENA}}', ar_text).replace('{{ARENA_JSON}}', ar_json)
+    return (f'{t}\nIf this message arrives as an attached file, read the file and answer.\n'
+            f'After the JSON block write the end mark {MARK} as the very last line.\n{MARK}\n'
+            f'Council 10 markets {run_id} · end of task')
+
+MARKS = re.compile(r'\s*(?:\(citation:\s*\d+\))+|【[^】]{0,200}】|\[\^?\d{1,3}\]|\ue200[^\ue201]*\ue201|cite(?:turn\d+\w+)+')
+
+def clean_text(t):
+    if not t:
+        return t
+    x = MARKS.sub(lambda m: (re.search(r'canonical_name=([^】¦]+)', m.group(0)) or re.search(r'entity-([^】¦]+)', m.group(0)) or [None, ''])[1]
+                  if m.group(0).startswith('【') else '', str(t))
+    return re.sub(r'\s+([.,;:!?])', r'\1', re.sub(r'[ \t]{2,}', ' ', x)).strip()
+
+JUNK_SRC = re.compile(r'//(?:[^/]*\.)?(?:rsms\.me|fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.|jsdelivr\.net|unpkg\.com|'
+                      r'933thedrive\.com|gstatic\.com)(?:/|$)', re.I)
+SECTION_SEG = re.compile(r'^[a-z&]+(?:-[a-z]+)?$')
+
+def section_page(url):
+    m = re.match(r'^https?://[^/?#]+(/[^?#]*)?(\?[^#]*)?', str(url or ''))
+    if not m or (m.group(2) or '').strip('?'):
+        return False
+    segs = [x for x in (m.group(1) or '').split('/') if x]
+    return len(segs) <= 2 and all(SECTION_SEG.match(x) for x in segs)
+
+def asset_code(x):
+    return re.sub(r'[^A-Z0-9]', '', clean_text(str(x or '')).upper())
+
+def action_of(x, acts):
+    w = re.sub(r'[\s-]+', '_', str(x or '').strip().lower())
+    return w if w in acts else None
+
+def section_links(answer, most=5):
+    out = []
+    for hs in ((answer or {}).get('items') or {}).values():
+        srcs = [u for u in (((hs or {}).get('1d') or {}).get('sources') or []) if str(u).startswith('http')]
+        if srcs and all(section_page(u) for u in srcs):
+            out += [u for u in srcs if u not in out]
+    return out[:most]
+
+def sections_words(urls):
+    if not urls:
+        return ''
+    return ('The sources check: in your answer these links are sections of a site, not articles — ' + ', '.join(urls) +
+            '. Give the article address (the page of one story, with its date), not the section.')
+
+def sections_note(seat, issues_dir=ISSUES_DIR, run_id=None, same=False):
+    try:
+        names = sorted(x for x in os.listdir(os.path.dirname(run_dir('x', issues_dir))) if x[:4].isdigit())
+    except OSError:
+        return ''
+    for rid in reversed(names):
+        if run_id and (rid > run_id if same else rid >= run_id):
+            continue
+        a = ((read_json(os.path.join(run_dir(rid, issues_dir), 'issue.json'), {}) or {}).get('answers') or {}).get(seat)
+        if a is not None:
+            return sections_words(section_links(a))
+    return ''
+
+def clean_answer(data, snap, c=None):
+    c = c or cfg()
+    acts = set(c['actions'])
+    hs = c['horizons']
+    by = {}
+    codes = {a['code'] for a in c['assets']}
+    for it in (data or {}).get('items') or []:
+        if isinstance(it, dict) and asset_code(it.get('asset')) in codes:
+            by[asset_code(it['asset'])] = it
+    banned = read_json(os.path.join(ENGINE_DIR, 'prompts', 'council', 'banned.json'), {}) or {}
+    words = [w.lower() for ws in banned.values() for w in ws] if isinstance(banned, dict) else []
+    out, years, flags_all = {}, {}, []
+    for a in c['assets']:
+        code = a['code']
+        it = by.get(code) or {}
+        price = ((snap.get('assets') or {}).get(code) or {}).get('price')
+        srcs = [s for s in (it.get('sources') or []) if isinstance(s, str) and s.startswith('http') and not JUNK_SRC.search(s)][:8]
+        plans = {}
+        hz = it.get('h') if isinstance(it.get('h'), dict) else {}
+        for h in hs:
+            p = hz.get(h) if isinstance(hz.get(h), dict) else None
+            act = action_of((p or {}).get('action'), acts)
+            pu = num((p or {}).get('prob_up'))
+            pu_ok = pu is not None and 0 <= pu <= 100
+            if not p or (act is None and not pu_ok):
+                plans[h] = {'action': None, 'missing': True, 'sources': [],
+                            'why_missing': 'no_item' if not it else 'no_horizon' if not p else 'action_not_in_list' if p.get('action') else 'no_action',
+                            **({'action_word': str(p.get('action'))[:40]} if p and p.get('action') else {})}
+                continue
+            fl = []
+            if act is None:
+                fl.append('action_not_in_list')
+            if not pu_ok:
+                fl.append('prob_up')
+                pu = None
+            tgt, inv = num(p.get('target')), num(p.get('invalidation'))
+            if price and tgt and abs(tgt / price - 1) * 100 > float(c['thresholds']['flag_move_pct']) and h == '1d':
+                fl.append('target_far')
+            if not srcs:
+                fl.append('no_sources')
+            elif all(section_page(u) for u in srcs):
+                fl.append('sections_only')
+            plans[h] = {'action': act, **({'action_word': str(p.get('action'))[:40]} if act is None and p.get('action') else {}),
+                        'hedge': bool(p.get('hedge')), 'exp_pct': num(p.get('exp_pct')), 'prob_up': pu,
+                        'target': tgt, 'invalidation': inv,
+                        **({'crowd_up': cu} if h == '1d' and (cu := num(p.get('crowd_up') if p.get('crowd_up') is not None else
+                                                                       it.get('crowd_up') if it.get('crowd_up') is not None else
+                                                                       (it.get('1d') or {}).get('crowd_up') if isinstance(it.get('1d'), dict) else None)) is not None
+                           and 0 <= cu <= 100 else {}),
+                        'entry': (num(p.get('entry')) if act == 'buy_dips' and num(p.get('entry')) and (not price or num(p.get('entry')) < price) else None),
+                        'revise_if': clean_text(str(it.get('revise_if') or '') or None),
+                        'reason': clean_text(str(it.get('reason') or '') or None) if h == '1d' else clean_text(str(p.get('why') or '') or None),
+                        'own_view': clean_text(str(it.get('own_view') or '') or None) if h == '1d' else None,
+                        'risk': clean_text(str(it.get('risk') or '') or None) if h == '1d' else None,
+                        'sources': srcs if h == '1d' else [], 'rumor': bool(it.get('rumor')),
+                        **({'sections': secs} if h == '1d' and (secs := [u for u in srcs if section_page(u)]) else {}),
+                        'changed': None, 'why_changed': None, 'missing': False, 'flags': fl}
+        text = ' '.join(str(it.get(k) or '') for k in ('reason', 'own_view', 'risk')).lower()
+        if any(w and w in text for w in words):
+            for h in hs:
+                plans[h].setdefault('flags', []).append('banned_phrase')
+        out[code] = plans
+        if it.get('year'):
+            years[code] = clean_text(str(it['year']))
+    try:
+        from engine.council_arena import clean_portfolio, RULES as RULES_
+        from engine import council_arena_feed as FEED
+    except ImportError:
+        from council_arena import clean_portfolio, RULES as RULES_
+        import council_arena_feed as FEED
+    try:
+        pf = clean_portfolio((data or {}).get('portfolio'), c) if isinstance((data or {}).get('portfolio'), dict) else \
+            FEED.bad_shape(data, 'portfolio')
+    except Exception:
+        pf = {'weights': {}, 'cash': None, 'conf': {}, 'reason': None, 'given': None, 'ok': False, 'why': ['unreadable'], 'rules': RULES_}
+    try:
+        try:
+            from engine.council_arena_pro import clean_pro
+        except ImportError:
+            from council_arena_pro import clean_pro
+        pro = clean_pro((data or {}).get('pro_portfolio')) if isinstance((data or {}).get('pro_portfolio'), dict) else \
+            FEED.bad_shape(data, 'pro_portfolio')
+    except Exception:
+        pro = None
+    return {'items': out, 'years': years, **({'portfolio': pf} if pf else {}), **({'pro_portfolio': pro} if pro else {}),
+            'chain': str((data or {}).get('chain') or '') or None,
+            'headline': str((data or {}).get('headline') or '') or None, 'headline2': str((data or {}).get('headline2') or '') or None,
+            'model_seen': clean_text(str((data or {}).get('model_seen') or '')) or None, 'mode_seen': str((data or {}).get('mode_seen') or '') or None}
+
+UP = {'buy_strong', 'buy_dips'}
+DOWN = {'trim', 'sell'}
+
+def split3(up, hold, down):
+    n = up + hold + down
+    if not n:
+        return 0.0
+    m = (up - down) / n
+    return max(0.0, (up + down) / n - m * m)
+
+SECOND_W = 1 / 3
+
+def families_of(seats_):
+    try:
+        sj = read_json(os.path.join(ENGINE_DIR, 'seats.json'), {}) or {}
+    except Exception:
+        sj = {}
+    return {s: (((sj.get('seats') or {}).get(s) or {}).get('lineage') or s) for s in seats_}
+
+def weights_of(order, families):
+    seen, w = set(), {}
+    for s in order:
+        f = families.get(s, s)
+        w[s] = 1.0 if f not in seen else SECOND_W
+        seen.add(f)
+    return w
+
+def wmean(xs):
+    xs = sorted(xs, key=lambda x: x[0])
+    if len(xs) >= 5:
+        xs = xs[1:-1]
+    tw = sum(w for _, w in xs)
+    return round(min(98, max(2, sum(p * w for p, w in xs) / tw))) if xs and tw else None
+
+THIRD_FROM = '2026-10-20'
+
+def consensus(answers, sides, c=None, families=None, session=None):
+    c = c or cfg()
+    cons, disputes = {}, []
+    probs_1d = []
+    order = [s for s in sides if s in answers] + [s for s in answers if s not in sides]
+    wt = (weights_of(order, families if families is not None else families_of(order))
+          if session is None or str(session) >= THIRD_FROM else {})
+    for a in c['assets']:
+        code = a['code']
+        cons[code] = {}
+        for h in c['horizons']:
+            acts, pus = {}, {'US': [], 'CN': [], 'all': []}
+            for seat, ans in answers.items():
+                p = ((ans.get('items') or {}).get(code) or {}).get(h) or {}
+                if p.get('missing'):
+                    continue
+                if p.get('action'):
+                    acts[p['action']] = acts.get(p['action'], 0) + 1
+                elif p.get('prob_up') is None:
+                    continue
+                if p.get('prob_up') is not None:
+                    pus[sides.get(seat, 'US')].append((p['prob_up'], wt.get(seat, 1.0)))
+                    pus['all'].append((p['prob_up'], wt.get(seat, 1.0)))
+            of = sum(acts.values())
+            top = max(acts.items(), key=lambda kv: (kv[1], kv[0] == 'hold'))[0] if acts else None
+            mean = wmean
+            row = {'action': top, 'count': acts.get(top, 0) if top else 0, 'of': of, 'acts': acts,
+                   'poly': {'world': mean(pus['all']), 'us': mean(pus['US']), 'cn': mean(pus['CN'])}, 'live': None}
+            cons[code][h] = row
+            if h == '1d' and row['poly']['world'] is not None:
+                probs_1d.append(row['poly']['world'])
+            if h in ('1d', '1w') and of:
+                up = sum(v for k, v in acts.items() if k in UP)
+                dn = sum(v for k, v in acts.items() if k in DOWN)
+                split = split3(up, of - up - dn, dn)
+                gap = abs((row['poly']['us'] or 50) - (row['poly']['cn'] or 50)) / 50
+                if min(up, dn) < 1:
+                    split, gap = split * 0.3, gap * 0.3
+                us_up = sum(1 for s, ans in answers.items() if sides.get(s) == 'US' and (((ans.get('items') or {}).get(code) or {}).get(h) or {}).get('action') in UP)
+                cn_up = sum(1 for s, ans in answers.items() if sides.get(s) == 'CN' and (((ans.get('items') or {}).get(code) or {}).get(h) or {}).get('action') in UP)
+                disputes.append((split + gap * (2 if h == '1d' else 1.5), code, h, us_up, cn_up))
+    disputes.sort(reverse=True)
+    heat = None
+    day_splits = []
+    for a in c['assets']:
+        r = cons[a['code']]['1d']
+        if r['of']:
+            up = sum(v for k, v in r['acts'].items() if k in UP)
+            dn = sum(v for k, v in r['acts'].items() if k in DOWN)
+            day_splits.append(split3(up, r['of'] - up - dn, dn))
+    if day_splits:
+        heat = round(100 * sum(day_splits) / len(day_splits))
+    m = sum(probs_1d) / len(probs_1d) if probs_1d else 50
+    mood = 'bearish' if m < 40 else 'mildly_bearish' if m < 47 else 'neutral' if m <= 53 else 'mildly_bullish' if m <= 60 else 'bullish'
+    signals, one_voice = {}, {}
+    for a in c['assets']:
+        r = cons[a['code']]['1d']
+        if not r['of']:
+            signals[a['code']] = None
+            one_voice[a['code']] = False
+            continue
+        unan = r['count'] / r['of']
+        conf = abs((r['poly']['world'] or 50) - 50) / 50
+        signals[a['code']] = max(1, min(10, round(1 + 9 * unan * (0.5 + conf))))
+        one_voice[a['code']] = r['of'] >= 6 and r['count'] >= 0.9 * r['of']
+    d0 = disputes[0] if disputes else None
+    return {'cons': cons, 'heat': {'dispute_0_100': heat if heat is not None else 0, 'mood': mood},
+            'dispute': {'asset': d0[1], 'horizon': d0[2], 'us_up': d0[3], 'cn_up': d0[4]} if d0 else None,
+            'carousel': [x[1] for x in disputes[1:8] if x[1] != (d0 or [None, None])[1]][:3], 'signals': signals, 'one_voice': one_voice}
+
+TEMPLATE_MARKS = ('fresh facts you found', 'what you see that the consensus misses', '…article…', '<article url>', 'one line',
+                  'the most catching find of your answer', '<code>', '<action>')
+
+def template_like(data, forecasts=True):
+    if not forecasts:
+        pf = [(data or {}).get(k) for k in ('portfolio', 'pro_portfolio', 'sp100')] if isinstance(data, dict) else []
+        if all(x is None for x in pf):
+            return True
+        t = json.dumps(pf, ensure_ascii=False).lower()
+        return any(m in t for m in ('<code>', '<action>', 'one line', '<ticker>'))
+    try:
+        t = json.dumps({k: v for k, v in (data or {}).items() if k not in ('portfolio', 'pro_portfolio')} if isinstance(data, dict) else data, ensure_ascii=False).lower()
+    except (TypeError, ValueError):
+        return True
+    items = (data or {}).get('items') or []
+    return sum(1 for m in TEMPLATE_MARKS if m in t) >= 2 or len(items) <= 1
+
+def dead_links(answers, limit=150, timeout=4, ceiling=30):
+    import concurrent.futures
+    import socket
+    import urllib.error
+    import urllib.request
+    urls = sorted({u for a in (answers or {}).values() for it in ((a.get('items') or {}).values())
+                   for u in ((it.get('1d') or {}).get('sources') or []) if str(u).startswith('http')})[:limit]
+
+    def dead(u):
+        for method in ('HEAD', 'GET'):
+            try:
+                req = urllib.request.Request(u, method=method, headers={'User-Agent': 'Mozilla/5.0 (PolyHelper link check)'})
+                with urllib.request.urlopen(req, timeout=timeout):
+                    return False
+            except urllib.error.HTTPError as e:
+                if e.code in (404, 410):
+                    if method == 'GET':
+                        return True
+                    continue
+                return False
+            except urllib.error.URLError as e:
+                return isinstance(getattr(e, 'reason', None), socket.gaierror)
+            except Exception:
+                return False
+        return False
+    ex = concurrent.futures.ThreadPoolExecutor(max_workers=16)
+    futs = {ex.submit(dead, u): u for u in urls}
+    done, _ = concurrent.futures.wait(futs, timeout=ceiling)
+    ex.shutdown(wait=False, cancel_futures=True)
+    return sorted(futs[f] for f in done if not f.cancelled() and f.exception() is None and f.result())
+
+def same_items(a, b):
+    def norm(x):
+        if isinstance(x, dict):
+            return {k: norm(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [norm(v) for v in x]
+        return clean_text(x) if isinstance(x, str) else x
+    return norm(a) == norm(b)
+
+FAMILY_WORDS = (('openai', r'chatgpt|\bgpt|openai|codex'), ('anthropic', r'claude|anthropic|\bopus\b|sonnet'), ('google', r'gemini|google'),
+                ('xai', r'grok|\bxai\b'), ('meta', r'\bmeta\b|llama|muse'), ('deepseek', r'deepseek'), ('alibaba', r'qwen|alibaba|tongyi'),
+                ('moonshot', r'kimi|moonshot'), ('zhipu', r'\bglm|zhipu|z\.ai|chatglm'), ('baidu', r'ernie|wenxin|文心|baidu'),
+                ('amazon', r'\bnova\b|amazon'), ('stepfun', r'\bstep'), ('xiaomi', r'mimo|xiaomi'), ('nvidia', r'nemotron|nvidia'),
+                ('mistral', r'mistral|le chat'))
+
+def model_family(name):
+    t = clean_text(str(name or '')).lower()
+    hits = {f for f, rx in FAMILY_WORDS if re.search(rx, t)}
+    return hits.pop() if len(hits) == 1 else None
+
+def seen_mismatch(seat, model_seen):
+    named, own = model_family(model_seen), families_of([seat]).get(seat)
+    return (named, own) if named and own and named != own else None
+
+def corrections(run_id, issue, issues_dir=ISSUES_DIR):
+    seals = dl().seals
+    rows = [r for r in read_jsonl(book_path(issues_dir)) if r.get('run_id') == run_id]
+    fixed = {}
+    for r in rows:
+        if r.get('kind') == 'correction' and r.get('fix'):
+            fixed[r.get('of')] = r.get('fix')
+    last = {}
+    for r in rows:
+        if r.get('kind') == 'answer':
+            last[r.get('seat')] = r
+    out = []
+    byn = {r.get('n'): r for r in rows}
+    noted = {r.get('of') for r in rows if r.get('kind') == 'correction' and r.get('same_as')}
+    for r in rows:
+        p = byn.get(r.get('replaces'))
+        if r.get('kind') == 'answer' and p and r.get('n') not in noted and same_items(p.get('items'), r.get('items')):
+            ih_ = hashlib.sha256(json.dumps(r.get('items'), ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+            out.append(seals.append(book_path(issues_dir), {'kind': 'correction', 'run_id': run_id, 'seat': r.get('seat'), 'of': r.get('n'),
+                                                            'same_as': p.get('n'), 'why': 'the same answer as line same_as; only the readers\' marks (citation:N) were cleaned',
+                                                            'of_seal': r.get('seal'), 'same_as_seal': p.get('seal'),
+                                                            'items_sha256': ih_,
+                                                            'same_items_sha256': ih_ == hashlib.sha256(json.dumps(p.get('items'), ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest(),
+                                                            'at': iso(now_utc())}, name='daily/council/book.jsonl'))
+    seen = {r.get('of') for r in rows if r.get('kind') == 'correction' and r.get('flag') == 'model_seen_mismatch'}
+    for seat, r in last.items():
+        ms = ((issue.get('answers') or {}).get(seat) or {}).get('model_seen')
+        mm = seen_mismatch(seat, ms) if r.get('n') not in seen else None
+        if mm:
+            out.append(seals.append(book_path(issues_dir), {'kind': 'correction', 'run_id': run_id, 'seat': seat, 'of': r.get('n'),
+                                                            'flag': 'model_seen_mismatch', 'model_seen': ms, 'named_family': mm[0],
+                                                            'seat_family': mm[1], 'why': 'the answer names a model of another family; '
+                                                            'a model\'s word about itself is not proof — the model on the page is the seat\'s receipt',
+                                                            'at': iso(now_utc())}, name='daily/council/book.jsonl'))
+    for seat, r in last.items():
+        m = (issue.get('metas') or {}).get(seat) or {}
+        want = {'model': m.get('model'), 'mode': m.get('mode')}
+        have = fixed.get(r.get('n')) or {'model': r.get('model'), 'mode': r.get('mode')}
+        if m and want != have:
+            out.append(seals.append(book_path(issues_dir), {'kind': 'correction', 'run_id': run_id, 'seat': seat, 'of': r.get('n'),
+                                                            'fix': want, 'why': 'model/mode from the run receipts (answers/<seat>.mode.json, progress.json)',
+                                                            'at': iso(now_utc())}, name='daily/council/book.jsonl'))
+    return out
+
+def tree_json(text):
+    t = str(text or '')
+    if '{' not in t:
+        return None
+    body = t[t.index('{'):t.rindex('}') + 1]
+    try:
+        return json.loads('\n'.join(x for x in body.split('\n') if x.strip() != '▶'))
+    except ValueError:
+        return None
+
+def restore_cells(run_id, issues_dir=ISSUES_DIR, write=True):
+    folder = run_dir(run_id, issues_dir)
+    issue = read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    snap = issue.get('snapshot') or {}
+    rows = [r for r in read_jsonl(book_path(issues_dir)) if r.get('run_id') == run_id]
+    done = {r.get('of') for r in rows if r.get('kind') == 'correction' and r.get('restore')}
+    keep = ('action', 'prob_up', 'exp_pct', 'target', 'invalidation')
+    out = []
+    for r in rows:
+        if r.get('kind') != 'answer' or r.get('n') in done:
+            continue
+        raw = read_json(os.path.join(folder, f"answer-{r.get('seat')}.json"), None)
+        if not isinstance(raw, dict):
+            continue
+        new = (clean_answer(raw, snap) or {}).get('items') or {}
+        old = r.get('items') or {}
+        same, back = True, {}
+        for code, hs in old.items():
+            for h, p in (hs or {}).items():
+                q = (new.get(code) or {}).get(h) or {}
+                if not (p or {}).get('missing'):
+                    if any((p or {}).get(k) != q.get(k) for k in keep):
+                        same = False
+                elif not q.get('missing'):
+                    back.setdefault(code, {})[h] = {k: q.get(k) for k in keep + ('action_word', 'hedge', 'entry', 'flags') if q.get(k) is not None}
+        if not same or not back:
+            continue
+        line = {'kind': 'correction', 'run_id': run_id, 'seat': r.get('seat'), 'of': r.get('n'), 'restore': back,
+                'why': 'cells the reader of that day dropped (an action word outside the list, or the web reader\'s marks around the '
+                       'code), read again from the saved answer; shown in the open data, not in the published score', 'at': iso(now_utc())}
+        out.append(dl().seals.append(book_path(issues_dir), line, name='daily/council/book.jsonl') if write else line)
+    return out
+
+COUNT_WORDS = re.compile(r"(?<![\w-])(?:(the|all)\s+)?(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)\s+"
+                         r"(?:of\s+(?:the\s+)?\d+\s+)?((?:[A-Za-z]+\s+)?)(ais|models|who answered|that answered|of them)\b", re.I)
+
+def no_counts(line):
+    def rep(m):
+        art, mid, noun = (m.group(1) or '').lower(), m.group(3) or '', m.group(4)
+        if art == 'all':
+            return f'all {mid}{noun}'
+        if art == 'the':
+            return f'the {mid}{noun}'
+        return f'several {mid}{noun}'
+    return re.sub(r"\s{2,}", " ", COUNT_WORDS.sub(rep, line)).strip()
+
+def words(run_id, issue, issues_dir=ISSUES_DIR):
+    D = dl()
+    cons = issue.get('consensus') or {}
+    sides = {s: (m or {}).get('side') for s, m in (issue.get('metas') or {}).items()}
+    tally = {}
+    for k, v in (cons.get('cons') or {}).items():
+        for h in ('1d', '1w'):
+            by = {}
+            for seat, a in (issue.get('answers') or {}).items():
+                act = ((a.get('items') or {}).get(k) or {}).get(h, {}).get('action')
+                if act:
+                    by.setdefault(act, []).append(f"{(issue.get('metas') or {}).get(seat, {}).get('name') or seat} ({sides.get(seat)})")
+            tally[f'{k} {h}'] = by
+    brief = {'answered': {'US': [m.get('name') for m in (issue.get('metas') or {}).values() if m.get('side') == 'US'],
+                          'CN': [m.get('name') for m in (issue.get('metas') or {}).values() if m.get('side') == 'CN']},
+             'who_did_what': tally, 'dispute': cons.get('dispute'), 'heat': cons.get('heat'),
+             'consensus_1d': {k: {h: {x: v[h][x] for x in ('action', 'count', 'of', 'poly')} for h in ('1d', '1w')}
+                              for k, v in (cons.get('cons') or {}).items()},
+             'reasons': {s: {k: ((a.get('items') or {}).get(k) or {}).get('1d', {}).get('reason') for k in (a.get('items') or {})}
+                         for s, a in (issue.get('answers') or {}).items()},
+             'names': {s: m.get('name') for s, m in (issue.get('metas') or {}).items()}}
+    n_us, n_cn = len(brief['answered']['US']), len(brief['answered']['CN'])
+    text = (f'You are the editor of «Council 10 · Markets»: the AIs listed in "answered" ({n_us} USA, {n_cn} China) said what they would do with 12 markets. '
+            'From the data below write, in plain English a grandmother understands: "digest" — exactly 5 short lines (who '
+            'disagrees with whom and about what, the most surprising call, where they all agree), naming the AIs; "title" — '
+            'one hooking line for the dispute of the day (a dispute of models, not of countries). No advice to the reader, no '
+            'disclaimers, numbers only from the data. Count only from "who_did_what" and "answered" (exactly these AIs answered); '
+            'never write «US AIs say … China\'s AIs say …» unless the two sides really differ by 2 votes or more; name the models. '
+            'Never say how many AIs answered or count them («all eight who answered», «7 of 9», «nine models»): say «all», «most», '
+            '«a few», or name them. '
+            'For US10Y and VIX the actions are bets on the indicator itself: buy_strong/buy_dips = a bet that the yield (VIX) rises, '
+            'trim/sell = a bet that it falls — write it so, never «buy bonds on dips».\nAnswer with ONE JSON object only: {"digest": ["…" ×5], "title": "…"}\n\n'
+            + json.dumps(brief, ensure_ascii=False)[:24000])
+    au = _blind_authors(issues_dir)
+    if au:
+        text = text[:text.index('\n\n' + json.dumps(brief, ensure_ascii=False)[:20])] + '\n\n' + json.dumps(au[0](brief), ensure_ascii=False)[:24000] \
+            if ('\n\n' + json.dumps(brief, ensure_ascii=False)[:20]) in text else text
+        text = text.replace('naming the AIs', 'naming the AIs by their codes exactly as written (M-01 …)').replace('name the models', 'name the models by their codes')
+    b = D.Brain('sonnet', (), timeout_s=300)
+    b.insure = True
+    data, why = D.ask_brain(b, f'council-words-{run_id}', text, run_dir(run_id, issues_dir), ('digest', 'title'))
+    if au and data:
+        data = {k: ([au[1](x) for x in v] if isinstance(v, list) else au[1](v)) for k, v in data.items()}
+    bad = digest_bad(data, issue) if data else []
+    if data and bad:
+        log(f'{run_id}: дайджест не сходится с данными: {bad}', issues_dir)
+        d2, _ = D.ask_brain(b, f'council-words2-{run_id}', text + '\n\nYour previous answer had claims that do not match the data: '
+                            + '; '.join(bad) + '. Write it again, counting only from the data.', run_dir(run_id, issues_dir), ('digest', 'title'))
+        if au and d2:
+            d2 = {k: ([au[1](x) for x in v] if isinstance(v, list) else au[1](v)) for k, v in d2.items()}
+        if d2:
+            data, bad = d2, digest_bad(d2, issue)
+        if bad:
+            data = dict(data, digest=[x for x in data.get('digest') or [] if not digest_bad({'digest': [x], 'title': ''}, issue)])
+            if digest_bad({'digest': [], 'title': data.get('title') or ''}, issue):
+                data['title'] = ''
+    if data:
+        issue['digest'] = [(lambda t: t[:1].upper() + t[1:])(no_counts(str(x))) for x in data.get('digest') or []][:5]
+        if issue.get('consensus', {}).get('dispute'):
+            issue['consensus']['dispute']['title'] = no_counts(str(data.get('title') or ''))
+        write_json(os.path.join(run_dir(run_id, issues_dir), 'issue.json'), issue)
+    return data
+
+WORD_N = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10}
+
+def digest_bad(data, issue):
+    answers, metas = issue.get('answers') or {}, issue.get('metas') or {}
+    valid_pairs, valid_n = set(), {len(answers)}
+    for side in ('US', 'CN'):
+        valid_n.add(sum(1 for m in metas.values() if m.get('side') == side))
+    codes = {c for a in answers.values() for c in (a.get('items') or {})}
+    for code in codes:
+        for h in ('1d', '1w', '1m', '6m'):
+            acts = [(((a.get('items') or {}).get(code) or {}).get(h) or {}).get('action') for a in answers.values()]
+            sides = [(metas.get(s_) or {}).get('side') for s_ in answers]
+            given = [(x, sd) for x, sd in zip(acts, sides) if x]
+            of = len(given)
+            groups = {}
+            for x, sd in given:
+                g = 'up' if x in UP else 'down' if x in DOWN else 'hold'
+                for k in (x, g, (x, sd), (g, sd), sd):
+                    groups[k] = groups.get(k, 0) + 1
+            for v in groups.values():
+                valid_n.add(v)
+                valid_pairs.add((v, of))
+            valid_n.add(of)
+            valid_pairs.add((of, of))
+            for sd in ('US', 'CN'):
+                n_sd = sum(1 for _, s2 in given if s2 == sd)
+                for k, v in groups.items():
+                    if isinstance(k, tuple) and k[1] == sd:
+                        valid_pairs.add((v, n_sd))
+    def n_of(w):
+        w = w.lower()
+        return int(w) if w.isdigit() else WORD_N.get(w)
+    bad = []
+    for t in list((data or {}).get('digest') or []) + [(data or {}).get('title') or '']:
+        for m in re.finditer(r'\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:of|out of|из)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\b', str(t), re.I):
+            a, b = n_of(m.group(1)), n_of(m.group(2))
+            if (a, b) not in valid_pairs:
+                bad.append(m.group(0))
+        for m in re.finditer(r'\b(?:all\s+)?(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)\s+(?:US|U\.S\.|American|Chinese|China)?\s*(?:AIs|models)\b', str(t), re.I):
+            if n_of(m.group(1)) not in valid_n:
+                bad.append(m.group(0))
+    return bad
+
+LANGS = ('zh', 'hi', 'es', 'fr', 'pt', 'ru', 'de', 'ja', 'ko', 'uk')
+
+def texts_of(issue):
+    out = {}
+    for i, x in enumerate(issue.get('digest') or []):
+        out[f'digest.{i}'] = x
+    t = ((issue.get('consensus') or {}).get('dispute') or {}).get('title')
+    if t:
+        out['dispute.title'] = t
+    for seat, a in (issue.get('answers') or {}).items():
+        for code, hs in (a.get('items') or {}).items():
+            for h, p in hs.items():
+                for k in ('reason', 'own_view', 'risk', 'revise_if'):
+                    if p.get(k) and not (k == 'revise_if' and h != '1d'):
+                        out[f'{seat}.{code}.{h}.{k}'] = p[k]
+        for code, y in (a.get('years') or {}).items():
+            out[f'{seat}.{code}.year'] = y
+        for k in ('why_text', 'risk', 'revise_if', 'mandate'):
+            if ((a.get('portfolio') or {}).get(k)):
+                out[f'{seat}.portfolio.{k}'] = a['portfolio'][k]
+            if ((a.get('pro_portfolio') or {}).get(k)):
+                out[f'{seat}.pro_portfolio.{k}'] = a['pro_portfolio'][k]
+    return out
+
+def _blind_authors(issues_dir):
+    try:
+        try:
+            from engine import council_blind as BLD
+        except ImportError:
+            import council_blind as BLD
+        return BLD.authors(issues_dir)
+    except Exception:
+        return None
+
+GLOSS_EN = ('Middle East', 'Strait of Hormuz', 'Red Sea', 'Persian Gulf', 'Gulf', 'Saudi Arabia', 'Houthis', 'Fed')
+GLOSS = {
+    'ru': ('Ближний Восток', 'Ормузский пролив', 'Красное море', 'Персидский залив', 'Персидский залив', 'Саудовская Аравия', 'хуситы', 'ФРС'),
+    'uk': ('Близький Схід', 'Ормузька протока', 'Червоне море', 'Перська затока', 'Перська затока', 'Саудівська Аравія', 'хусити', 'ФРС'),
+    'zh': ('中东', '霍尔木兹海峡', '红海', '波斯湾', '海湾', '沙特阿拉伯', '胡塞武装', '美联储'),
+    'ja': ('中東', 'ホルムズ海峡', '紅海', 'ペルシャ湾', '湾岸', 'サウジアラビア', 'フーシ派', 'FRB'),
+    'ko': ('중동', '호르무즈 해협', '홍해', '페르시아만', '걸프', '사우디아라비아', '후티', '연준'),
+    'hi': ('मध्य पूर्व', 'होर्मुज जलडमरूमध्य', 'लाल सागर', 'फ़ारस की खाड़ी', 'खाड़ी', 'सऊदी अरब', 'हूती', ''),
+    'es': ('Oriente Medio', 'estrecho de Ormuz', 'mar Rojo', 'golfo Pérsico', 'el Golfo', 'Arabia Saudí', 'hutíes', ''),
+    'fr': ('Moyen-Orient', "détroit d'Ormuz", 'mer Rouge', 'golfe Persique', 'le Golfe', 'Arabie saoudite', '', ''),
+    'pt': ('Oriente Médio', 'Estreito de Ormuz', 'Mar Vermelho', 'Golfo Pérsico', 'Golfo', 'Arábia Saudita', '', ''),
+    'de': ('Naher Osten', 'Straße von Hormus', 'Rotes Meer', 'Persischer Golf', 'Golf', 'Saudi-Arabien', 'Huthi', ''),
+}
+
+def gloss_of(lang):
+    return {en: tr for en, tr in zip(GLOSS_EN, GLOSS.get(lang, ())) if tr}
+
+def _gloss_rx(en):
+    return re.compile(r'(?<![A-Za-z])' + re.escape(en[:-1] if en == 'Houthis' else en) + (r's?' if en == 'Houthis' else '') + r'(?![A-Za-z])')
+
+def gloss_bad(lang, text):
+    return [en for en in gloss_of(lang) if _gloss_rx(en).search(str(text))]
+
+def _digits(s):
+    return re.sub(r'\d', lambda m: str(unicodedata.digit(m.group())), str(s))
+
+def _num_tokens(s):
+    out = []
+    for t in re.findall(r'\d(?:[\d.,]*\d)?', _digits(s)):
+        if re.search(r'[.,]\d{1,2}$', t):
+            t = t.rstrip('0').rstrip('.,') if re.search(r'[.,]\d*0$', t) else t
+        out.append(re.sub(r'\D', '', t))
+    return out
+
+def lost_numbers(src, out, lang=''):
+    lost = []
+    compact = re.sub(r'\D', '', _digits(out))
+    have = set(_num_tokens(out))
+    periods = set(re.findall(r'(?<![\w.])[HQMWD](\d)\b|\b(\d)(?:m|w|d|y)\b', _digits(src)))
+    periods = {x for pair in periods for x in pair if x}
+    for t in _num_tokens(src):
+        if len(t) == 1 and t in periods:
+            continue
+        if t not in have and t not in compact:
+            if lang in ('zh', 'ja', 'ko') and len(t) >= 4 and re.search(r'[万億亿千만억천]', str(out)):
+                continue
+            lost.append(t)
+    if '%' in str(src) and not re.search(r'[%％]|٪|percent|процент|prozent|pour cent|por ciento|por cento|відсот|百分|퍼센트|パーセント|प्रतिशत', str(out), re.I):
+        lost.append('%')
+    return lost
+
+def translate(run_id, issues_dir=ISSUES_DIR, langs=LANGS):
+    D = dl()
+    folder = run_dir(run_id, issues_dir)
+    issue = read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    src = texts_of(issue)
+    try:
+        try:
+            from engine import council_blind as BLD
+        except ImportError:
+            import council_blind as BLD
+        if BLD.blind(issues_dir):
+            BLD.rewrite(issues_dir, [run_id])
+            src = BLD.edited_src(src, issues_dir)
+    except Exception as e:
+        log(f'{run_id}: слепой сезон: редактор: {type(e).__name__}: {e}', issues_dir)
+        src = {k: v for k, v in src.items() if k.split('.')[-1] not in ('reason', 'own_view', 'risk', 'revise_if', 'why_text', 'mandate', 'year')} \
+            if _blind_authors(issues_dir) else src
+    keys = sorted(src, key=lambda k: (0 if k.startswith(('digest', 'dispute')) else 1, k))
+    tr = D.make_translator(D.load_config())
+    names = {'zh': 'Simplified Chinese', 'hi': 'Hindi', 'es': 'Spanish', 'fr': 'French', 'pt': 'Portuguese', 'ru': 'Russian',
+             'de': 'German', 'ja': 'Japanese', 'ko': 'Korean', 'uk': 'Ukrainian'}
+    hp = os.path.join(folder, 'i18n', '_src.json')
+    old_h = read_json(hp, {}) or {}
+    new_h = {k: hashlib.sha256(str(v).encode('utf-8')).hexdigest()[:16] for k, v in src.items()}
+    stale = {k for k in new_h if k in old_h and old_h[k] != new_h[k]}
+    write_json(hp, new_h)
+
+    au = _blind_authors(issues_dir)
+
+    def one_lang(lang):
+        path = os.path.join(folder, 'i18n', f'{lang}.json')
+        have = {k: v for k, v in (read_json(path, {}) or {}).items() if k not in stale and k in src}
+        todo = [k for k in keys if k not in have]
+        for i in range(0, len(todo), 120):
+            part = {k: src[k] for k in todo[i:i + 120]}
+            kmap = {k: ('.'.join(au[0](x) for x in k.split('.')) if au else k) for k in part}
+            sent = {kmap[k]: (au[0](v) if au else v) for k, v in part.items()}
+            kback = {v: k for k, v in kmap.items()}
+            gl = gloss_of(lang)
+            gtxt = ('; Glossary — these words are NEVER left in English, use exactly: ' + '; '.join(f'{k} = {v}' for k, v in gl.items())) if gl else ''
+            text = (f'Translate every value of this JSON object into {names[lang]}. Keep the keys, numbers, tickers and URLs '
+                    'exactly; plain simple language; no English words left, except names: EVERY proper name — a company, a fund, an index, '
+                    'an exchange, a benchmark, a medium, an AI model — stays in Latin letters exactly as written in the source (Nasdaq, '
+                    'Dow Jones, KOSPI, Brent, Intel, Broadcom, JPMorgan, Meta, Reuters — never transliterated, never translated); a field '
+                    'name like crowd_up is said in words; EVERY decimal number with the separator of the language (Russian, Ukrainian, '
+                    'German, French, Spanish, Portuguese: a comma — 0,6%, -0,20%, 5,2–5,4%, $228,6, 19,8), a model version (GPT-6.1) '
+                    'stays as written; EVERY number and every % sign of the source is in the translation' + gtxt + '. Answer with ONE JSON object only, the same keys.\n\n'
+                    + json.dumps(sent, ensure_ascii=False))
+            if au:
+                text = text.replace('a model version (GPT-6.1) stays as written', 'a model\'s code (M-07) stays exactly as written')
+            data, why = D.ask_brain(tr, f'council-tr-{lang}-{i}', text, os.path.join(folder, 'i18n'), tuple(sent)[:1])
+            ok = {}
+            if data:
+                data = {kback.get(k, k): v for k, v in data.items()}
+                ok = {k: (au[1](str(v)) if au else str(v)) for k, v in data.items() if k in part and isinstance(v, (str, int, float))}
+                bad = [k for k, v in ok.items() if lost_numbers(part[k], v, lang) or gloss_bad(lang, v)]
+                if bad:
+                    log(f'{run_id}: перевод {lang}: повтор {len(bad)} ключей (число/«%» или английское слово из глоссария)', issues_dir)
+                    sent2 = {kmap[k]: (au[0](part[k]) if au else part[k]) for k in bad}
+                    d2, _w2 = D.ask_brain(tr, f'council-tr-{lang}-{i}r', text.split('\n\n')[0] + ' The previous translation lost a number or a % sign, '
+                                          'or left an English word of the glossary; keep every number and % and use the glossary words.\n\n'
+                                          + json.dumps(sent2, ensure_ascii=False), os.path.join(folder, 'i18n'), tuple(sent2)[:1])
+                    d2 = {kback.get(k, k): v for k, v in (d2 or {}).items()}
+                    for k in bad:
+                        v2 = d2.get(k)
+                        v2 = (au[1](str(v2)) if au else str(v2)) if isinstance(v2, (str, int, float)) else None
+                        if v2 is not None and not lost_numbers(part[k], v2, lang):
+                            ok[k] = v2
+                        else:
+                            ok.pop(k, None)
+            if ok:
+                have.update(ok)
+                write_json(path, have)
+            elif not data:
+                log(f'{run_id}: перевод {lang} {i}: {why}', issues_dir)
+    import concurrent.futures as cf
+    with cf.ThreadPoolExecutor(4) as ex:
+        list(ex.map(one_lang, langs))
+    return True

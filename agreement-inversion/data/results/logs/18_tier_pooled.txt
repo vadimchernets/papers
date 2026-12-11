@@ -1,0 +1,27 @@
+constants, fit on july only (144 cells): k0=-2.83 k1=3.11 r1=0.52 eta=0.984
+A. Residual (observed minus accuracy of the agreeing answers predicted by the frozen model), all five quintiles of its own tier,
+   weighted by agreeing; the model does not know the tier. Interval: question x model, B = 2000
+july ¦ cells 180 ¦ PPV 72.0% ¦ residual +0.3 pp. [-2.4;+2.9] ¦ residual vs the july model +0.6
+august without GPT ¦ cells 180 ¦ PPV 80.5% ¦ residual +0.0 pp. [-1.4;+1.6] ¦ residual vs the july model +0.1
+july without kimi ¦ cells 140 ¦ PPV 69.5% ¦ residual +0.3 pp. [-3.0;+3.5] ¦ residual vs the july model +0.8
+august without GPT and kimi ¦ cells 140 ¦ PPV 80.8% ¦ residual +0.4 pp. [-1.2;+2.4] ¦ residual vs the july model +0.5
+tier, residual (frozen): august without GPT minus july: -0.2 pp. [-3.1;+2.7]
+tier, residual (frozen): august without GPT and kimi minus july without kimi: +0.1 pp. [-3.6;+3.8]
+tier, residual (july): august without GPT minus july: -0.5 pp. [-3.6;+2.4]
+tier, residual (july): august without GPT and kimi minus july without kimi: -0.3 pp. [-4.1;+3.3]
+
+B. Hardest quintile of its own tier
+july Q1 ¦ 159/917 = 17.3%
+august without GPT Q1 ¦ 203/1308 = 15.5%
+july without kimi Q1 ¦ 147/675 = 21.8%
+august without GPT and kimi Q1 ¦ 192/995 = 19.3%
+Q1: august without GPT minus july: -1.8 pp. [-22.6;+22.5]
+Q1: august without GPT and kimi minus july without kimi: -2.5 pp. [-29.7;+28.2]
+
+C. Lift: accuracy of the released answer with the gate open / closed; interval question x model
+106 july ¦ open 5/717, closed 160/2873 ¦ lift 0.13 [0.00;1.21]
+106 august without GPT ¦ open 96/691, closed 632/2976 ¦ lift 0.65 [0.23;1.22]
+july Q1 ¦ open 159/917, closed 1378/9155 ¦ lift 1.15 [0.39;1.90]
+august without GPT Q1 ¦ open 203/1308, closed 1355/8426 ¦ lift 0.97 [0.42;1.49]
+
+Done.

@@ -1,0 +1,40 @@
+part,tier,members,K,N,share,lo,hi,coverage,accuracy
+panel,july mid-tier,"US (Claude, GPT, Gemini)",0,56,0.0,0.0,0.0,,
+panel,july mid-tier,"CN (DeepSeek, Qwen, Kimi)",0,154,0.0,0.0,0.0,,
+panel,july mid-tier,"cross-bloc (Claude, DeepSeek, Mistral)",0,108,0.0,0.0,0.0,,
+panel,july mid-tier,all 3 panels,0,318,0.0,0.0,0.0,,
+panel,august flagships,"US (Claude, GPT, Gemini)",106,131,0.80916,0.70677,0.90152,,
+panel,august flagships,"CN (DeepSeek, Qwen, Kimi)",0,76,0.0,0.0,0.0,,
+panel,august flagships,"cross-bloc (Claude, DeepSeek, Mistral)",11,78,0.14103,0.02703,0.26316,,
+panel,august flagships,all 3 panels,117,285,0.41053,0.31879,0.50741,,
+pairs,,"july, all pairs",5,717,0.00697,0.0,0.03965,0.19838,0.04596
+pairs,,"july, without gpt-5-mini",4,581,0.00688,0.0,0.04007,0.2062,0.04864
+pairs,,"july, gpt-5-mini+haiku",0,13,0.0,0.0,0.0,0.12264,0.0202
+pairs,,"august, all pairs",209,824,0.25364,0.05712,0.57734,0.18088,0.35397
+pairs,,"august, only pairs with GPT",113,133,0.84962,0.62216,1.0,0.14152,0.95273
+pairs,,"august, without GPT",96,691,0.13893,0.03344,0.3156,0.1906,0.19853
+pairs,,"august, gpt-5.6-sol+fable-5",34,37,0.91892,0.82222,1.0,0.34906,0.95238
+pairs,,"august, Claude+Gemini",15,24,0.625,0.42608,0.82609,0.28261,0.37931
+pairs,,"october, all pairs GPT+Claude",183,207,0.88406,0.7491,0.98881,0.33491,0.94231
+pairs,,"october, 6.1-sol+Opus",31,35,0.88571,0.76923,0.97698,0.33962,0.94231
+pairs,,"october, 6.1-sol+Fable",31,34,0.91176,0.8,1.0,0.33019,0.94231
+pairs,,own tier: july Q1,159,917,0.17339,0.0378,0.34286,0.08983,0.1526
+pairs,,own tier: july Q2,375,1295,0.28958,0.08615,0.49905,0.12443,0.2501
+pairs,,own tier: july Q3,923,1515,0.60924,0.32111,0.78212,0.14725,0.39996
+pairs,,own tier: july Q4,1927,2396,0.80426,0.5779,0.90438,0.22773,0.57671
+pairs,,own tier: july Q5,4329,4586,0.94396,0.87611,0.97374,0.44004,0.78905
+pairs,,own tier: august Q1,442,1660,0.26627,0.06656,0.5341,0.13512,0.30238
+pairs,,own tier: august Q2,1340,1976,0.67814,0.34188,0.87511,0.15603,0.49337
+pairs,,own tier: august Q3,2727,3307,0.82461,0.5757,0.93946,0.26168,0.64609
+pairs,,own tier: august Q4,4628,4976,0.93006,0.82159,0.9743,0.39112,0.78692
+pairs,,own tier: august Q5,7580,7733,0.98021,0.94959,0.99401,0.61025,0.91122
+pairs,,own tier: august without GPT Q1,203,1308,0.1552,0.03974,0.32361,0.13494,0.16006
+pairs,,own tier: august without GPT Q2,718,1357,0.52911,0.2324,0.71996,0.13587,0.36622
+pairs,,own tier: august without GPT Q3,1762,2324,0.75818,0.50507,0.88576,0.2325,0.56793
+pairs,,own tier: august without GPT Q4,3198,3532,0.90544,0.78336,0.9608,0.35004,0.73326
+pairs,,own tier: august without GPT Q5,5702,5859,0.9732,0.9346,0.98995,0.58384,0.88497
+contrast,,"august, all pairs minus july, all pairs",,,0.24667,0.04912,0.56926,,
+contrast,,"august, without GPT minus july, without gpt-5-mini",,,0.13204,0.02634,0.30827,,
+contrast,,own tier: august Q1 minus own tier: july Q1,,,0.09287,-0.18109,0.39783,,
+contrast,,own tier: august without GPT Q1 minus own tier: july Q1,,,-0.01819,-0.22148,0.20179,,
+contrast,,"august, gpt-5.6-sol+fable-5 minus july, gpt-5-mini+haiku",,,0.91892,0.81851,1.0,,

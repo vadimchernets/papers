@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+import datetime
+
+try:
+    from engine import council as C
+except ImportError:
+    import council as C
+
+LETTERS = 'FGHJKMNQUVXZ'
+ROOTS = {'WTI': 'CL', 'BRENT': 'BZ', 'GOLD': 'GC', 'COPPER': 'HG'}
+ACTIVE = {'GOLD': (2, 4, 6, 8, 10, 12), 'COPPER': (3, 5, 7, 9, 12)}
+
+def is_bday(d):
+    return d.weekday() < 5 and d.isoformat() not in set((C.cfg().get('calendar') or {}).get('holidays') or ())
+
+def back_bdays(d, n):
+    while n:
+        d -= datetime.timedelta(days=1)
+        if is_bday(d):
+            n -= 1
+    return d
+
+def last_bday(y, m):
+    d = (datetime.date(y + (m == 12), m % 12 + 1, 1)) - datetime.timedelta(days=1)
+    while not is_bday(d):
+        d -= datetime.timedelta(days=1)
+    return d
+
+def add_months(y, m, k):
+    t = y * 12 + (m - 1) + k
+    return t // 12, t % 12 + 1
+
+def last_trade(code, y, m):
+    if code == 'WTI':
+        py, pm = add_months(y, m, -1)
+        d25 = datetime.date(py, pm, 25)
+        if not is_bday(d25):
+            d25 = back_bdays(d25, 1)
+            return back_bdays(d25, 3)
+        return back_bdays(d25, 3)
+    if code == 'BRENT':
+        py, pm = add_months(y, m, -2)
+        return last_bday(py, pm)
+    py, pm = add_months(y, m, -1)
+    return last_bday(py, pm)
+
+def front(code, day):
+    if code not in ROOTS:
+        return None
+    y, m = day.year, day.month
+    for k in range(0, 26):
+        cy, cm = add_months(y, m, k)
+        if code in ACTIVE and cm not in ACTIVE[code]:
+            continue
+        lt = last_trade(code, cy, cm)
+        if lt >= day:
+            return {'contract': f'{ROOTS[code]}{LETTERS[cm - 1]}{cy % 100:02d}', 'month': f'{cy}-{cm:02d}', 'roll': lt.isoformat()}
+    return None
+
+SUFFIX = {'WTI': '.NYM', 'BRENT': '.NYM', 'GOLD': '.CMX', 'COPPER': '.CMX'}
+MIN_RUN = 3
+
+def path(issues_dir=C.ISSUES_DIR):
+    import os
+    return os.path.join(C.root(issues_dir), 'contracts.json')
+
+def candidates(code, day, n=4):
+    if code not in ROOTS:
+        return []
+    y, m = day.year, day.month
+    out = []
+    for k in range(-1, n + 1):
+        cy, cm = add_months(y, m, k)
+        out.append(f'{ROOTS[code]}{LETTERS[cm - 1]}{cy % 100:02d}')
+    return out
+
+def hourly_closes(symbol):
+    import urllib.parse
+    u = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?range=10d&interval=1h'
+    r = (C.get_json(u).get('chart') or {}).get('result') or []
+    if not r:
+        return {}
+    q = ((r[0].get('indicators') or {}).get('quote') or [{}])[0].get('close') or []
+    return {int(t): c for t, c in zip(r[0].get('timestamp') or [], q) if c is not None}
+
+def same(a, b):
+    return a is not None and b is not None and abs(a - b) <= 1e-6 * max(abs(a), abs(b), 1)
+
+def runs_of(series, cands):
+    runs = []
+    for t in sorted(series):
+        hit = [k for k, bars in cands.items() if same(bars.get(t), series[t])]
+        if len(hit) != 1:
+            continue
+        if runs and runs[-1][2] == hit[0]:
+            runs[-1][1], runs[-1][3] = t, runs[-1][3] + 1
+        else:
+            runs.append([t, t, hit[0], 1])
+    out = []
+    for r in runs:
+        if r[3] < MIN_RUN:
+            continue
+        if out and out[-1][2] == r[2]:
+            out[-1][1] = r[1]
+        else:
+            out.append(r[:3])
+    return out
+
+def step(day=None, hours_of=None, issues_dir=C.ISSUES_DIR):
+    day = day or datetime.date.fromisoformat(C.iso(C.now_utc())[:10])
+    hours_of = hours_of or hourly_closes
+    st = C.read_json(path(issues_dir), {}) or {}
+    if any(isinstance(v, dict) and 'closes' in v for v in st.values()):
+        st = {}
+    for a in C.cfg()['assets']:
+        code = a['code']
+        if code not in ROOTS:
+            continue
+        try:
+            series = hours_of(a['series'])
+        except Exception as e:
+            C.log(f'контракты {code}: {type(e).__name__}: {e}', issues_dir)
+            continue
+        cands = {}
+        for k in candidates(code, day):
+            try:
+                cands[k] = hours_of(k + SUFFIX[code])
+            except Exception:
+                cands[k] = {}
+        s_ = st.setdefault(code, {'source': 'hourly', 'segments': [], 'rolls': []})
+        new = runs_of(series, cands)
+        segs = [list(x) for x in s_['segments'] if not new or x[1] < new[0][0]] + [list(x) for x in new]
+        joined = []
+        for x in sorted(segs):
+            if joined and joined[-1][2] == x[2] and x[0] <= joined[-1][1] + 7 * 86400:
+                joined[-1][1] = max(joined[-1][1], x[1])
+            else:
+                joined.append(x)
+        s_['segments'] = joined[-60:]
+        for p_, n_ in zip(joined, joined[1:]):
+            if p_[2] == n_[2] or any(r['at'] == n_[0] and r['to'] == n_[2] for r in s_['rolls']):
+                continue
+            both = [t for t in (cands.get(p_[2]) or {}) if t < n_[0] and t in (cands.get(n_[2]) or {})]
+            if not both:
+                continue
+            t_ = max(both)
+            o_, w_ = cands[p_[2]][t_], cands[n_[2]][t_]
+            s_['rolls'].append({'at': n_[0], 'at_et': datetime.datetime.fromtimestamp(n_[0], C.zone()).strftime('%Y-%m-%d %H:%M'),
+                                'from': p_[2], 'to': n_[2], 'on': t_, 'old_close': o_, 'new_close': w_, 'ratio': round(w_ / o_, 8)})
+    C.write_json(path(issues_dir), st)
+    return st
+
+def back_adjust(code, bs, t_ref, issues_dir=C.ISSUES_DIR):
+    if code not in ROOTS:
+        return bs, []
+    rolls = sorted((r for r in ((C.read_json(path(issues_dir), {}) or {}).get(code) or {}).get('rolls') or []
+                    if isinstance(r.get('at'), int) and r['at'] > t_ref), key=lambda r: r['at'])
+    if not rolls:
+        return bs, []
+    out = []
+    for x in bs:
+        f = 1.0
+        for r in rolls:
+            if x[0] >= r['at']:
+                f *= r['ratio']
+        out.append((x[0], *[v / f if isinstance(v, (int, float)) and not isinstance(v, bool) else v for v in x[1:]]) if f != 1.0 else x)
+    return out, rolls
+
+NOISE_ROLLS_FROM = '2026-10-20'
+
+def noise_rolls(code, t_ref, issues_dir=C.ISSUES_DIR):
+    d = datetime.date.fromisoformat(NOISE_ROLLS_FROM)
+    if code not in ROOTS or t_ref < int(datetime.datetime(d.year, d.month, d.day, tzinfo=C.zone()).timestamp()):
+        return []
+    rolls = (((C.read_json(path(issues_dir), {}) or {}).get(code) or {}).get('rolls') or [])
+    return sorted(r['at'] for r in rolls if isinstance(r.get('at'), int) and r['at'] < t_ref)
+
+def actual_at(code, t, issues_dir=C.ISSUES_DIR):
+    segs = (((C.read_json(path(issues_dir), {}) or {}).get(code) or {}).get('segments') or [])
+    best = None
+    for t0, t1, k in segs:
+        if t0 <= t <= t1 + 3600:
+            return k
+        if t0 <= t and t - t1 <= 86400:
+            best = k
+    return best
+
+def actual_on(code, day, issues_dir=C.ISSUES_DIR):
+    d = datetime.date.fromisoformat(str(day)[:10])
+    return actual_at(code, int(datetime.datetime(d.year, d.month, d.day, 9, 30, tzinfo=C.zone()).timestamp()), issues_dir)

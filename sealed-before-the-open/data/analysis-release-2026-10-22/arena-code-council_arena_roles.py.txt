@@ -1,0 +1,750 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import re
+import threading
+import time
+
+try:
+    from engine import council as C
+    from engine import council_arena as AR
+except ImportError:
+    import council as C
+    import council_arena as AR
+
+RULES = 'roles-1'
+FROM = '2026-10-19'
+SETTINGS = os.path.join(C.ENGINE_DIR, 'council-roles.json')
+CHARACTERS = ('vanilla', 'steady', 'yolo', 'contrarian', 'crypto')
+RISK_MODES = ('tactical', 'balanced', 'conviction')
+ROLES = CHARACTERS + RISK_MODES
+DEFAULTS = {'enabled': False, 'seats': [], 'seats_max': 3, 'roles': list(ROLES), 'kinds': ['am', 'eve', 'btc', 'radar'],
+            'max_age_h': 20, 'min_secs': 420, 'every_s': 1800, 'start_minutes': [11, 25], 'hard_end_minute': 40, 'tries': 2,
+            'last_runs': 3, 'cadence_days': {'balanced': 28, 'conviction': 182},
+
+            'blocked': [[[1, 2, 3, 4, 5], '06:30', '10:00'], [[6], '08:30', '11:00'], [[7], '17:00', '19:30']]}
+KIND = 'portfolio_role'
+PREFIX = '_role:'
+FILE = 'arena-roles.json'
+PID = 'roles.pid'
+NAMES = {'vanilla': 'Vanilla', 'steady': 'Steady Eddie (conservative)', 'yolo': 'YOLO (aggressive)', 'contrarian': 'Contrarian',
+         'crypto': 'Crypto Chad', 'tactical': 'Tactical (weekly)', 'balanced': 'Balanced (monthly)', 'conviction': 'Conviction (six months)'}
+HORIZON = {'tactical': 'at least one week (5 sessions)', 'balanced': 'at least one month (about 21 sessions)',
+           'conviction': 'six months (about 126 sessions)'}
+STYLE = {
+    'vanilla': 'no persona. Decide as you yourself judge best. This answer is the yardstick the other roles of your model are compared with.',
+    'steady': 'the conservative investor. Keep the capital first: spread the money, prefer the calmer markets, bonds and cash, '
+              'avoid one big bet. A smaller gain with a smaller fall is your win.',
+    'yolo': 'the aggressive investor. Go for the biggest upside: put the money in your few strongest ideas up to the cap of a market, '
+            'keep little cash. A deeper fall on the way is acceptable to you.',
+    'contrarian': 'the one who goes against the crowd. Find where the crowd is most one-sided in the snapshot and the news and lean the other way wherever you '
+                  'can argue it. Never follow a move only because it is popular.',
+    'crypto': 'the crypto believer. Bitcoin (BTC) is your conviction asset: hold it at the cap of a market unless you can argue '
+              'against it today; the rest of the portfolio supports that view.',
+    'tactical': 'RISK MODE Tactical: a weekly decision. Judge the next 5 sessions.',
+    'balanced': 'RISK MODE Balanced: a monthly decision. Judge the next month, not this week\'s noise.',
+    'conviction': 'RISK MODE Conviction: a six-month portfolio. Judge the next six months, not this week\'s news.'}
+
+def role_note(role):
+    who = (f'ROLE {NAMES[role]}: {STYLE[role]}' if role == 'vanilla' else f'ROLE {NAMES[role]}: you play {STYLE[role]}'
+           if role in CHARACTERS else STYLE[role])
+    keep = (f'This role\'s account holds this portfolio without change for {HORIZON[role]}.' if role in RISK_MODES else
+            'This role\'s account holds this portfolio until your next turn in this role, at least a week.')
+    return (f'ROLE ROUND ({RULES}): the same account, the same snapshot and the same rules as above. Your answer goes to a separate '
+            f'shadow account of this role, never to your own account. {who} {keep} All the rules of the league above stay as they are '
+            '(long only, the cap and the floor of a market, the cash). "hold" keeps the weights of your own account shown above. Answer '
+            'ONLY the account part: ONE JSON object in the same json block with "model_seen", "mode_seen" and "portfolio" (the shape '
+            'above) and "items": [] - no forecast per horizon, no reasons per asset, no "chain", no headlines, no "pro_portfolio". '
+            'End as the task says (END-COUNCIL; the task\'s last line stays the last line).')
+
+def role_sha(role):
+    return hashlib.sha256(role_note(role).encode('utf-8')).hexdigest()
+
+def role_ask(text, role):
+    note = role_note(role)
+    body = str(text).rstrip('\n')
+    lines = body.split('\n')
+    if note in text:
+        return text
+    if len(lines) < 2:
+        return None
+    return '\n'.join(lines[:-1] + ['', note, lines[-1]]) + str(text)[len(body):]
+
+OWN_POS = re.compile(r'\b([A-Z][A-Z0-9]*) [\d,]+(?:\.\d+)? units, \$[\d,]+(?:\.\d+)? \((\d+(?:\.\d+)?)%\)')
+
+def shown_weights(text):
+    t = str(text or '')
+    i = t.find('YOUR OWN ACCOUNT')
+    if i < 0:
+        return None
+    part = t[i:].split('\n', 1)[0]
+    seg = part.split('positions:', 1)[1].split('; your last trades', 1)[0] if 'positions:' in part else ''
+    return {c: round(float(p) / 100, 4) for c, p in OWN_POS.findall(seg) if float(p) > 0}
+
+def settings():
+    s = dict(DEFAULTS)
+    got = C.read_json(SETTINGS, {})
+    if isinstance(got, dict):
+        s.update({k: v for k, v in got.items() if k in DEFAULTS})
+    s['roles'] = [r for r in s.get('roles') or [] if r in ROLES]
+    return s
+
+def state_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'roles.json')
+
+def pid_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), PID)
+
+def _md():
+    try:
+        from engine import council_arena_modal as MD
+    except ImportError:
+        import council_arena_modal as MD
+    return MD
+
+def _ru():
+    try:
+        from engine import council_runs as RU
+    except ImportError:
+        import council_runs as RU
+    return RU
+
+def _k():
+    try:
+        from engine import council_kick as K
+    except ImportError:
+        import council_kick as K
+    return K
+
+def say(line, issues_dir=C.ISSUES_DIR):
+    C.log(line, issues_dir)
+    return line
+
+def pids():
+    try:
+        try:
+            from engine.council_talk import PIDS
+        except ImportError:
+            from council_talk import PIDS
+        out = tuple(PIDS)
+    except Exception:
+        out = ('guard.pid', 'repeats.pid', 'intraday.pid', 'sp100.pid', 'talk.pid', 'modal.pid')
+    return out if PID in out else out + (PID,)
+
+def week_of(t):
+    d = t.astimezone(C.zone()).date()
+    return (d - datetime.timedelta(days=d.weekday())).isoformat()
+
+def week_index(week):
+    return max(0, (datetime.date.fromisoformat(week) - datetime.date.fromisoformat(FROM)).days // 7)
+
+def issue_run(issues_dir=C.ISSUES_DIR, now=None, s=None):
+    s = s or settings()
+    kinds = '|'.join(re.escape(k) for k in s['kinds'])
+    try:
+        names = sorted(x for x in os.listdir(C.root(issues_dir)) if re.match(rf'^\d{{4}}-\d{{2}}-\d{{2}}-({kinds})$', x))
+    except OSError:
+        return None
+    t = (now or C.now_utc()).timestamp()
+    for rid in reversed(names):
+        if rid[:10] < FROM:
+            return None
+        iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+        seal = iss.get('seal') if isinstance(iss.get('seal'), dict) else {}
+        if not iss.get('answers') or not seal:
+            continue
+        at = C._ts(seal.get('at')) or 0
+        return rid if at and t - at <= float(s['max_age_h']) * 3600 else None
+    return None
+
+def blocked(t, s=None):
+    s = s or settings()
+    hm = f'{t.hour:02d}:{t.minute:02d}'
+    return any(t.isoweekday() in days and lo <= hm < hi for days, lo, hi in s.get('blocked') or [])
+
+def own_pid_free(alive=None):
+    base = alive or _k().alive
+    return lambda p: bool(base(p)) and int((C.read_json(p, {}) or {}).get('pid') or 0) != os.getpid()
+
+def busy(issues_dir, alive):
+    try:
+        runs = sorted(x for x in os.listdir(C.root(issues_dir)) if x[:4].isdigit())[-6:]
+    except OSError:
+        runs = []
+    for r in runs:
+        if alive(os.path.join(C.run_dir(r, issues_dir), 'run.pid')):
+            return f'идёт выпуск {r}'
+    for f in pids():
+        if alive(os.path.join(C.root(issues_dir), f)):
+            return f'жив {f}'
+    return ''
+
+def _week_state(issues_dir, week):
+    return ((C.read_json(state_path(issues_dir), {}) or {}).get('weeks') or {}).get(week) or {}
+
+def _save_week(issues_dir, week, w, nxt=None):
+    st = C.read_json(state_path(issues_dir), {}) or {}
+    st.setdefault('weeks', {})[week] = w
+    st['latest'] = week
+    if nxt:
+        st['next_start'] = nxt
+    C.write_json(state_path(issues_dir), st)
+
+def due(now=None, issues_dir=C.ISSUES_DIR, alive=None, due_run=None):
+    return _due(now, issues_dir, alive, due_run)[0]
+
+def _due(now, issues_dir, alive, due_run):
+    s = settings()
+    if not s.get('enabled'):
+        return None, 'выключено в council-roles.json'
+    if not AR.A():
+        return None, 'нет лиги'
+    t = (now or C.now_utc()).astimezone(C.zone())
+    lo, hi = s['start_minutes']
+    if not lo <= t.minute <= hi:
+        return None, f'минута :{t.minute:02d} вне :{lo}–:{hi}'
+    if blocked(t, s):
+        return None, 'утро выпуска / радар'
+    wk = week_of(t)
+    if wk < FROM:
+        return None, 'до первой недели'
+    w = _week_state(issues_dir, wk)
+    if w.get('done'):
+        return None, f'неделя {wk} сделана'
+    if time.time() - float(w.get('at') or 0) < s['every_s']:
+        return None, f'неделя {wk}: рано после прошлого раунда'
+    rid = issue_run(issues_dir, now, s)
+    if not rid:
+        return None, 'нет свежего готового выпуска'
+    why = busy(issues_dir, alive or _k().alive)
+    if why:
+        return None, why
+    if (due_run or _k().due_run)(now, issues_dir):
+        return None, 'выпуск по расписанию'
+    return (wk, rid, len(w.get('rounds') or []) + 1), ''
+
+def secs_left(t, s=None):
+    s = s or settings()
+    end = t.replace(minute=s['hard_end_minute'], second=0, microsecond=0)
+    return int(max(0, (end - t).total_seconds()))
+
+def plan_of(dcfg=None):
+    try:
+        return _ru().roster(dcfg if dcfg is not None else C.dl().load_config())
+    except Exception:
+        return {}
+
+def rotation(plan, s=None):
+    s = s or settings()
+    try:
+        try:
+            from engine.council_talk import rotation as rot
+        except ImportError:
+            from council_talk import rotation as rot
+        out = rot(plan)
+    except Exception:
+        out = [x for side in ('US', 'CN') for x in (plan.get(side) or [])]
+    return [x for x in out if not s.get('seats') or x in s['seats']]
+
+def week_order(week, plan, s=None, start=None):
+    s = s or settings()
+    rot = rotation(plan, s)
+    if not rot:
+        return []
+    i = rot.index(start) if start in rot else (week_index(week) * int(s['seats_max'])) % len(rot)
+    return rot[i:] + rot[:i]
+
+def next_start(order, taken, passed):
+    if not order:
+        return None
+    first = next((x for x in order if x in (passed or {})), None)
+    if first:
+        return first
+    idx = [order.index(t) for t in taken or () if t in order]
+    return order[(max(idx) + 1) % len(order)] if idx else order[0]
+
+def pointer(issues_dir=C.ISSUES_DIR):
+    return (C.read_json(state_path(issues_dir), {}) or {}).get('next_start')
+
+def last_role_at(book, seat, role):
+    return max([C._ts(r.get('at')) or 0 for r in book if r.get('kind') == KIND and r.get('seat') == seat and r.get('role') == role
+                and r.get('route_ok') and (r.get('portfolio') or {}).get('ok')] or [0])
+
+def roles_due(book, seat, now, s=None):
+    s = s or settings()
+    t = (now or C.now_utc()).timestamp()
+    cad = dict(DEFAULTS['cadence_days'], **(s.get('cadence_days') or {}))
+    out = []
+    for role in s['roles']:
+        last = last_role_at(book, seat, role)
+        if role in cad and last and t - last < float(cad[role]) * 86400 - 3600:
+            continue
+        out.append(role)
+    return out
+
+def eligible(seat, rid, issues_dir, book, lim, now=None, scfg=None):
+    MD = _md()
+    iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+    if seat not in (iss.get('answers') or {}):
+        return None, 'did not answer the issue'
+    ln = MD.answer_line(book, rid, seat)
+    if not ln or not (ln.get('portfolio') or {}).get('ok'):
+        return None, 'no accepted decision in the issue'
+    route = MD.first_route(rid, seat, issues_dir)
+    if not MD.has_route(seat, route, scfg):
+        return None, f'no {route} way'
+    try:
+        try:
+            from engine import council_arena_cb as CB
+        except ImportError:
+            import council_arena_cb as CB
+        q = CB.quota_skip(seat, rid, issues_dir, now)
+    except Exception:
+        q = ''
+    if q and not (q == 'на лимите в выпуске' and route == 'web'):
+        return None, q
+    way = route if route in (lim.get(seat) or {}) else '?' if '?' in (lim.get(seat) or {}) else None
+    if way:
+        return None, f'limit ({way}): {lim[seat][way]}'
+    why = MD.saved_question(rid, seat, issues_dir, book)[3]
+    if why:
+        return None, why
+    return route, ''
+
+def pick_week(week, rid, plan, issues_dir=C.ISSUES_DIR, s=None, now=None):
+    s = s or settings()
+    book = C.read_jsonl(C.book_path(issues_dir))
+    lim = _md().route_limits(issues_dir, rid, None, book)
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    out, passed = [], {}
+    for x in week_order(week, plan, s, pointer(issues_dir)):
+        if len(out) >= int(s['seats_max']):
+            break
+        _, why = eligible(x, rid, issues_dir, book, lim, now, scfg)
+        if why:
+            passed[x] = why
+        else:
+            out.append(x)
+    return out, passed
+
+def next_role(w, seat, book, s=None):
+    s = s or settings()
+    done = {r.get('role') for r in book if r.get('kind') == KIND and r.get('week') == w.get('week') and r.get('seat') == seat
+            and r.get('route_ok') and (r.get('portfolio') or {}).get('ok')}
+    tried = {}
+    for rd in w.get('rounds') or []:
+        for a in rd.get('asked') or []:
+            if a.get('seat') == seat:
+                tried[a.get('role')] = tried.get(a.get('role'), 0) + 1
+    for role in (w.get('due') or {}).get(seat) or []:
+        if role not in done and tried.get(role, 0) < int(s['tries']):
+            return role
+    return None
+
+CUT_RE = re.compile(r'не успел|timeout|timed out', re.I)
+
+def ask_round(week, rid, k, asks, D, brain_of, web, folder, issues_dir=C.ISSUES_DIR, secs=900, ask_all=None, labels=None):
+    MD, RU = _md(), _ru()
+    sub = os.path.join(folder, 'roles', f'{week}-k{k}')
+    os.makedirs(sub, exist_ok=True)
+    book = C.read_jsonl(C.book_path(issues_dir))
+    iss = C.read_json(os.path.join(folder, 'issue.json'), {}) or {}
+    roster = iss.get('roster') or {}
+    qs, base_sha, owns, miss0, srcs, sent_sha, held = {}, {}, {}, {}, {}, {}, {}
+    for x in asks:
+        seat = x['seat']
+        srcs[seat] = {}
+        text, base_sha[seat], owns[seat], why0 = MD.saved_question(rid, seat, issues_dir, book, srcs[seat])
+        if why0:
+            miss0[seat] = why0
+            continue
+        q_ = role_ask(text, x['role'])
+        if q_ is None:
+            miss0[seat] = 'no last line to put the role before'
+            continue
+        qs[seat] = q_
+        held[seat] = shown_weights(text)
+        sent_sha[seat] = hashlib.sha256(qs[seat].encode('utf-8')).hexdigest()
+        with open(os.path.join(sub, f'ask-{seat}-{x["role"]}-{sent_sha[seat][:12]}.md'), 'w', encoding='utf-8') as f:
+            f.write(qs[seat])
+    asks = [x for x in asks if x['seat'] not in miss0]
+    if not asks:
+        C.write_json(os.path.join(sub, 'misses.json'), {x: {'why': w, 'at': C.iso(C.now_utc())} for x, w in miss0.items()})
+        return [], miss0
+    route = {x['seat']: x['route'] for x in asks}
+    role = {x['seat']: x['role'] for x in asks}
+    used_web = set()
+
+    def web2(seat, text, name, folder_, secs_, required):
+        if route.get(seat) != 'web':
+            return None, 'роль — тем же путём, что выпуск: только командная строка'
+        if web is None:
+            return None, 'нет браузера'
+        d_, w_ = web(seat, text, name, folder_, secs_, required)
+        if d_:
+            used_web.add(seat)
+        return d_, w_
+    part = {side: [x for x in (roster.get(side) or []) if x in route] for side in ('US', 'CN')}
+    part['US'] += [x for x in route if not any(x in v for v in part.values())]
+    cli = D.ratings.CLI
+    saved = dict(cli)
+    for x, r in route.items():
+        if r == 'cli':
+            cli[x] = dict(D.ratings.SEATS).get(x)
+        else:
+            cli.pop(x, None)
+    cli_at_ask = {x for x in route if x in cli}
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    t_ask = C.iso(C.now_utc())
+    try:
+        got, why = (ask_all or D.ratings._all_ten)(brain_of(D, secs), 'council-role', lambda seat: qs[seat], sub, secs, ('portfolio',), part, web2)
+    finally:
+        cli.clear()
+        cli.update(saved)
+    out = []
+    for seat, data in (got or {}).items():
+        if seat not in route or not isinstance(data, dict):
+            continue
+        pf = AR.clean_portfolio(data['portfolio']) if isinstance(data.get('portfolio'), dict) else AR.FEED.bad_shape(data, 'portfolio')
+        if not pf:
+            continue
+        pf['rules'] = AR.RULES
+        C.write_json(os.path.join(sub, f'answer-{seat}.json'), data)
+        via = 'web' if seat in used_web else 'cli' if seat in cli_at_ask else 'unknown'
+        sm_ = RU.seat_meta(D, scfg, seat, labels or {}, via == 'web', folder=sub)
+        want_mode, mm_ = sm_.get('mode'), None
+        if via == 'web':
+            sm_['mode'] = RU.receipt_mode(sub, seat, sm_.get('mode'))
+            mm_ = RU.max_missed(want_mode, sm_['mode'])
+            if mm_:
+                C.log(f'{rid}: {seat}: максимум не встал — нужен {mm_["want"]}, на сайте {mm_["got"]} (внутри; в книге не пишем)', issues_dir)
+            sm_['model'] = RU.receipt_model(sub, seat) or sm_.get('model')
+        ln = MD.answer_line(book, rid, seat) or {}
+        ans_ = (((C.read_json(os.path.join(sub, 'progress.json'), {}) or {}).get('seats') or {}).get(seat) or {}).get('at')
+        D.seals.append(C.book_path(issues_dir), {
+            'kind': KIND, 'week': week, 'issue_run': rid, 'k': k, 'seat': seat, 'role': role[seat],
+            'role_kind': 'character' if role[seat] in CHARACTERS else 'risk_mode', 'at': C.iso(C.now_utc()), 'rules': RULES,
+            'portfolio': pf, 'side': next((x for x, v in part.items() if seat in v and x in (roster or {})), None),
+            'route': {'wanted': route[seat], 'got': via}, 'route_ok': via == route[seat],
+            'model': sm_.get('model'), 'mode': sm_.get('mode'),
+            'mode_from': 'receipt',
+            'first': {'n': ln.get('n'), 'at': ln.get('at'), 'model': ln.get('model'), 'mode': ln.get('mode'), 'route': route[seat]},
+            'ask_source': srcs.get(seat) or {}, 'ask_sha256': base_sha.get(seat), 'own_sha256': owns.get(seat),
+            'role_sha256': role_sha(role[seat]), 'sent_sha256': sent_sha.get(seat),
+            'hold_weights': held.get(seat), 'hold_from': 'question' if held.get(seat) is not None else 'own account at the open',
+            **({'answered_at': ans_} if ans_ and str(ans_) >= t_ask else {})},
+            same=lambda r, s_=seat: r.get('kind') == KIND and r.get('week') == week and r.get('issue_run') == rid and r.get('k') == k
+            and r.get('seat') == s_,
+            name='daily/council/book.jsonl')
+        out.append(seat)
+    miss = {**miss0, **{x: str((why or {}).get(x) or 'no_answer')[:200] for x in route if x not in out}}
+    C.write_json(os.path.join(sub, 'misses.json'), {x: dict({'why': w, 'at': t_ask, 'secs': secs, 'way': route.get(x), 'role': role.get(x)},
+                                                           **({'cut': True} if CUT_RE.search(w) else {})) for x, w in miss.items()})
+    C.write_json(os.path.join(sub, 'route.json'), {'wanted': route, 'roles': role, 'cli_at_ask': sorted(cli_at_ask),
+                                                   'web_answered': sorted(used_web), 'at': t_ask})
+    return out, miss
+
+def live_ask(week, rid, k, asks, secs, issues_dir=C.ISSUES_DIR):
+    RU = _ru()
+    try:
+        from engine import modes
+    except ImportError:
+        import modes
+    D = C.dl()
+    dcfg = D.load_config()
+    scfg = C.read_json(os.path.join(RU.ENGINE_DIR, 'seats.json'), {}) or {}
+    folder = C.run_dir(rid, issues_dir)
+    sub = os.path.join(folder, 'roles')
+    os.makedirs(sub, exist_ok=True)
+    with modes.market_max(rid, scfg, issues_dir, sub, D) as mcfg:
+        _, labels = modes.overlay(scfg)
+        web = RU.web_asker(D, dcfg, mcfg, sub, {'lock': threading.Lock()})
+        try:
+            return ask_round(week, rid, k, asks, D, RU.MaxBrain, web, folder, issues_dir, secs, labels=labels)
+        finally:
+            try:
+                D.pool.release()
+            except Exception:
+                pass
+
+def run(issues_dir=C.ISSUES_DIR, now=None, ask=None, alive=None, due_run=None, plan=None):
+    now = now or C.now_utc()
+    s = settings()
+    d, why = _due(now, issues_dir, own_pid_free(alive), due_run)
+    if not d:
+        return say('роли: не сейчас — ' + why, issues_dir)
+    week, rid, k = d
+    secs = secs_left(now.astimezone(C.zone()), s)
+    if secs < s['min_secs']:
+        return say(f'роли: до конца окна {secs} с — рано', issues_dir)
+    book = C.read_jsonl(C.book_path(issues_dir))
+    w = _week_state(issues_dir, week) or {'week': week, 'rules': RULES, 'started_at': C.iso(now), 'rounds': []}
+    w['week'] = week
+    if not w.get('seats'):
+        seats, passed = pick_week(week, rid, plan if plan is not None else plan_of(), issues_dir, s, now)
+        for x, y in passed.items():
+            say(f'роли {week}: пропуск {x} — {y}', issues_dir)
+        w.update(seats=seats, passed=passed, due={x: roles_due(book, x, now, s) for x in seats}, issue_at_pick=rid)
+        order_ = week_order(week, plan if plan is not None else plan_of(), s, pointer(issues_dir))
+        w['start'] = order_[0] if order_ else None
+        nxt = next_start(order_, seats, passed)
+    else:
+        nxt = None
+    w['at'] = time.time()
+    _save_week(issues_dir, week, w, nxt)
+    if not w['seats']:
+        return say(f'роли {week}: некого спрашивать; пропущены: ' + json.dumps(w.get('passed') or {}, ensure_ascii=False), issues_dir)
+    lim = _md().route_limits(issues_dir, rid, None, book)
+    scfg = C.read_json(os.path.join(C.ENGINE_DIR, 'seats.json'), {}) or {}
+    asks, skipped, left = [], {}, 0
+    for x in w['seats']:
+        role = next_role(w, x, book, s)
+        if not role:
+            continue
+        left += 1
+        route, y = eligible(x, rid, issues_dir, book, lim, now, scfg)
+        if y:
+            skipped[x] = y
+            say(f'роли {week} #{k}: пропуск {x} — {y}', issues_dir)
+            continue
+        asks.append({'seat': x, 'role': role, 'route': route})
+    if not left:
+        w['done'] = True
+        _save_week(issues_dir, week, w)
+        return say(f'роли {week}: сделано', issues_dir)
+    if not asks:
+        w.setdefault('rounds', []).append({'k': k, 'issue_run': rid, 'at': C.iso(now), 'asked': [], 'answered': [], 'skipped': skipped})
+        w['done'] = len(w['rounds']) >= len(s['roles']) * int(s['tries']) + 2
+        _save_week(issues_dir, week, w)
+        return say(f'роли {week} #{k}: некого спрашивать сейчас; ' + json.dumps(skipped, ensure_ascii=False), issues_dir)
+    try:
+        answered, miss = (ask or live_ask)(week, rid, k, asks, secs, issues_dir)
+    except Exception as e:
+        answered, miss = [], {'_': f'{type(e).__name__}: {e}'}
+    w = _week_state(issues_dir, week) or w
+    w.setdefault('rounds', []).append({'k': k, 'issue_run': rid, 'at': C.iso(now), 'asked': [dict(x) for x in asks], 'answered': answered,
+                                       'missed': miss, 'skipped': skipped, 'secs': secs,
+                                       'cut': sorted(x for x, y in miss.items() if CUT_RE.search(str(y)))})
+    book = C.read_jsonl(C.book_path(issues_dir))
+    w['done'] = all(next_role(w, x, book, s) is None for x in w['seats']) or len(w['rounds']) >= len(s['roles']) * int(s['tries']) + 2
+    w['at'] = time.time()
+    _save_week(issues_dir, week, w)
+    return say(f'роли {week} #{k} ({rid}): спросили {[x["seat"] + ":" + x["role"] for x in asks]}, ответили {answered}'
+               + (f'; нет: {miss}' if miss else ''), issues_dir)
+
+def account(seat, role):
+    return f'{PREFIX}{seat}:{role}'
+
+def _weights(pf, held, codes):
+    if pf.get('hold'):
+        return {k: float(v) for k, v in (held or {}).items() if k in codes and v}
+    return {k: float(v) for k, v in (pf.get('weights') or {}).items() if k in codes}
+
+def _counted(r):
+    return r.get('kind') == KIND and r.get('route_ok') and (r.get('portfolio') or {}).get('ok') and r.get('role') in ROLES
+
+def shadow_targets(sd, prev, books, issues_dir=C.ISSUES_DIR, book=None):
+    z = C.zone()
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=z).timestamp())
+    lo = int(datetime.datetime(prev.year, prev.month, prev.day, 9, 30, tzinfo=z).timestamp()) if prev else 0
+    book = C.read_jsonl(C.book_path(issues_dir)) if book is None else book
+    codes = set((AR.A().get('instruments') or {}))
+    last = {}
+    for r in book:
+        if _counted(r) and lo < (C._ts(r.get('at')) or 0) <= t_open:
+            key = account(r['seat'], r['role'])
+            if key not in last or (r.get('at') or '') >= (last[key].get('at') or ''):
+                last[key] = r
+    out = {}
+    for key, r in last.items():
+        held = r.get('hold_weights')
+        if not isinstance(held, dict):
+            held = ((books or {}).get(r['seat']) or {}).get('now_w') or {}
+        out[key] = _weights(r['portfolio'], held, codes)
+    for key in books or {}:
+        if key.startswith(PREFIX) and key not in out:
+            out[key] = None
+    return out
+
+def _open_ts(sd):
+    d = datetime.date.fromisoformat(sd)
+    return int(datetime.datetime(d.year, d.month, d.day, 9, 30, tzinfo=C.zone()).timestamp())
+
+def _first_open_after(at, sessions):
+    t = C._ts(at) or 0
+    for sd in sessions:
+        if _open_ts(sd) >= t:
+            return sd
+    return None
+
+def ret_since(b, d0, start=100000.0):
+    h = b.get('history') or []
+    if not h or not d0:
+        return None
+    before = [x for x in h if x[0] < d0]
+    if before:
+        base = float(before[-1][1])
+    elif (b.get('start') or '') >= d0:
+        base = float(start)
+    else:
+        return None
+    return round(100 * (float(h[-1][1]) / base - 1), 3) if base else None
+
+def line_rows(book, st):
+    codes = set((AR.A().get('instruments') or {}))
+    by_n = {r.get('n'): r for r in book if r.get('kind') == 'answer' and r.get('n') is not None}
+    sessions = st.get('sessions') or []
+    MD = _md()
+    rows = [r for r in book if r.get('kind') == KIND]
+    trade = {}
+    for r in rows:
+        if _counted(r):
+            sess = _first_open_after(r.get('at'), sessions)
+            key = (account(r['seat'], r['role']), sess)
+            if sess and (key not in trade or (r.get('at') or '') >= (trade[key].get('at') or '')):
+                trade[key] = r
+    out = []
+    for r in sorted(rows, key=lambda r: (r.get('at') or '', r.get('seat') or '', r.get('role') or '')):
+        pf = r.get('portfolio') or {}
+        a1 = by_n.get((r.get('first') or {}).get('n')) or MD.answer_line(book, r.get('issue_run'), r.get('seat')) or {}
+        p1 = a1.get('portfolio') or {}
+        hw = r.get('hold_weights') if isinstance(r.get('hold_weights'), dict) else None
+        w = _weights(pf, hw or {}, codes)
+        w1 = _weights(p1, {}, codes)
+        hold, h1 = bool(pf.get('hold')) and hw is None, bool(p1.get('hold'))
+        ok = bool(_counted(r))
+        sess = _first_open_after(r.get('at'), sessions) if ok else None
+        superseded = bool(ok and sess and trade.get((account(r['seat'], r['role']), sess)) is not r)
+        out.append({'week': r.get('week'), 'issue_run': r.get('issue_run'), 'k': r.get('k'), 'seat': r.get('seat'), 'role': r.get('role'),
+                    'role_kind': r.get('role_kind'), 'at': r.get('at'), 'route': r.get('route'), 'model': r.get('model'), 'mode': r.get('mode'),
+                    'counted': ok and not superseded, 'superseded': superseded, 'session': None if superseded else sess,
+                    'why_not': None if ok else ('the way was not the one asked' if not r.get('route_ok') else 'a portfolio refused by the rules'),
+                    'why': list(pf.get('why') or []), 'hold': bool(pf.get('hold')), 'role_sha256': r.get('role_sha256'),
+                    'hold_from': r.get('hold_from') if pf.get('hold') else None,
+                    'weights_pp': None if hold else {c: round(100 * v, 2) for c, v in sorted(w.items())},
+                    'cash_pp': None if hold else round(100 * (1 - sum(w.values())), 2),
+                    'max_weight_pp': None if hold or not w else round(100 * max(w.values()), 2),
+                    'markets': None if hold else len(w), 'btc_pp': None if hold else round(100 * w.get('BTC', 0.0), 2),
+                    'distance_from_own': (0.0 if hold and h1 else None if hold or h1 else MD.distance(w, w1)) if pf.get('ok') and p1.get('ok') else None})
+    return out
+
+def _mean(xs, n=3):
+    xs = [x for x in xs if x is not None]
+    return round(sum(xs) / len(xs), n) if xs else None
+
+def account_rows(st, start):
+    books = st.get('books') or {}
+    out = []
+    for key in sorted(k for k in books if k.startswith(PREFIX)):
+        seat, _, role = key[len(PREFIX):].partition(':')
+        b = books[key]
+        d0 = b.get('start')
+        own = books.get(seat) or {}
+        van = books.get(account(seat, 'vanilla')) or {}
+        r_role = ret_since(b, d0, start)
+        r_own = ret_since(own, d0, start)
+        dv = max(d0 or '', van.get('start') or '') or None
+        r_van, r_role_v = (ret_since(van, dv, start), ret_since(b, dv, start)) if van and role != 'vanilla' else (None, None)
+        out.append({'account': key, 'seat': seat, 'role': role, 'name': (st.get('names') or {}).get(seat) or seat, 'start': d0,
+                    'value': round(float(b.get('value') or 0), 2), 'sessions': len(b.get('history') or []),
+                    'weights_pp': {c: round(100 * v, 2) for c, v in (b.get('weights') or {}).items()},
+                    'return_pct': r_role, 'own_return_pct': r_own,
+                    'role_minus_own_pp': round(r_role - r_own, 3) if r_role is not None and r_own is not None else None,
+                    'role_minus_vanilla_pp': round(r_role_v - r_van, 3) if r_role_v is not None and r_van is not None else None,
+                    'vanilla_since': dv if van and role != 'vanilla' else None,
+                    'history': [[x[0], round(x[1], 2)] for x in (b.get('history') or [])]})
+    return out
+
+def build(issues_dir=C.ISSUES_DIR):
+    s = settings()
+    book = C.read_jsonl(C.book_path(issues_dir))
+    st = C.read_json(AR.arena_path(issues_dir), {}) or {}
+    start = float(AR.A().get('start_usd', 100000))
+    lines = line_rows(book, st)
+    accounts = account_rows(st, start)
+    by_role = []
+    for role in ROLES:
+        ls = [x for x in lines if x['role'] == role and x['counted']]
+        ac = [x for x in accounts if x['role'] == role]
+        by_role.append({'role': role, 'name': NAMES[role], 'kind': 'character' if role in CHARACTERS else 'risk_mode', 'lines': len(ls),
+                        'models': len({x['seat'] for x in ls}), 'role_sha256': role_sha(role),
+                        'mean_cash_pp': _mean([x['cash_pp'] for x in ls], 2), 'mean_max_weight_pp': _mean([x['max_weight_pp'] for x in ls], 2),
+                        'mean_btc_pp': _mean([x['btc_pp'] for x in ls], 2), 'mean_markets': _mean([x['markets'] for x in ls], 2),
+                        'hold_share': round(sum(1 for x in ls if x['hold']) / len(ls), 3) if ls else None,
+                        'mean_distance_from_own': _mean([x['distance_from_own'] for x in ls], 4),
+                        'mean_role_minus_vanilla_pp': _mean([x['role_minus_vanilla_pp'] for x in ac]),
+                        'mean_role_minus_own_pp': _mean([x['role_minus_own_pp'] for x in ac]),
+                        'vanilla_distance_from_own': _mean([x['distance_from_own'] for x in lines if x['role'] == 'vanilla' and x['counted']], 4)})
+    st_r = C.read_json(state_path(issues_dir), {}) or {}
+    weeks = [{'week': wk, 'seats': w.get('seats') or [], 'passed': w.get('passed') or {}, 'due': w.get('due') or {},
+              'rounds': w.get('rounds') or [], 'done': bool(w.get('done'))} for wk, w in sorted((st_r.get('weeks') or {}).items())]
+    return {'version': 1, 'kind': 'arena-roles', 'rules': RULES, 'from': FROM, 'enabled': bool(s.get('enabled')),
+            'question': 'does a role instruction (five characters, three risk modes) added to the same portfolio question change what a model '
+                        'decides — and what it earns — against its Vanilla (the main measure) and against its own account (the second)?',
+            'main_measure': 'role_minus_vanilla_pp',
+            'roles': [{'role': r, 'name': NAMES[r], 'kind': 'character' if r in CHARACTERS else 'risk_mode', 'note': role_note(r),
+                       'role_sha256': role_sha(r), 'horizon': HORIZON.get(r) or 'until the seat\'s next turn in this role, at least a week',
+                       'every_days': (dict(DEFAULTS['cadence_days'], **(s.get('cadence_days') or {}))).get(r)} for r in ROLES],
+            'plan': {'seats_max': s['seats_max'], 'seats': list(s.get('seats') or []) or 'the roster', 'roles': list(s['roles']),
+                     'when': 'once a week (the ET week from Monday): 2–3 seats in turn; one round = each seat its next role; rounds start in '
+                             'minutes :11–:25 of an hour and end by :40', 'not_a_decision': True,
+                     'aggressive_conservative': 'aggressive = YOLO, conservative = Steady Eddie (one instruction, one account)',
+                     'way': 'the way the seat answered the issue (website or command line), held: the role is the only difference'},
+            'formulas': {'account': '_role:<model>:<role>: trades the role\'s answer at the first open after its line; between its lines it holds; '
+                                    'fresh $100,000 on its first day; a «hold» = the weights of the model\'s own account AS THE QUESTION SHOWED '
+                                    'THEM (`hold_weights` in the line; a line without them — the own account at the open)',
+                         'role_minus_vanilla_pp': 'THE MAIN MEASURE: the role account\'s return minus the model\'s Vanilla account\'s (the same '
+                                                  'short question with no persona, the same form of answer, the same opens) over the same sessions, '
+                                                  'from the later start of the two, p.p.',
+                         'role_minus_own_pp': 'the second measure — includes another form of answer and another open: the role account\'s return '
+                                              'minus the model\'s own account\'s over the same sessions (from the close before the role account\'s '
+                                              'first session), p.p.; the own account answers the full question (forecasts too) and trades at its own open',
+                         'vanilla_distance_from_own': 'the noise floor of distance_from_own: how far the same question in the short form (Vanilla) '
+                                                      'already is from the model\'s own decision',
+                         'distance_from_own': 'half the sum of |Δweight| with the cash between the role answer and the model\'s own decision '
+                                              'in the same issue: 0 = the same portfolio, 1 = nothing in common',
+                         'superseded': 'two lines of one account before one open: only the later trades'},
+            'lines': lines, 'accounts': accounts, 'by_role': by_role, 'weeks': weeks,
+            'summary': {'lines': len(lines), 'counted': sum(1 for x in lines if x['counted']), 'accounts': len(accounts),
+                        'models': len({x['seat'] for x in lines})}}
+
+def write(site_dir, issues_dir=C.ISSUES_DIR):
+    try:
+        from engine import council_public as PUB
+    except ImportError:
+        import council_public as PUB
+    p = os.path.join(site_dir, 'api', 'v1', FILE)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(PUB.scrub(build(issues_dir)), f, ensure_ascii=False, indent=1, sort_keys=True, allow_nan=False)
+    os.replace(tmp, p)
+    return p
+
+def protocol_block():
+    s = settings()
+    return {'version': RULES, 'from': FROM,
+            'history': [{'version': RULES, 'from': FROM, 'what': 'the league of characters and risk modes: one system of 8 role instructions '
+                         '(Vanilla, Steady Eddie = conservative, YOLO = aggressive, Contrarian, Crypto Chad; Tactical, Balanced, Conviction) '
+                         'added to the same portfolio question of an issue for 2–3 models a week in turn; the answers sealed as '
+                         '`portfolio_role`, never decisions of the league; one shadow account per model and role (_role:<model>:<role>); '
+                         'the numbers in api/v1/arena-roles.json'}],
+            'roles': {r: {'name': NAMES[r], 'sha256': role_sha(r)} for r in ROLES}, 'seats_max': s['seats_max'],
+            'switch': 'engine/council-roles.json (`enabled`)',
+            'cadence': 'the characters and Tactical at each turn of the seat (at least a week apart); Balanced once in '
+                       f'{dict(DEFAULTS["cadence_days"], **(s.get("cadence_days") or {}))["balanced"]} days, Conviction once in '
+                       f'{dict(DEFAULTS["cadence_days"], **(s.get("cadence_days") or {}))["conviction"]} days; between, the account holds',
+            'windows': 'a round starts in minutes :11–:25 of an hour and ends by :40; never in :41–:54 (the repeat ask) or :54–:10 (the publish); '
+                       'never on the issues\' mornings, beside a run or another asker of the same seats',
+            'limits': 'a seat with no accepted answer on its way, or whose '
+                      'main-league decision is refused (the guardian first), is passed over and keeps its positions',
+            'question': 'the copy of what was sent to the seat in the issue (its command line\'s task file, written before its answer; with none '
+                        '— ask.md and its own part, only when not rewritten after the answer), the role\'s note before its last line',
+            'book': 'kind `portfolio_role` {week, issue_run, k, seat, role, portfolio, route {wanted, got}, route_ok, model, mode, first {n}, '
+                    'ask_sha256, own_sha256, role_sha256, sent_sha256, hold_weights (the own account as the question showed it — what «hold» trades), '
+                    'hold_from}; no run_id',
+            'publish': 'a role line reaches the open files with the next build of the site (council_page → council_stats.write_satellites)',
+            'numbers': 'api/v1/' + FILE}

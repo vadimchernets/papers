@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+INVERSE = {'US10Y'}
+MIN_JUDGED = 5
+BAND = 5
+
+def words_deeds(was, now, shares, calls, acc=None, step=0.01):
+    acc = dict(acc or {'with': 0, 'against': 0, 'none': 0})
+    last = []
+
+    def side(k):
+        p = calls.get(k)
+        if not isinstance(p, (int, float)):
+            return 0
+        p = 100 - p if k in INVERSE else p
+        return 1 if p >= 50 + BAND else -1 if p <= 50 - BAND else 0
+    lean = lambda w: sum(x * side(k) for k, x in w.items())
+    for k in sorted(set(was) | set(now)):
+        d = now.get(k, 0) - was.get(k, 0)
+        if abs(d) < step - 1e-9:
+            continue
+        traded = now.get(k, 0) - shares.get(k, 0)
+        if not side(k) or traded * d <= 0:
+            v = 'none'
+        else:
+            v = 'with' if (side(k) > 0) == (d > 0) else 'against'
+            if v == 'against' and abs(now.get(k, 0)) < abs(was.get(k, 0)) and lean(now) >= lean(was) - 1e-9:
+                v = 'none'
+
+        acc[v] = acc.get(v, 0) + 1
+        last.append([k, round(100 * d, 1), v, calls.get(k)])
+    acc['last'] = last
+    if any(x[2] != 'none' for x in last):
+        acc['decisions'] = acc.get('decisions', 0) + 1
+    ag = [x for x in last if x[2] == 'against']
+    if ag:
+        acc['last_against'] = ag[-1]
+    return acc
+
+def trust(wd):
+    w, a = (wd or {}).get('with', 0), (wd or {}).get('against', 0)
+    return 1.0 if (wd or {}).get('decisions', 0) < MIN_JUDGED or not w + a else w / (w + a)
+
+def calls_of(ans):
+    return {c_: (h_.get('1w') or {}).get('prob_up') for c_, h_ in (ans.get('items') or {}).items()}
+
+def day_by(units0, last0, units1, ex, closes):
+    out = {}
+    for k in set(units0) | set(units1):
+        c = closes.get(k) or ex.get(k) or last0.get(k)
+        e = ex.get(k) or last0.get(k) or c
+        l0 = last0.get(k) or e
+        v = units0.get(k, 0) * (e - l0) + units1.get(k, 0) * (c - e) if c else 0.0
+        if abs(v) >= 0.5:
+            out[k] = round(v, 2)
+    return out

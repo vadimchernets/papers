@@ -1,0 +1,6 @@
+{"ts": "2026-08-03T12:45:20", "event": "model_started", "model": "gpt-oss:20b", "arm": "august-2026", "resumed_from": 0}
+{"ts": "2026-08-03T13:04:23", "event": "smoke_passed", "model": "gpt-oss:20b", "arm": "august-2026", "parsed": 10, "attempted": 10, "median_s": 101.5}
+{"ts": "2026-08-03T15:58:47", "event": "model_started", "model": "gpt-oss:20b", "arm": "august-2026", "resumed_from": 223}
+{"ts": "2026-08-06T01:21:44", "event": "topup_started", "model": "gpt-oss:20b", "arm": "august-2026", "channel": "ollama-local", "resumed_from": 251, "limit": 10}
+{"ts": "2026-08-06T01:26:19", "event": "topup_smoke", "model": "gpt-oss:20b", "arm": "august-2026", "channel": "ollama-local", "parsed": 10, "attempted": 10, "median_s": 29.9}
+{"ts": "2026-08-06T01:32:59", "event": "topup_started", "model": "gpt-oss:20b", "arm": "august-2026", "channel": "ollama-local", "resumed_from": 261, "limit": null}

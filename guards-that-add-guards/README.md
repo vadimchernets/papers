@@ -30,7 +30,7 @@ automated oversight; AI guardrails; AI agents; multi-agent systems; LLM-as-a-jud
 
 ## The data and the instrument
 
-The module, the case catalogue and the full archive of the 144-run test, including its preregistration, seeds, harness, analysis script and the event log of every run, are at [github.com/vadimchernets/papers/tree/main/ai-watchbird](https://github.com/vadimchernets/papers/tree/main/ai-watchbird) — concept DOI, always the latest version.
+The module, the case catalogue and the full archive of the 144-run test, including its preregistration, seeds, harness, analysis script and the event log of every run, are at [github.com/vadimchernets/ai-watchbird-sheckley](https://github.com/vadimchernets/ai-watchbird-sheckley) — concept DOI, always the latest version.
 
 ## Licence
 

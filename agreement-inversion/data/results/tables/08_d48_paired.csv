@@ -1,0 +1,17 @@
+set,A,B,n,only_A,only_B,p,difference,lo,hi
+fresh,gpt-6.1-sol,gpt-6-astra,100,0,0,1.0,0.0,,
+hard106,gpt-6.1-sol,gpt-6-astra,102,3,0,0.25,0.02941,,
+strat,gpt-6.1-sol,gpt-6-astra,289,7,1,0.07031,0.02076,,
+all,gpt-6.1-sol,gpt-6-astra,491,10,1,0.01172,0.01833,0.00611,0.03259
+fresh,gpt-6-sol,gpt-6-astra,100,1,2,1.0,-0.01,,
+hard106,gpt-6-sol,gpt-6-astra,103,7,1,0.07031,0.05825,,
+strat,gpt-6-sol,gpt-6-astra,284,13,2,0.00739,0.03873,,
+all,gpt-6-sol,gpt-6-astra,487,21,5,0.00249,0.03285,0.01232,0.05339
+fresh,gpt-6.1-sol,gpt-6-sol,100,2,1,1.0,0.01,,
+hard106,gpt-6.1-sol,gpt-6-sol,104,1,4,0.375,-0.02885,,
+strat,gpt-6.1-sol,gpt-6-sol,285,2,7,0.17969,-0.01754,,
+all,gpt-6.1-sol,gpt-6-sol,489,5,12,0.14346,-0.01431,-0.03067,0.00204
+fresh,claude-opus-5-5,claude-fable-5-1,100,3,8,0.22656,-0.05,,
+hard106,claude-opus-5-5,claude-fable-5-1,98,9,11,0.8238,-0.02041,,
+strat,claude-opus-5-5,claude-fable-5-1,283,17,25,0.27996,-0.02827,,
+all,claude-opus-5-5,claude-fable-5-1,481,29,44,0.10064,-0.03119,-0.06653,0.00208

@@ -1,0 +1,155 @@
+from __future__ import annotations
+
+import csv
+import datetime
+import hashlib
+import inspect
+import io
+import json
+import os
+
+try:
+    from engine import council as C
+except ImportError:
+    import council as C
+
+VERSIONS_FROM = '2026-10-22'
+RESOLVER_VERSION = 'r2'
+AGGREGATION_VERSION = 'a1'
+
+GUARDED = {
+    'resolver': (('council_score', 'counted_answers'), ('council_score', 'scored_cell'), ('council_score', 'gave_forecasts'),
+                 ('council_score', 'noise_of'), ('council_score', 'same_event_rule'), ('council_score', 'close_bar_rule'),
+                 ('council_score', 'end_bar_confirmed'), ('council_score', 'is_scored_now'), ('council_score', 'price_fixes'),
+                 ('council_score', 'score'), ('council_horizons', 'end_session'), ('council_horizons', 't_end'),
+                 ('council_horizons', 'event'), ('council_horizons', 'is_over'), ('council_horizons', 'score_h')),
+    'aggregation': (('council_answers', 'consensus'),),
+}
+
+PINS = {
+    'resolver': {'r1': '52efe8bbc43fe9f61a98d591c4efe365936c0fdff8f3d6b3ce55284608ad1c4c',
+                 'r2': 'dfffdbb20f777729df4411854cdf1c95498a2a0c5b4e50d35b2b2f65c7a81e44'},
+    'aggregation': {'a1': '9c7a26101bfcdf992fba878c4295c3fd93c3eba420c296ce356ba90ef3be128c'},
+}
+CURRENT = {'resolver': RESOLVER_VERSION, 'aggregation': AGGREGATION_VERSION}
+RULE = ('From 2026-10-22 every new score line of the book (score, score_view, score_h, score_h_view) and the corrections the score '
+        '(close_refresh) and a price_fix write carry `versions`; the corrections of an answer\'s cells or model carry none. The versions: '
+        'resolver (the rules from prices to outcome and Brier) and aggregation (the consensus), each a version name with the sha256 of '
+        'its code and pinned (true when that code is the one pinned to the version name); contract (the event contract the event_id is hashed under, ev1 + the first 16 hex of the schema\'s sha256); methodology '
+        '(the dated rules\' version m1, m2, m3 ...); models (seat: model · mode of the answer scored). A score line also names the answer '
+        'line it scored per seat (answer_refs: answer_n = its line number in the book, answer_sha256 = the seal of that line, items_sha256). '
+        'An answer line\'s first appearance on the public site is recorded once (disclosed.jsonl, disclosed_at), apart from the time it '
+        'was sealed; a season code and the author named later are two separate disclosures. Lines written before this date are not '
+        'rewritten and have none of these fields.')
+
+def _mod(name):
+    try:
+        return __import__('engine.' + name, fromlist=[name])
+    except ImportError:
+        return __import__(name)
+
+def code_sha(part):
+    h = hashlib.sha256()
+    for mod, fn in GUARDED[part]:
+        src = inspect.getsource(getattr(_mod(mod), fn))
+        h.update(f'{mod}.{fn}\n'.encode('utf-8'))
+        h.update(src.encode('utf-8'))
+    return h.hexdigest()
+
+_CONTRACT = []
+
+def contract_version():
+    if not _CONTRACT:
+        EV = _mod('council_event')
+        body = json.dumps(EV.SCHEMA, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+        _CONTRACT.append(EV.ID_PREFIX.rstrip('-') + '-' + hashlib.sha256(body).hexdigest()[:16])
+    return _CONTRACT[0]
+
+def applies(session):
+    return str(session or '')[:10] >= VERSIONS_FROM
+
+def _safe_sha(part):
+    try:
+        return code_sha(part)
+    except Exception:
+        return None
+
+def versions(session, models=None):
+    if not applies(session):
+        return {}
+    rs, ag = _safe_sha('resolver'), _safe_sha('aggregation')
+    out = {'resolver': RESOLVER_VERSION, 'resolver_sha256': rs, 'aggregation': AGGREGATION_VERSION, 'aggregation_sha256': ag,
+           'pinned': bool(rs and ag and rs == PINS['resolver'].get(RESOLVER_VERSION) and ag == PINS['aggregation'].get(AGGREGATION_VERSION))}
+    try:
+        out['contract'] = contract_version()
+        out['methodology'] = _mod('council_event').methodology_version(session)
+    except Exception:
+        pass
+    if models:
+        out['models'] = {k: models[k] for k in sorted(models)}
+    return out
+
+def answer_refs(run_id, counted, issues_dir=C.ISSUES_DIR, book=None):
+    want = {v.get('_n'): k for k, v in (counted or {}).items() if v.get('_n') is not None}
+    refs, models = {}, {}
+    if not want:
+        return refs, models
+    for r in (book if book is not None else C.read_jsonl(C.book_path(issues_dir))):
+        if r.get('kind') == 'answer' and r.get('run_id') == run_id and r.get('n') in want and want[r['n']] == r.get('seat'):
+            refs[r['seat']] = {'answer_n': r['n'], 'answer_sha256': r.get('seal'), **({'items_sha256': r['items_sha256']} if r.get('items_sha256') else {})}
+            models[r['seat']] = ' · '.join(str(x) for x in (r.get('model'), r.get('mode')) if x)
+    return refs, models
+
+def run_models(run_id, issues_dir=C.ISSUES_DIR):
+    out = {}
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'answer' and r.get('run_id') == run_id and r.get('seat'):
+            out[r['seat']] = ' · '.join(str(x) for x in (r.get('model'), r.get('mode')) if x)
+    return out
+
+DISCLOSED = 'disclosed.jsonl'
+
+def disclosed_path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), DISCLOSED)
+
+def disclosed(issues_dir=C.ISSUES_DIR):
+    out = {}
+    for r in C.read_jsonl(disclosed_path(issues_dir)):
+        if r.get('kind') == 'disclosed' and r.get('answer_n') is not None:
+            n = r['answer_n']
+            if n not in out or str(r.get('disclosed_at')) < out[n]:
+                out[n] = str(r.get('disclosed_at'))
+    return out
+
+def note_disclosed(published_csv, issues_dir=C.ISSUES_DIR, now=None, url=None):
+    if not published_csv:
+        return []
+    shown = {}
+    for row in csv.DictReader(io.StringIO(published_csv)):
+        try:
+            n = int(row.get('line') or '')
+        except ValueError:
+            continue
+        if str(row.get('session') or '')[:10] < VERSIONS_FROM:
+            continue
+        shown.setdefault((n, row.get('seat') or ''), row)
+    if not shown:
+        return []
+    have = {(r.get('answer_n'), r.get('shown_as')) for r in C.read_jsonl(disclosed_path(issues_dir)) if r.get('kind') == 'disclosed'}
+    todo = [k for k in sorted(shown) if k not in have]
+    if not todo:
+        return []
+    book = {r.get('n'): r for r in C.read_jsonl(C.book_path(issues_dir)) if r.get('kind') == 'answer'}
+    at = now or C.now_utc()
+    out = []
+    for n, as_ in todo:
+        a = book.get(n) or {}
+        sealed = max((C._ts(x) or 0) for x in (a.get('at'), a.get('booked_at')))
+        t = max(at.timestamp(), sealed or 0)
+        rec = {'kind': 'disclosed', 'answer_n': n, 'answer_sha256': a.get('seal'), 'run_id': shown[(n, as_)].get('run_id'),
+               'shown_as': as_, 'disclosed_at': C.iso(datetime.datetime.fromtimestamp(t, datetime.timezone.utc)),
+               'sealed_at': C.iso(datetime.datetime.fromtimestamp(sealed, datetime.timezone.utc)) if sealed else None,
+               'where': url or 'api/v1/council-forecasts.csv'}
+        same = (lambda n_, s_: (lambda r: r.get('kind') == 'disclosed' and r.get('answer_n') == n_ and r.get('shown_as') == s_))(n, as_)
+        out.append(C.dl().seals.append(disclosed_path(issues_dir), rec, same=same, name='daily/council/' + DISCLOSED))
+    return out

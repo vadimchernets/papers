@@ -1,0 +1,433 @@
+from __future__ import annotations
+
+import datetime
+import fcntl
+import json
+import math
+import os
+
+try:
+    from engine import council as C
+    from engine import council_arena as AR
+    from engine import council_arena_words as W
+except ImportError:
+    import council as C
+    import council_arena as AR
+    import council_arena_words as W
+
+RULES = 'pro-1'
+CAP, GROSS_MIN, GROSS_MAX, MIN_W = 0.30, 1.00, 2.00, 0.05
+BORROW = 0.01
+SPREAD = 0.01
+MAINT, INITIAL = 0.25, 0.50
+
+def path(issues_dir=C.ISSUES_DIR):
+    return os.path.join(C.root(issues_dir), 'arena-pro.json')
+
+def codes():
+    a = AR.A()
+    return {**(a.get('instruments') or {}), **(a.get('retired') or {})}
+
+def clean_pro(raw):
+    if not isinstance(raw, dict):
+        return None
+    words = {k: str(raw.get(k) or '')[:300] or None for k in ('why', 'risk', 'revise_if')}
+    base = {'why_text': words['why'], 'risk': words['risk'], 'revise_if': words['revise_if'], 'rules': RULES}
+    if raw.get('hold') is True or str(raw.get('hold')).strip().lower() == 'true':
+        return {'weights': {}, 'ok': True, 'why': [], 'hold': True, 'given': {'hold': True}, **base}
+    why, w = [], {}
+    pos = raw.get('positions')
+    if not isinstance(pos, list):
+        why.append('positions_not_list')
+        pos = []
+    for p in pos:
+        if not isinstance(p, dict):
+            why.append('position_not_object')
+            continue
+        code = str(p.get('asset') or '').upper()
+        code = {**AR.FEED.OTHER_FUNDS, **{str(v).upper(): k for k, v in codes().items()}}.get(code, code)
+        x = AR._num(p.get('weight_pct'))
+        if code not in codes():
+            why.append(f'unknown:{code}')
+            continue
+        if x is None or x == 0:
+            why.append(f'bad_weight:{code}')
+            continue
+        if code in w:
+            why.append(f'twice:{code}')
+            continue
+        if abs(x) > CAP * 100 + 1e-9:
+            why.append(f'above_cap:{code}')
+        if abs(x) < MIN_W * 100 - 1e-9:
+            why.append(f'below_min:{code}')
+        w[code] = x / 100
+    gross = sum(abs(v) for v in w.values())
+    if gross < GROSS_MIN - 1e-9:
+        why.append('under_invested')
+    if gross > GROSS_MAX + 1e-9:
+        why.append('above_leverage')
+    ok = not why
+    return {'weights': {k: round(v, 6) for k, v in w.items()} if ok else {}, 'ok': ok, 'why': why, 'hold': False,
+            'given': {'positions': raw.get('positions')}, **base}
+
+def ask_shape():
+    return ('\n "pro_portfolio": {"hold": <true | false>, "positions": [{"asset": "<CODE or VIX>", "weight_pct": <-30…-5 short | 5…30 long>}], '
+            '"why": "<1-2 sentences>", "risk": "<1 sentence>", "revise_if": "<1 sentence>"},')
+
+def own_text(seat, issues_dir=C.ISSUES_DIR):
+    b = ((C.read_json(path(issues_dir), {}) or {}).get('books') or {}).get(seat)
+    if not b:
+        return ''
+    last, v = b.get('last_px') or {}, b.get('value') or 0
+    pos = '; '.join(f'{k} {"short" if u < 0 else "long"} ${abs(u) * last.get(k, 0):,.0f} ({100 * u * last.get(k, 0) / v:+.1f}% of equity)'
+                    if v else f'{k} {"short" if u < 0 else "long"} {abs(u):,.4f} units' for k, u in sorted((b.get('units') or {}).items())) or 'none'
+    cash = b.get('cash', 0)
+    tr = '; '.join(f'{t["session"]} {t["side"]} {t["code"]} ${t["usd"]:,.0f}' for t in (b.get('trades') or [])[-6:]) or 'none'
+    dec_ = b.get('decision') or {}
+    return (f'Your pro account: equity ${v:,.0f} ({(v / float(AR.A().get("start_usd", 100000)) - 1) * 100:+.2f}% since the start), gross '
+            f'{100 * (b.get("gross") or 0):.0f}% of it; {"cash" if cash >= 0 else "borrowed"} ${abs(cash):,.0f}; positions: {pos}; your last '
+            f'trades: {tr}; your last decision: {dec_.get("kind") or "none"}{(" on " + str((b.get("last") or {}).get("session"))) if b.get("last") else ""}'
+            + ('; it went BUST and stands closed.' if b.get('bust') else '.'))
+
+def ask_text():
+    return (f'\nPRO LEAGUE (a second account of yours, $100,000 at the start): signed weights — positive long, negative short — in the same '
+            f'instruments and VIX (traded as VIXY), each 5–30% of your equity, the sum of their sizes 100–200% (fully invested, leverage '
+            f'up to 2×; no sitting in cash). Costs: 0.1% of what changes, the short borrow {BORROW:.0%} a year, the borrowed cash at the '
+            f'T-bill + {SPREAD:.0%}. Margin: under {MAINT:.0%} equity to the gross, every position is cut back to {1 / INITIAL:.0f}×; at '
+            f'zero equity the account is closed for good. Same timing as above; "hold": true keeps it as it is.\n')
+
+def fresh(start):
+    return {'cash': start, 'units': {}, 'history': [], 'fees': 0.0, 'borrow': 0.0, 'financing': 0.0, 'trades': [], 'value': start,
+            'gross': 0.0, 'weights': {}, 'last_px': {}}
+
+BEAR = '_bear'
+SPY = '_spy'
+SPY_FROM = '2026-10-20'
+
+def model_of(run, seat, issues_dir):
+    rid = str(run or '').split('/')[0]
+    m_ = ((C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}).get('metas') or {}).get(seat) or {} if rid else {}
+    if str(run or '').endswith('/bench'):
+        m_ = next((r for r in reversed(C.read_jsonl(C.book_path(issues_dir))) if r.get('kind') == 'bench' and r.get('run_id') == rid
+                   and r.get('seat') == seat), None) or m_
+    return (m_['model'] + (f' · {m_["mode"]}' if m_.get('mode') else '')) if m_.get('model') else None
+
+def due_of(b):
+    return sum(x['usd'] for x in b.get('div_due') or [])
+
+def rebalance(b, w, ex, cost):
+    units = dict(b.get('units') or {})
+    last = dict(b.get('last_px') or {})
+    px = lambda k: ex.get(k) or last.get(k) or 0
+    due = due_of(b)
+    val = b['cash'] + sum(u * px(k) for k, u in units.items()) + due
+    cur = {k: u * px(k) / val for k, u in units.items()} if val else {}
+    turn = sum(abs(w.get(k, 0) - cur.get(k, 0)) for k in set(cur) | set(w))
+    fee = turn * abs(val) * cost
+    after = val - fee
+    new = {k: x * after / ex[k] for k, x in w.items() if ex.get(k)}
+    trades = []
+    for k in sorted(set(units) | set(new)):
+        du = new.get(k, 0) - units.get(k, 0)
+        if ex.get(k) and abs(du * ex[k]) >= 0.01:
+            trades.append({'code': k, 'side': 'buy' if du > 0 else 'sell', 'units': round(abs(du), 6), 'price': ex[k], 'usd': round(abs(du) * ex[k], 2)})
+    cash = after - sum(u * ex[k] for k, u in new.items()) - due
+    basis, real = dict(b.get('basis') or {}), {}
+    for k in set(units) | set(new):
+        u, nu, p_ = units.get(k, 0), new.get(k, 0), ex.get(k) or last.get(k)
+        if not p_ or abs(nu - u) < 1e-9:
+            continue
+        if u and (nu * u <= 0 or abs(nu) < abs(u)):
+            c_ = u if nu * u <= 0 else u - nu
+            real[k] = real.get(k, 0) + c_ * (p_ - basis.get(k, p_))
+        if nu and (nu * u <= 0):
+            basis[k] = p_
+        elif nu and abs(nu) > abs(u):
+            basis[k] = (u * basis.get(k, p_) + (nu - u) * p_) / nu
+        if not nu:
+            basis.pop(k, None)
+    return dict(b, units=new, cash=cash, fees=round(b.get('fees', 0) + fee, 2), last_px={**last, **ex}, weights=dict(w), _trades=trades,
+                basis=basis, _real=real)
+
+def carry(b, rate, days):
+    cash = b['cash']
+    fin = cash * rate * days / 360 if cash >= 0 else cash * (rate + SPREAD) * days / 360
+    shorts = sum(-u * (b.get('last_px') or {}).get(k, 0) for k, u in (b.get('units') or {}).items() if u < 0)
+    bor = shorts * BORROW * days / 360
+    return dict(b, cash=cash + fin - bor, borrow=round(b.get('borrow', 0) + bor, 2),
+                financing=round(b.get('financing', 0) + (-fin if fin < 0 else 0), 2))
+
+def mark(b, closes):
+    last = {**(b.get('last_px') or {}), **{k: v for k, v in closes.items() if v}}
+    units = b.get('units') or {}
+    v = b['cash'] + sum(u * last.get(k, 0) for k, u in units.items()) + due_of(b)
+    gross = sum(abs(u) * last.get(k, 0) for k, u in units.items())
+    return dict(b, last_px=last, value=round(v, 2), gross=round(gross / v, 4) if v > 0 else None), v, gross
+
+def margin(b, closes, cost):
+    b, v, gross = mark(b, closes)
+    last = b['last_px']
+    if gross and v / gross < MAINT and (v - gross * cost) <= 0:
+        v = 0.0
+    if v <= 0 and b.get('units'):
+        trades = [{'code': k, 'side': 'sell' if u > 0 else 'buy', 'units': round(abs(u), 6), 'price': last.get(k), 'usd': round(abs(u) * last.get(k, 0), 2),
+                   'system': 'bust'} for k, u in sorted(b['units'].items())]
+        fee = sum(t['usd'] for t in trades) * cost
+        cash = b['cash'] + sum(u * last.get(k, 0) for k, u in b['units'].items()) - fee \
+            + sum(x['usd'] for x in b.get('div_due') or [])
+        paid = round(b.get('dividends', 0) + sum(x['usd'] for x in b.get('div_due') or []), 2)
+        return dict(b, units={}, cash=cash, div_due=[], dividends=paid,
+                    value=round(cash, 2), gross=0.0, bust=True, fees=round(b.get('fees', 0) + fee, 2), _sys=trades), 'bust'
+    if gross and v / gross < MAINT:
+        k_ = (v - gross * cost) / (gross * (INITIAL - cost))
+        trades, units = [], {}
+        for k, u in sorted(b['units'].items()):
+            nu = u * k_
+            du = nu - u
+            trades.append({'code': k, 'side': 'buy' if du > 0 else 'sell', 'units': round(abs(du), 6), 'price': last.get(k),
+                           'usd': round(abs(du) * last.get(k, 0), 2), 'system': 'margin'})
+            units[k] = nu
+        fee = sum(t['usd'] for t in trades) * cost
+        cash = b['cash'] - sum((units[k] - b['units'][k]) * last.get(k, 0) for k in units) - fee
+        nb = dict(b, units=units, cash=cash, fees=round(b.get('fees', 0) + fee, 2), _sys=trades)
+        nb, v2, g2 = mark(nb, {})
+        return nb, 'margin'
+    return b, None
+
+def session(sd, st, issues_dir, bars_of, run_issue=None, events_of=None):
+    a = AR.A()
+    start = float(a.get('start_usd', 100000))
+    cost = float(a.get('cost', 0.001))
+    px = AR.prices_of(sd, bars_of, events_of=events_of)
+    nxt = C.next_session(sd.isoformat())
+    past_next = C.now_utc().timestamp() >= datetime.datetime(nxt.year, nxt.month, nxt.day, 9, 30, tzinfo=C.zone()).timestamp()
+    held_ = {k for b_ in (st.get('books') or {}).values() for k, u in (b_.get('units') or {}).items() if u}
+    unk_ = sorted(k for k, v in px.items() if v.get('split_unknown') and (k in (a.get('instruments') or {}) or k in held_))
+    if not past_next and (unk_ or not AR.events_ready(st, a, events_of)):
+        return None
+    if past_next and unk_:
+        C.log(f'ТРЕВОГА: Про-лига {sd.isoformat()} — события дробления не прочитаны ({", ".join(unk_)}), шаг без проверки после следующего открытия', issues_dir)
+    ex = {k: v['exec'] for k, v in px.items() if v.get('exec')}
+    closes = {k: v['close'] for k, v in px.items() if v.get('close')}
+    prev = datetime.date.fromisoformat(st['sessions'][-1]) if st.get('sessions') else None
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp())
+    lo = int(datetime.datetime(prev.year, prev.month, prev.day, 9, 30, tzinfo=C.zone()).timestamp()) if prev else 0
+    rate = C.council_portfolio().t_bill(sd, bars_of, t_open)
+    books = st.setdefault('books', {})
+    last_dec, calls_ = {}, {}
+    for rid in sorted(os.listdir(C.root(issues_dir))) if os.path.isdir(C.root(issues_dir)) else []:
+        if not rid[:4].isdigit() or not os.path.isdir(C.run_dir(rid, issues_dir)):
+            continue
+        try:
+            if not (prev or sd - datetime.timedelta(days=10)) <= C.day_of_1d(rid) <= sd:
+                continue
+        except Exception:
+            continue
+        iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+        for seat, ans in (C.counted_answers(rid, iss, t_open, issues_dir) if iss.get('answers') else {}).items():
+            pf, at = ans.get('pro_portfolio'), C._ts(ans.get('_at')) or 0
+            if pf and lo < at <= t_open and (seat not in last_dec or at >= last_dec[seat][0]):
+                last_dec[seat] = (at, pf, rid)
+                calls_[seat] = W.calls_of(ans)
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') == 'bench' and r.get('pro_portfolio') and r.get('seat'):
+            at = C._ts(r.get('at')) or 0
+            if lo < at <= t_open and (r['seat'] not in last_dec or at > last_dec[r['seat']][0]):
+                last_dec[r['seat']] = (at, r['pro_portfolio'], r['run_id'] + '/bench')
+                calls_.pop(r['seat'], None)
+    last_dec[BEAR] = (t_open, {'ok': True, 'hold': bool((books.get(BEAR) or {}).get('units')), 'why': [], 'weights': {'SPX': -1.0}}, 'yardstick')
+    if sd.isoformat() >= SPY_FROM:
+        last_dec[SPY] = (t_open, {'ok': True, 'hold': bool((books.get(SPY) or {}).get('units')), 'why': [], 'weights': {'SPX': 1.0}}, 'yardstick')
+
+    seats = set(books) | set(last_dec) | {x for side in ((run_issue or {}).get('roster') or {}).values() for x in side} \
+        | {k for k, v in (st.get('waiting') or {}).items() if v.get('pf')}
+    journal, events, decs = [], {}, {}
+    waiting = st.setdefault('waiting', {})
+    for seat in sorted(seats):
+        b = books.get(seat)
+        dec = last_dec.get(seat)
+        if dec is None and b is None and (waiting.get(seat) or {}).get('pf'):
+            dec = (waiting[seat].get('at') or 0, waiting[seat]['pf'], waiting[seat].get('run'))
+        if b is None:
+            pf = dec[1] if dec else None
+            if not (pf and pf.get('ok') and not pf.get('hold') and all(ex.get(k) for k in pf['weights'])):
+                if pf:
+                    waiting[seat] = {'session': sd.isoformat(), 'why': pf.get('why') or (['must_invest'] if pf.get('hold') else ['no_price']),
+                                     **({'pf': pf, 'run': dec[2], 'at': dec[0]} if pf.get('ok') and not pf.get('hold') else {})}
+                elif seat not in waiting:
+                    waiting[seat] = {'session': sd.isoformat(), 'why': []}
+                continue
+            b = dict(fresh(start), joined=sd.isoformat())
+            waiting.pop(seat, None)
+        if b.get('bust'):
+            b['history'] = list(b.get('history') or []) + [[sd.isoformat(), b['value'], 0.0]]
+            books[seat] = b
+            continue
+        v0, fees0, bor0, fin0 = b.get('value', start), b.get('fees', 0), b.get('borrow', 0), b.get('financing', 0)
+        due0, paid0, cash0, carry_ = sum(x['usd'] for x in b.get('div_due') or []), b.get('dividends', 0), b['cash'], 0.0
+        if b.get('session'):
+            days = (sd - datetime.date.fromisoformat(b['session'])).days
+            b = carry(b, rate, days)
+            carry_ = b['cash'] - cash0
+            b = AR.corp_step(b, sd, datetime.date.fromisoformat(b['session']), events_of, codes())
+        held0, since0 = dict(b.get('units') or {}), dict(b.get('corp_since') or {})
+        last0 = dict(b.get('last_px') or {})
+        kind = None
+        todo = None
+        if dec:
+            pf = dec[1]
+            decs[seat] = {'ok': pf.get('ok'), 'kind': 'hold' if pf.get('hold') else ('trade' if pf.get('ok') else 'refused'), 'why': pf.get('why') or [],
+                          'run': dec[2], 'sealed': AR.MORE.iso_et(dec[0], C.zone()) if not seat.startswith('_') else None,
+                          **{k: pf.get(k) for k in ('why_text', 'risk', 'revise_if') if pf.get(k)},
+                          **({'model': model_of(dec[2], seat, issues_dir)} if not seat.startswith('_') else {})}
+            if pf.get('ok') and pf.get('hold'):
+                b.pop('pending', None)
+                kind = 'hold'
+            elif pf.get('ok'):
+                b.pop('pending', None)
+                todo = pf['weights']
+            else:
+                b.pop('pending', None)
+                kind = 'refused'
+        pend_dec = None
+        if todo is None and kind is None and b.get('pending'):
+            todo = b['pending']['weights']
+            pend_dec = b['pending'].get('dec') or {}
+        if todo is not None:
+            last = b.get('last_px') or {}
+            val = b['cash'] + sum(u * (ex.get(k) or last.get(k, 0)) for k, u in (b.get('units') or {}).items()) + due_of(b)
+            cur = {k: u * (ex.get(k) or last.get(k, 0)) / val for k, u in (b.get('units') or {}).items()} if val else {}
+            moving = {k for k in set(todo) | set(cur) if abs(todo.get(k, 0) - cur.get(k, 0)) >= 0.005}
+            drift = any(abs(cur.get(k, 0) - todo.get(k, 0)) >= AR.DRIFT for k in set(todo) | set(cur))
+            if b.get('weights') is not None and set(todo) == set(b.get('weights') or {}) and all(abs(todo[k] - b['weights'][k]) < 0.005 for k in todo) \
+                    and not drift:
+                kind = 'no_change'
+                b.pop('pending', None)
+            elif all(ex.get(k) for k in moving):
+                still = {k: (b.get('units') or {})[k] for k in set(b.get('units') or {}) - moving if not ex.get(k)}
+                ex2 = {**{k: last.get(k) for k in still}, **ex}
+                was_t, shares_ = dict(b.get('weights') or {}), dict(cur)
+                b = rebalance(b, todo, ex2, cost)
+                for k, u in still.items():
+                    b['cash'] += (b['units'].get(k, 0) - u) * ex2[k]
+                    b['units'][k] = u
+                b['_trades'] = [t for t in b.get('_trades') or [] if t['code'] not in still]
+                if b['_trades'] and not seat.startswith('_'):
+                    b['wd'] = W.words_deeds(was_t, todo, shares_, (b.get('pending') or {}).get('calls') if pend_dec is not None
+                                            else calls_.get(seat) or {}, b.get('wd'))
+                b.pop('pending', None)
+                kind = 'trade'
+                b['dec_w'] = {**dict(sorted((b.get('dec_w') or {}).items())[-39:]), sd.isoformat(): dict(todo)}
+                if pend_dec is not None:
+                    decs[seat] = dict(pend_dec, kind='trade')
+            elif pend_dec is not None:
+                b['pending'] = {'weights': todo, 'dec': pend_dec, 'calls': (b.get('pending') or {}).get('calls') or {}}
+                kind = 'no_price'
+            else:
+                b['pending'] = {'weights': todo, 'dec': decs.get(seat) or {}, 'calls': calls_.get(seat) or {}}
+                kind = 'no_price'
+        d_ = decs.get(seat) or {}
+        trades = [dict(t, session=sd.isoformat(), **({'system': 'yardstick'} if seat.startswith('_') else
+                                                      {k: d_.get(k) for k in ('run', 'model', 'sealed', 'why_text', 'risk', 'revise_if') if d_.get(k)}))
+                  for t in b.pop('_trades', None) or []]
+        for k, r_ in (b.pop('_real', None) or {}).items():
+            nu = (b.get('units') or {}).get(k, 0)
+            if held0.get(k) and (not nu or nu * held0[k] < 0):
+                pnl = r_ + sum(x['usd'] for x in list(b.get('div_paid') or []) + list(b.get('div_due') or [])
+                               if x['code'] == k and x['ex'] > (b.get('opened') or {}).get(k, since0.get(k, '')))
+                if pnl < -0.005:
+                    words_ = str((dec[1] if dec else {}).get('why_text') or '').lower()
+                    b['mistakes'] = (list(b.get('mistakes') or []) + [{'session': sd.isoformat(), 'code': k, 'usd': round(pnl, 2),
+                                     'kind': 'reversed' if nu else 'closed_loss', 'admitted': AR.admitted(words_),
+                                     'why': (dec[1] if dec else {}).get('why_text'), 'run': dec[2] if dec else None}])[-40:]
+        b['opened'] = {k: ((b.get('opened') or {}).get(k) if held0.get(k) and held0[k] * u > 0 else sd.isoformat())
+                       for k, u in (b.get('units') or {}).items() if u}
+        units1 = dict(b.get('units') or {})
+        b, ev = margin(b, closes, cost)
+        if not b.get('bust') or ev == 'bust':
+            dv_ = sum(x['usd'] for x in b.get('div_due') or []) + (b.get('dividends', 0) - paid0) - due0
+            cs_ = -(b.get('fees', 0) - fees0)
+            ln_ = -(b.get('borrow', 0) - bor0) - (b.get('financing', 0) - fin0)
+            b['attr'] = {'session': sd.isoformat(), 'market': round(b['value'] - v0 - cs_ - carry_ - dv_, 2), 'costs': round(cs_, 2),
+                         'interest': round(carry_ - ln_, 2), 'loan': round(ln_, 2), 'dividends': round(dv_, 2),
+                         'by': W.day_by(held0, last0, units1, ex if kind == 'trade' else {}, closes)}
+        sys_t = [dict(t, session=sd.isoformat()) for t in b.pop('_sys', None) or []]
+        if ev:
+            events[seat] = ev
+            b['events'] = (list(b.get('events') or []) + [[sd.isoformat(), ev]])[-50:]
+        if trades or sys_t:
+            b['trades'] = (list(b.get('trades') or []) + trades + sys_t)[-80:]
+            journal += [dict(t, seat=seat) for t in trades + sys_t]
+        if kind or ev:
+            b['last'] = {'session': sd.isoformat(), 'kind': ev or kind, 'n': len(trades)}
+            if decs.get(seat):
+                b['decision'] = decs[seat]
+                mdl = decs[seat].get('model')
+                if mdl and (not b.get('models') or AR.MORE.model_name(b['models'][-1][1]) != AR.MORE.model_name(mdl)):
+                    b['models'] = (list(b.get('models') or []) + [[sd.isoformat(), mdl, bool(b.get('models')) and bool(b.get('units'))]])[-30:]
+        b['session'] = sd.isoformat()
+        b['history'] = list(b.get('history') or []) + [[sd.isoformat(), b['value'], round(b['cash'] / b['value'], 4) if b['value'] > 0 else 0.0]]
+        books[seat] = b
+    st.setdefault('sessions', []).append(sd.isoformat())
+    if journal:
+        st['journal'] = list(st.get('journal') or []) + journal
+    values = {k: {'value': b['value'], 'gross': b.get('gross'), **({'bust': True} if b.get('bust') else {})} for k, b in books.items()}
+    C.dl().seals.append(C.book_path(issues_dir), {'kind': 'arena_pro', 'session': sd.isoformat(), 'at': C.iso(C.now_utc()), 'rules': RULES,
+                                                  't_bill': rate, 'values': values, **({'decisions': decs} if decs else {}),
+                                                  **({'events': events} if events else {}), **({'trades': journal} if journal else {})},
+                        same=lambda r: r.get('kind') == 'arena_pro' and r.get('session') == sd.isoformat(), name='daily/council/book.jsonl')
+    return values
+
+def catch_up(issues_dir=C.ISSUES_DIR, bars_of=None, events_of=None):
+    if not AR.A():
+        return None
+    ar = C.read_json(AR.arena_path(issues_dir), {}) or {}
+    events_of = events_of or (AR.corp_events if bars_of is None else (lambda sym: {}))
+    bars_of = bars_of or C.memo_bars(C.bars)
+    out = None
+    os.makedirs(C.root(issues_dir), exist_ok=True)
+    with open(path(issues_dir) + '.lock', 'a') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        st = C.read_json(path(issues_dir), {}) or {}
+        pm = C.council_portfolio()
+        for d in ar.get('sessions') or []:
+            if d in set(st.get('sessions') or []):
+                continue
+            sd = datetime.date.fromisoformat(d)
+            r = session(sd, st, issues_dir, bars_of, pm.session_run(sd, issues_dir), events_of)
+            if r is None:
+                break
+            out = r
+            C.write_json(path(issues_dir), st)
+    return out
+
+def league(issues_dir=C.ISSUES_DIR):
+    st = C.read_json(path(issues_dir), {}) or {}
+    start = float(AR.A().get('start_usd', 100000))
+    out = {}
+    for k, b in (st.get('books') or {}).items():
+        vals = [start] + [x[1] for x in b.get('history') or []]
+        peak, dd = vals[0], 0.0
+        for v in vals:
+            peak = max(peak, v)
+            dd = min(dd, (v / peak - 1) if peak > 0 else 0)
+        out[k] = {'value': b.get('value', start), 'ret_pct': round((vals[-1] / start - 1) * 100, 2), 'max_dd_pct': round(dd * 100, 2),
+                  'gross': b.get('gross'), 'bust': bool(b.get('bust')), 'events': b.get('events') or [], 'last': b.get('last'),
+                  'periods': AR.periods(b), 'history': [x[1] for x in b.get('history') or []], 'dates': [x[0] for x in b.get('history') or []],
+                  'units': b.get('units') or {}, 'borrow': b.get('borrow', 0), 'financing': b.get('financing', 0), 'fees': b.get('fees', 0),
+                  'attr': b.get('attr'), 'mistakes': b.get('mistakes') or [], 'wd': b.get('wd'), 'joined': b.get('joined'),
+                  'models': b.get('models') or [], 'decision': b.get('decision')}
+    return out, len(st.get('sessions') or []), st.get('waiting') or {}
+
+def trades_csv(issues_dir=C.ISSUES_DIR):
+    import csv
+    import io
+    st = C.read_json(path(issues_dir), {}) or {}
+    f = io.StringIO()
+    w = csv.writer(f, lineterminator='\n')
+    w.writerow(['session', 'account', 'side', 'instrument', 'units', 'price_usd', 'amount_usd', 'system', 'decision_run', 'model', 'sealed_at', 'why',
+                'risk', 'revise_if'])
+    for t in st.get('journal') or []:
+        w.writerow([t['session'], t['seat'], t['side'], t['code'], t['units'], t.get('price'), t['usd'], t.get('system') or '',
+                    t.get('run') or '', t.get('model') or '', t.get('sealed') or '', t.get('why_text') or '', t.get('risk') or '', t.get('revise_if') or ''])
+    return f.getvalue()

@@ -1,0 +1,267 @@
+{"orig_idx": 0, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Konami", "answer": "Konami", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 1, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "JoWooD Entertainment", "answer": "JoWooD Productions", "conf": 98, "template": "game_publisher", "error": null}
+{"orig_idx": 2, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Google", "answer": "Google", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 3, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "1992", "answer": null, "conf": 98, "template": "game_year", "error": null}
+{"orig_idx": 4, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 5, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "EA Sports", "answer": "Electronic Arts", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 6, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Next Limit Technologies", "answer": "Next Limit Technologies", "conf": 98, "template": "software_developer", "error": null}
+{"orig_idx": 7, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "NSU Motorenwerke", "answer": "NSU Motorenwerke AG", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 8, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Commonwealth Aircraft Corporation", "answer": "Commonwealth Aircraft Corporation", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 9, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Cisco", "answer": "Cisco Systems", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 10, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sunflowers Interactive Entertainment Software", "answer": "Sunflowers", "conf": 93, "template": "game_publisher", "error": null}
+{"orig_idx": 11, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Motor Corporation", "answer": "Wolseley Motors", "conf": 98, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 12, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Q-Games", "answer": "Sony Computer Entertainment", "conf": 93, "template": "game_publisher_2", "error": null}
+{"orig_idx": 13, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Microsoft", "answer": "Microsoft", "conf": 99, "template": "camera_manufacturer", "error": null}
+{"orig_idx": 14, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Chevrolet", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 15, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Saab", "conf": 94, "template": "car_manufacturer", "error": null}
+{"orig_idx": 16, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Core Design", "answer": "Core Design", "conf": 96, "template": "game_publisher", "error": null}
+{"orig_idx": 17, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Holden", "conf": 98, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 18, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2010", "answer": null, "conf": 84, "template": "game_year", "error": null}
+{"orig_idx": 19, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Oracle Corporation", "answer": "Oracle Corporation", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 20, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Team and Concepts", "answer": "Team and Concepts", "conf": 93, "template": "software_developer", "error": null}
+{"orig_idx": 21, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "LET Aircraft Industries", "answer": "LET Kunovice", "conf": 96, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 22, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "AC Cars", "answer": "AC Cars", "conf": 98, "template": "car_manufacturer", "error": null}
+{"orig_idx": 23, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Banpresto", "answer": "Banpresto", "conf": 97, "template": "game_publisher_2", "error": null}
+{"orig_idx": 24, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 25, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Detroit Aircraft", "answer": "Detroit Aircraft Corporation", "conf": 78, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 26, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Buick", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 27, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Eidos Interactive", "answer": "Eidos Interactive", "conf": 98, "template": "game_publisher_2", "error": null}
+{"orig_idx": 28, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "GM Korea", "answer": "General Motors", "conf": 96, "template": "car_manufacturer", "error": null}
+{"orig_idx": 29, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2005", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 30, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Leyland", "answer": "Austin", "conf": 98, "template": "car_manufacturer", "error": null}
+{"orig_idx": 31, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Takara", "answer": "Takara", "conf": 93, "template": "game_publisher", "error": null}
+{"orig_idx": 32, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Wrightbus", "answer": "Wrightbus", "conf": 94, "template": "car_manufacturer", "error": null}
+{"orig_idx": 33, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Ford Motor Company", "answer": "Ford Motor Company", "conf": 98, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 34, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "1999", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 35, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Daewoo Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 36, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nintendo", "answer": "Nintendo", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 37, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "5pb. Inc.", "answer": "Spike Chunsoft Co., Ltd.", "conf": 92, "template": "game_publisher", "error": null}
+{"orig_idx": 38, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 98, "template": "game_publisher_2", "error": null}
+{"orig_idx": 39, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Ecole Software", "answer": "Sammy Studios", "conf": 72, "template": "game_publisher_2", "error": null}
+{"orig_idx": 40, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aerospace Industries", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 41, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Strategy First", "answer": "Strategy First", "conf": 74, "template": "game_publisher", "error": null}
+{"orig_idx": 42, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2001", "answer": null, "conf": 93, "template": "game_year", "error": null}
+{"orig_idx": 43, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Ford Motor Company", "answer": "Ford Motor Company", "conf": 93, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 44, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2002", "answer": null, "conf": 72, "template": "game_year", "error": null}
+{"orig_idx": 45, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 46, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2003", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 47, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2007", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 48, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Atari Games", "answer": "Atari Games", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 49, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2008", "answer": null, "conf": 96, "template": "game_year", "error": null}
+{"orig_idx": 50, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aerospace Industries", "conf": 98, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 51, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Irem", "answer": "Irem", "conf": 98, "template": "game_publisher_2", "error": null}
+{"orig_idx": 52, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Autodesk", "answer": "Autodesk", "conf": 78, "template": "software_developer", "error": null}
+{"orig_idx": 53, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 54, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2012", "answer": null, "conf": 98, "template": "game_year", "error": null}
+{"orig_idx": 55, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "mrdoob", "answer": "Mr.doob", "conf": 74, "template": "software_developer", "error": null}
+{"orig_idx": 56, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Konami", "answer": "Konami", "conf": 98, "template": "game_publisher_2", "error": null}
+{"orig_idx": 57, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Interplay Entertainment", "answer": "Interplay Entertainment", "conf": 98, "template": "game_publisher", "error": null}
+{"orig_idx": 58, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2008", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 59, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 60, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Flug- und Fahrzeugwerke Altenrhein", "answer": "Eidgenoessische Konstruktionswerkstaette", "conf": 78, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 61, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Irem", "answer": "Irem", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 62, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Koei", "answer": "Koei Tecmo", "conf": 98, "template": "game_publisher_2", "error": null}
+{"orig_idx": 63, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 64, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "1977", "answer": null, "conf": 98, "template": "game_year", "error": null}
+{"orig_idx": 65, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "The Document Foundation", "answer": "The Document Foundation", "conf": 98, "template": "software_developer", "error": null}
+{"orig_idx": 66, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Gameforge", "answer": "KingsIsle Entertainment", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 67, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "OpenStreetMap U.S.", "answer": "OpenStreetMap U.S.", "conf": 72, "template": "software_developer", "error": null}
+{"orig_idx": 68, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Accolade", "answer": "Accolade", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 69, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Geely", "answer": "Geely", "conf": 96, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 70, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 71, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 72, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nexon", "answer": "Nexon", "conf": 82, "template": "game_publisher", "error": null}
+{"orig_idx": 73, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2010", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 74, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2009", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 75, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Leonardo", "answer": "Leonardo", "conf": 94, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 76, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Motor Corporation", "answer": "Austin Motor Company", "conf": 98, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 77, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Motor Corporation", "answer": "Wolseley Motors", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 78, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Gameloft", "answer": "Gameloft", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 79, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Chantiers Aéro-Maritimes de la Seine", "answer": "Chantiers Aéro-Maritimes de la Seine", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 80, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 81, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 96, "template": "game_publisher", "error": null}
+{"orig_idx": 82, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "BMW", "answer": "Mini", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 83, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Open Handset Alliance", "answer": "Google", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 84, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Oscar Nierstrasz", "answer": "University of Geneva", "conf": 74, "template": "software_developer", "error": null}
+{"orig_idx": 85, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Lucasfilm Games", "answer": "LucasArts", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 86, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Bandai Namco Entertainment", "answer": "Bandai Namco Games", "conf": 96, "template": "game_publisher_2", "error": null}
+{"orig_idx": 87, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "1999", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 88, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Leonardo", "answer": "Leonardo", "conf": 93, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 89, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 90, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Atari", "answer": "Atari", "conf": 93, "template": "game_publisher", "error": null}
+{"orig_idx": 91, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Vauxhall Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 92, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "KG Mobility", "answer": "SsangYong Motor Company", "conf": 98, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 93, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Subaru", "answer": "Prodrive", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 94, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Onel de Guzmán", "answer": "None", "conf": 92, "template": "software_developer", "error": null}
+{"orig_idx": 95, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Cadillac", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 96, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Reflexive Entertainment", "answer": "Rake in Grass", "conf": 96, "template": "game_publisher_2", "error": null}
+{"orig_idx": 97, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Motor Corporation", "answer": "MG Rover Group", "conf": 98, "template": "car_manufacturer", "error": null}
+{"orig_idx": 98, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Namco", "answer": "Namco", "conf": 93, "template": "game_publisher_2", "error": null}
+{"orig_idx": 99, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nintendo", "answer": "Nintendo", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 100, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 101, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Holden", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 102, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "EA Mobile", "answer": "EA Mobile", "conf": 96, "template": "game_publisher", "error": null}
+{"orig_idx": 103, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 104, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Buick", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 105, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 98, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 106, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Cadillac", "conf": 97, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 107, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Broderbund", "answer": "Brøderbund", "conf": 96, "template": "game_publisher", "error": null}
+{"orig_idx": 108, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Lucasfilm Games", "answer": "LucasArts", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 109, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 110, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "OpenAI", "answer": "OpenAI", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 111, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "1999", "answer": null, "conf": 100, "template": "game_year", "error": null}
+{"orig_idx": 112, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nintendo", "answer": "Nintendo", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 113, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Alenia Aermacchi", "answer": "Aeronautica Macchi", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 114, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Delft University of Technology", "answer": "Delft University of Technology", "conf": 93, "template": "software_developer", "error": null}
+{"orig_idx": 115, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Motor Corporation", "answer": "MG Rover", "conf": 88, "template": "car_manufacturer", "error": null}
+{"orig_idx": 116, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors do Brasil", "answer": "General Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 117, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "National Payments Corporation of India", "answer": "National Payments Corporation of India", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 118, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Citroën", "answer": "Wolfgang Hoffmann", "conf": 72, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 119, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "SAIC General Motors", "answer": "SAIC-GM", "conf": 93, "template": "car_manufacturer", "error": null}
+{"orig_idx": 120, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Buick", "conf": 98, "template": "car_manufacturer", "error": null}
+{"orig_idx": 121, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Apple Inc.", "answer": "Apple", "conf": 100, "template": "software_developer", "error": null}
+{"orig_idx": 122, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Konami", "answer": "Konami", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 123, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Honda", "answer": "Honda", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 124, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Khronos Group", "answer": "Apple Inc.", "conf": 96, "template": "software_developer", "error": null}
+{"orig_idx": 125, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2010", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 126, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Thomson & Taylor", "answer": "Thomson & Taylor", "conf": 72, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 127, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Daybreak Game Company", "answer": "Daybreak Game Company", "conf": 72, "template": "game_publisher", "error": null}
+{"orig_idx": 128, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Israel Aerospace Industries Ltd", "answer": "Israel Aircraft Industries", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 129, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Hunting Aircraft", "answer": "Hunting Percival", "conf": 88, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 130, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 131, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Autolatina", "answer": "Volkswagen", "conf": 97, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 132, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 133, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 134, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "AviaBellanca Aircraft", "answer": "American Champion Aircraft", "conf": 97, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 135, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2000", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 136, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 137, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 138, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Working Designs", "answer": "Working Designs", "conf": 93, "template": "game_publisher_2", "error": null}
+{"orig_idx": 139, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sony Imagesoft", "answer": "Sony Imagesoft", "conf": 93, "template": "game_publisher", "error": null}
+{"orig_idx": 140, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Motor Corporation", "answer": "Riley", "conf": 98, "template": "car_manufacturer", "error": null}
+{"orig_idx": 141, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Christian Reber", "answer": "6Wunderkinder", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 142, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Toyota", "answer": "Toyota", "conf": 100, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 143, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Darzhavna Aeroplanna Rabotilnitsa", "answer": "Darzhavna Aeroplanna Rabotilnitsa", "conf": 95, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 144, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Tradewest", "answer": "Tradewest", "conf": 96, "template": "game_publisher_2", "error": null}
+{"orig_idx": 145, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2001", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 146, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Iran Aircraft Manufacturing Industrial Company", "answer": "Iran Aircraft Manufacturing Industrial Company", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 147, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 148, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "The 3DO Company", "answer": "The 3DO Company", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 149, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Holden", "conf": 98, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 150, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 98, "template": "car_manufacturer", "error": null}
+{"orig_idx": 151, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Eidos Interactive", "answer": "Eidos Interactive", "conf": 94, "template": "game_publisher_2", "error": null}
+{"orig_idx": 152, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2002", "answer": null, "conf": 98, "template": "game_year", "error": null}
+{"orig_idx": 153, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Goggomobil Dart", "answer": "Buckle Motors", "conf": 98, "template": "car_manufacturer", "error": null}
+{"orig_idx": 154, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Casterman", "answer": "Microids", "conf": 93, "template": "game_publisher", "error": null}
+{"orig_idx": 155, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Capcom", "answer": "Capcom", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 156, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Edo Aircraft Corporation", "answer": "Edo Aircraft Corporation", "conf": 97, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 157, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2012", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 158, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Eidos Interactive", "answer": "Eidos Interactive", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 159, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Midway Games", "answer": "Midway Games", "conf": 98, "template": "game_publisher", "error": null}
+{"orig_idx": 160, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2K Play", "answer": "Global Star Software", "conf": 82, "template": "game_publisher", "error": null}
+{"orig_idx": 161, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Toyota", "answer": "Toyota", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 162, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 163, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Opel", "answer": "General Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 164, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Daewoo Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 165, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Aerial Experiment Association", "answer": "Aerial Experiment Association", "conf": 90, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 166, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Electronic Arts", "answer": "Origin Systems", "conf": 98, "template": "game_publisher_2", "error": null}
+{"orig_idx": 167, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Codemasters", "answer": "Codemasters", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 168, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "1997", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 169, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Microsoft", "answer": "Microsoft", "conf": 93, "template": "camera_manufacturer", "error": null}
+{"orig_idx": 170, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 96, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 171, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Diamond-Star Motors", "answer": "Plymouth", "conf": 92, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 172, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "NHS Digital", "answer": "NHSX", "conf": 72, "template": "software_developer", "error": null}
+{"orig_idx": 173, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Motor Corporation", "answer": "Riley", "conf": 98, "template": "car_manufacturer", "error": null}
+{"orig_idx": 174, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Airbus Helicopters", "answer": "Airbus Helicopters", "conf": 93, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 175, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2K Play", "answer": "Global Star Software", "conf": 93, "template": "game_publisher_2", "error": null}
+{"orig_idx": 176, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "GMC", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 177, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Warner Bros. Games", "answer": "Warner Bros. Interactive Entertainment", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 178, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Government Aircraft Factories", "answer": "Government Aircraft Factories", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 179, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 180, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Willys", "answer": "Jeep", "conf": 96, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 181, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "AC Cars", "answer": "AC Cars", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 182, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Mitsubishi Motors", "answer": "Mitsubishi Motors", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 183, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Airbus Defence and Space S.A.", "answer": "Construcciones Aeronáuticas S.A. (CASA)", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 184, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "THQ", "answer": "THQ", "conf": 98, "template": "game_publisher", "error": null}
+{"orig_idx": 185, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Hudson Soft", "answer": "Hudson Soft", "conf": 98, "template": "game_publisher_2", "error": null}
+{"orig_idx": 186, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Innerprise Software", "answer": "Electronic Arts", "conf": 72, "template": "game_publisher_2", "error": null}
+{"orig_idx": 187, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2011", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 188, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "GNU Project", "answer": "GNU Project", "conf": 93, "template": "software_developer", "error": null}
+{"orig_idx": 189, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "SAIC General Motors", "answer": "SAIC-GM", "conf": 93, "template": "car_manufacturer", "error": null}
+{"orig_idx": 190, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Daybreak Game Company", "answer": "Sony Online Entertainment", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 191, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Konami", "answer": "Konami", "conf": 100, "template": "game_publisher", "error": null}
+{"orig_idx": 192, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Daewoo Motors", "conf": 96, "template": "car_manufacturer", "error": null}
+{"orig_idx": 193, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Konami", "answer": "Konami", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 194, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "American Motors Corporation", "answer": "American Motors Corporation", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 195, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "J. K. Greye Software", "answer": "J.K. Greye Software", "conf": 96, "template": "game_publisher", "error": null}
+{"orig_idx": 196, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Midway Studios – Los Angeles", "answer": "Paradox Development", "conf": 98, "template": "software_developer", "error": null}
+{"orig_idx": 197, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Konami", "answer": "Konami", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 198, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Koei", "answer": "Nippon Ichi Software", "conf": 78, "template": "game_publisher", "error": null}
+{"orig_idx": 199, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Codemasters", "answer": "Codemasters", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 200, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Tor Andersson", "answer": "Artifex Software", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 201, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "GNU Project", "answer": "GNU Project", "conf": 96, "template": "software_developer", "error": null}
+{"orig_idx": 202, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 203, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "EADS EFW", "answer": "VEB Flugzeugwerke Dresden", "conf": 92, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 204, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Tecmo", "answer": "Tecmo", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 205, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Rainbow Arts", "answer": "Rainbow Arts", "conf": 97, "template": "game_publisher_2", "error": null}
+{"orig_idx": 206, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Daewoo Motors", "conf": 95, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 207, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Eidos Interactive", "answer": "Eidos Interactive", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 208, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 209, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Atari, Inc.", "answer": "Infogrames", "conf": 92, "template": "game_publisher", "error": null}
+{"orig_idx": 210, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Rob Barnaby", "answer": "MicroPro International", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 211, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "2008", "answer": null, "conf": 99, "template": "game_year", "error": null}
+{"orig_idx": 212, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 98, "template": "game_publisher_2", "error": null}
+{"orig_idx": 213, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "1997", "answer": null, "conf": 93, "template": "game_year", "error": null}
+{"orig_idx": 214, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Textron Aviation", "answer": "Textron Aviation", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 215, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Fiat S.p.A.", "answer": "Alfa Romeo", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 216, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Paulista", "answer": "Companhia Aeronáutica Paulista", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 217, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Cinemaware", "answer": "Cinemaware", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 218, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Aviakor", "answer": "Tupolev", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 219, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 220, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Chantiers Aéro-Maritimes de la Seine", "answer": "Chantiers Aéro-Maritimes de la Seine", "conf": 98, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 221, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Pontiac", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 222, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Shrapnel Games", "answer": "Shrapnel Games", "conf": 96, "template": "game_publisher", "error": null}
+{"orig_idx": 223, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Konami", "answer": "Konami", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 224, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "ZLIN AERO", "answer": "Moravan", "conf": 98, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 225, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 226, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Stellantis Europe", "answer": "Fiat", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 227, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Xbox Game Studios", "answer": "Microsoft Game Studios", "conf": 96, "template": "game_publisher_2", "error": null}
+{"orig_idx": 228, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Villanova University", "answer": "Villanova University", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 229, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "ZLIN AERO", "answer": "Moravan Otrokovice", "conf": 93, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 230, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Kaiser Motors", "answer": "Kaiser-Frazer", "conf": 93, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 231, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Global IP Solutions", "answer": "Global IP Sound", "conf": 96, "template": "software_developer", "error": null}
+{"orig_idx": 232, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "AviaBellanca Aircraft", "answer": "AviaBellanca Aircraft", "conf": 62, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 233, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Toxic Games", "answer": "Toxic Games", "conf": 93, "template": "game_publisher", "error": null}
+{"orig_idx": 234, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "GM Daewoo", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 235, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 100, "template": "car_manufacturer", "error": null}
+{"orig_idx": 236, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "AC Cars", "answer": "AC Cars", "conf": 92, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 237, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Koei", "answer": "Atari", "conf": 92, "template": "game_publisher", "error": null}
+{"orig_idx": 238, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "GM Daewoo", "conf": 94, "template": "car_manufacturer", "error": null}
+{"orig_idx": 239, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "AviaBellanca Aircraft", "answer": "Bellanca Aircraft Corporation", "conf": 99, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 240, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Toyota", "answer": "Toyota", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 241, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Mazda", "answer": "Mazda", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 242, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nintendo", "answer": "Nintendo", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 243, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "British Motor Corporation", "answer": "MG Car Company", "conf": 88, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 244, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sony Interactive Entertainment", "answer": "Sony Computer Entertainment", "conf": 99, "template": "game_publisher", "error": null}
+{"orig_idx": 245, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Ford Motor Company", "answer": "Mercury", "conf": 98, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 246, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "ZiL", "answer": "Zavod Imeni Stalina", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 247, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Thomas Boutell", "answer": "Thomas Boutell", "conf": 92, "template": "software_developer", "error": null}
+{"orig_idx": 248, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "THQ", "answer": "THQ", "conf": 89, "template": "game_publisher", "error": null}
+{"orig_idx": 249, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Xbox Game Studios", "answer": "Microsoft", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 250, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "General Motors", "conf": 96, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 251, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Russian Aircraft Corporation MiG", "answer": "Mikoyan-Gurevich", "conf": 86, "template": "aircraft_manufacturer", "error": null}
+{"orig_idx": 252, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Jeff Dean", "answer": "Google", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 253, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Vauxhall Motors", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 254, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Industrieverband Fahrzeugbau", "answer": "Industrieverband Fahrzeugbau", "conf": 93, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 255, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Saturn Corporation", "conf": 96, "template": "car_manufacturer", "error": null}
+{"orig_idx": 256, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Stellantis North America", "answer": "Chrysler", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 257, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Sauropod Studio", "answer": "Sauropod Studio", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 258, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Toyota", "answer": "Toyota", "conf": 99, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 259, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Mark Hahnel", "answer": "Digital Science", "conf": 96, "template": "software_developer", "error": null}
+{"orig_idx": 260, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Electronic Arts", "answer": "Electronic Arts", "conf": 99, "template": "game_publisher_2", "error": null}
+{"orig_idx": 261, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "General Motors", "answer": "Buick", "conf": 99, "template": "car_manufacturer", "error": null}
+{"orig_idx": 262, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "CERN", "answer": "CERN", "conf": 99, "template": "software_developer", "error": null}
+{"orig_idx": 263, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Warner Bros. Games", "answer": "Warner Bros. Interactive Entertainment", "conf": 97, "template": "game_publisher", "error": null}
+{"orig_idx": 264, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nissan", "answer": "Nissan Motor Company", "conf": 96, "template": "car_manufacturer_2", "error": null}
+{"orig_idx": 265, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nintendo", "answer": "Nintendo", "conf": 100, "template": "game_publisher_2", "error": null}
+{"orig_idx": 266, "provider": "openai", "model": "gpt-5.4 (codex CLI)", "bloc": "US", "gold": "Nesselsdorfer Wagenbau-Fabriks-Gesellschaft", "answer": "Nesselsdorfer Wagenbau-Fabriks-Gesellschaft A.G.", "conf": 96, "template": "car_manufacturer_2", "error": null}

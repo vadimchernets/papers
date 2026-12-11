@@ -1,0 +1,202 @@
+from __future__ import annotations
+
+import datetime
+import hashlib
+import os
+import random
+
+try:
+    from engine import council as C
+    from engine import council_arena_more as MORE
+    from engine import council_arena_feed as FEED
+    from engine.council_arena_words import calls_of, trust
+except ImportError:
+    import council as C
+    import council_arena_more as MORE
+    import council_arena_feed as FEED
+    from council_arena_words import calls_of, trust
+
+EXEC_WINDOW = 15 * 60
+
+def A():
+    return C.cfg().get('arena') or {}
+
+DRIFT = 0.02
+
+def council_weights(model_w, a):
+    codes = list(a.get('instruments') or {})
+    if not model_w:
+        return {}
+    mean = {k: sum(w.get(k, 0) for w in model_w) / len(model_w) for k in codes}
+    cap, mn = float(a.get('cap', 0.25)), float(a.get('min', 0.05))
+    return {k: round(min(v, cap), 6) for k, v in mean.items() if v >= mn}
+
+def past_hits(sd, issues_dir=C.ISSUES_DIR, min_n=5, before=None):
+    acc, last = {}, {}
+    cut = before.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if before else None
+    for r in C.read_jsonl(C.book_path(issues_dir)):
+        if r.get('kind') in ('score', 'score_view') and (cut is None or (r.get('at') or '') < cut):
+            last[r.get('run_id')] = r
+    for r in (x for x in last.values() if x.get('kind') == 'score'):
+        if (r.get('session') or '') >= sd.isoformat():
+            continue
+        for row in r.get('rows') or []:
+            for seat, v in ((row.get('1d') or {}).get('p') or {}).items():
+                if v and v[1] is not None and v[0] != 50:
+                    x = acc.setdefault(seat, [0, 0])
+                    x[0] += int((v[0] > 50) == bool(v[1]))
+                    x[1] += 1
+    return {k: r_ / n for k, (r_, n) in acc.items() if n >= min_n}
+
+def weighted_council(pairs, a):
+    if not pairs:
+        return {}
+    pairs = [tuple(p) + (1.0,) * (3 - len(p)) for p in pairs]
+    codes = list(a.get('instruments') or {})
+    known = [max(h - 0.5, 0.0) + 0.01 for _, h, _ in pairs if h is not None]
+    mid = sum(known) / len(known) if known else 1.0
+    ws = [(w, (max(h - 0.5, 0.0) + 0.01 if h is not None else mid) * max(t, 0.01)) for w, h, t in pairs]
+    tot = sum(x for _, x in ws)
+    mean = {k: sum(w.get(k, 0) * x for w, x in ws) / tot for k in codes}
+    cap, mn = float(a.get('cap', 0.25)), float(a.get('min', 0.05))
+    return {k: round(min(v, cap), 6) for k, v in mean.items() if v >= mn}
+
+def random_legal(seed, codes, a):
+    rnd = random.Random(int(hashlib.sha256(seed.encode()).hexdigest()[:12], 16))
+    cap, mn = float(a.get('cap', 0.25)), float(a.get('min', 0.05))
+    for _ in range(50):
+        k = rnd.randint(4, min(8, len(codes)))
+        w = {x: round(rnd.uniform(mn, cap), 4) for x in rnd.sample(sorted(codes), k)}
+        if sum(w.values()) <= 1:
+            return w
+    return {x: mn for x in sorted(codes)[:4]}
+
+def targets(sd, run_issue, issues_dir, seats, books=None, prev=None, first=True):
+    a = A()
+    books = books or {}
+    codes = list(a.get('instruments') or {})
+    t_open = int(datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()).timestamp())
+
+    lo = int(datetime.datetime(prev.year, prev.month, prev.day, 9, 30, tzinfo=C.zone()).timestamp()) if prev else 0
+    d_lo = prev or (sd - datetime.timedelta(days=10))
+    last_, calls_, bench_m = {}, {}, {}
+    try:
+        names = sorted(os.listdir(C.root(issues_dir)))
+    except OSError:
+        names = []
+    for rid in names:
+        if not os.path.isdir(C.run_dir(rid, issues_dir)) or not rid[:4].isdigit():
+            continue
+        try:
+            if not d_lo <= C.day_of_1d(rid) <= sd:
+                continue
+        except Exception:
+            continue
+        iss = C.read_json(os.path.join(C.run_dir(rid, issues_dir), 'issue.json'), {}) or {}
+        if not iss.get('answers'):
+            continue
+        for seat, ans in C.counted_answers(rid, iss, t_open, issues_dir).items():
+            pf = ans.get('portfolio')
+            at = C._ts(ans.get('_at')) or 0
+            if pf and lo < at <= t_open and (seat not in last_ or at >= last_[seat][0]):
+                last_[seat] = (at, pf, rid)
+                calls_[seat] = calls_of(ans)
+    book_ = C.read_jsonl(C.book_path(issues_dir))
+    wfix_ = FEED.words_fixes(book_)
+    for r in book_:
+        if r.get('kind') != 'bench' or not r.get('seat'):
+            continue
+        pf, at = FEED.with_words(r.get('portfolio') or {}, wfix_.get(r.get('n'))), C._ts(r.get('at')) or 0
+        if pf and lo < at <= t_open and (r['seat'] not in last_ or at > last_[r['seat']][0]):
+            last_[r['seat']] = (at, pf, r['run_id'] + '/bench')
+            calls_.pop(r['seat'], None)
+            bench_m[r['seat']] = r
+    best = {k: v for k, v in last_.items() if v[1].get('ok')}
+    tried = {k: list(v[1].get('why') or []) for k, v in last_.items() if not v[1].get('ok')}
+    out, dec = {s: None for s in seats if not s.startswith('_')}, {}
+    for seat in set(best) | set(tried):
+        if seat in best:
+            pf = best[seat][1]
+            words = {k: pf.get(k) for k in ('why_text', 'risk', 'revise_if', 'mandate') if pf.get(k)}
+            if pf.get('hold'):
+                out[seat] = 'hold'
+                dec[seat] = {'ok': True, 'kind': 'hold', 'why': [], 'run': best[seat][2], 'conf': {}, **words}
+                continue
+            w = {k: v for k, v in (pf.get('weights') or {}).items() if k in codes}
+            gone = sorted(set(pf.get('weights') or {}) - set(w))
+            was = (books.get(seat) or {}).get('weights')
+            now_ = (books.get(seat) or {}).get('now_w') or {}
+            drift = any(abs(now_.get(k, 0) - w.get(k, 0)) >= DRIFT for k in set(w) | set(now_))
+            if was is not None and (books.get(seat) or {}).get('units') is not None and set(w) == set(was) \
+                    and all(abs(w[k] - was[k]) < 0.005 for k in w) and not gone and not drift:
+
+                out[seat] = 'hold'
+                dec[seat] = {'ok': True, 'kind': 'no_change', 'why': [], 'run': best[seat][2], 'conf': pf.get('conf') or {}, **words}
+                continue
+            out[seat] = w
+            dec[seat] = {'ok': True, 'kind': 'trade', 'why': [f'retired:{k}' for k in gone], 'run': best[seat][2], 'conf': pf.get('conf') or {},
+                         'rules': pf.get('rules'), 'calls': calls_.get(seat) or {}, 'sealed': MORE.iso_et(best[seat][0], C.zone()), **words}
+        else:
+            dec[seat] = {'ok': False, 'kind': 'late' if tried[seat] == ['late'] else 'refused', 'why': tried[seat]}
+    for seat, d_ in dec.items():
+        rid_ = str(d_.get('run') or '').split('/')[0]
+        if rid_:
+            m_ = ((C.read_json(os.path.join(C.run_dir(rid_, issues_dir), 'issue.json'), {}) or {}).get('metas') or {}).get(seat) or {}
+            if '/bench' in str(d_.get('run')) and (bench_m.get(seat) or {}).get('model'):
+                m_ = bench_m[seat]
+            if m_.get('model'):
+                d_['model'] = m_['model'] + (f' · {m_["mode"]}' if m_.get('mode') else '')
+            if m_.get('side'):
+                d_['side'] = m_['side']
+    for seat in out:
+        if not seat.startswith('_') and seat not in dec:
+            dec[seat] = {'ok': False, 'kind': 'none', 'why': []}
+    if not first:
+        out.update({k: None for k in ('_council', '_council_w', '_cash', '_equal', '_random', '_passive', '_readers')})
+        out['_spy'] = 'hold' if (books.get('_spy') or {}).get('units') else {'SPX': 1.0}
+        out.update(MORE.more_targets(out, books, run_issue, codes, a, None, False, council_weights))
+        out.update(MORE.versions(out, books, dec))
+        out.update(MORE.talk_targets(sd, prev, books, issues_dir))
+        out.update(MORE.modal_targets(sd, prev, books, issues_dir))
+        out.update(MORE.roles_targets(sd, prev, books, issues_dir))
+        out.update(MORE.oldver_targets(sd, prev, books, issues_dir, out, dec))
+        return out, MORE.crowd_dec(dec, out, books, codes)
+    held_w = lambda k_: {k: x for k, x in ((books.get(k_) or {}).get('now_w') or {}).items() if k in codes}
+    mean_of = [w if isinstance(w, dict) else held_w(k_) for k_, w in out.items()
+               if not k_.startswith('_') and (w is not None or (books.get(k_) or {}).get('value') is not None)]
+    out['_council'] = council_weights(mean_of, a)
+    hits = past_hits(sd, issues_dir, before=datetime.datetime(sd.year, sd.month, sd.day, 9, 30, tzinfo=C.zone()))
+    pairs = [(w if isinstance(w, dict) else held_w(k_), hits.get(k_), trust((books.get(k_) or {}).get('wd'))) for k_, w in out.items()
+             if not k_.startswith('_') and (w is not None or (books.get(k_) or {}).get('value') is not None)]
+    out['_council_w'] = weighted_council(pairs, a)
+    out['_cash'] = {}
+    out['_equal'] = {k: round(1 / len(codes), 6) for k in codes}
+    out['_random'] = random_legal(sd.isoformat(), codes, a)
+    out['_passive'] = dict(a.get('passive') or {})
+    rw_ = FEED.readers_weights(t_open, a, live=os.path.realpath(issues_dir) == os.path.realpath(C.ISSUES_DIR))
+    was_ = (books.get('_readers') or {}).get('weights')
+    out['_readers'] = None if rw_ is None else ('hold' if was_ is not None and set(rw_) == set(was_) and (books.get('_readers') or {}).get('units')
+                                                 is not None and all(abs(rw_[k] - was_[k]) < 0.005 for k in rw_) else rw_)
+    out['_spy'] = 'hold' if (books.get('_spy') or {}).get('units') else {'SPX': 1.0}
+    out.update(MORE.more_targets(out, books, run_issue, codes, a, held_w, True, council_weights,
+                                 {k_: d_.get('conf') for k_, d_ in dec.items() if d_.get('conf')}))
+    out.update(MORE.versions(out, books, dec))
+    out.update(MORE.talk_targets(sd, prev, books, issues_dir))
+    out.update(MORE.modal_targets(sd, prev, books, issues_dir))
+    out.update(MORE.roles_targets(sd, prev, books, issues_dir))
+    out.update(MORE.oldver_targets(sd, prev, books, issues_dir, out, dec))
+    return out, MORE.crowd_dec(dec, out, books, codes)
+
+def hourly_open(sym, t_open, t_close):
+    import urllib.parse
+    u = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?period1={t_open - 3600}&period2={t_close + 3600}&interval=1h'
+    r = C.get_json(u)['chart']['result'][0]
+    q = ((r.get('indicators') or {}).get('quote') or [{}])[0]
+    t0 = o = cl = None
+    for t, op, c in zip(r.get('timestamp') or [], q.get('open') or [], q.get('close') or []):
+        t = int(t)
+        if t0 is None and op is not None and t_open <= t < t_open + EXEC_WINDOW:
+            t0, o = t, op
+        if c is not None and t_open <= t < t_close and t >= t_close - 90 * 60:
+            cl = c
+    return t0, o, cl
