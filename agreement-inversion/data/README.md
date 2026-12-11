@@ -1,4 +1,4 @@
-> Data and code for *Agreement Inversion Is Not a Mid-Tier Property: Precision of Agreed LLM Answers Follows Pair Accuracy* ([SSRN 7682960](https://ssrn.com/abstract=7682960); full text in the [folder above](../)). This is the package that was deposited on Zenodo as 10.5281/zenodo.24090584 (9 November 2026) until December 2026; it now lives here. Licence as there: CC BY 4.0.
+> Data and code for *Agreement Inversion Is Not a Mid-Tier Property: Precision of Agreed LLM Answers Follows Pair Accuracy* ([SSRN 7682960](https://ssrn.com/abstract=7682960); full text in the [folder above](../)). This is the package that was deposited on Zenodo as record no. 24090584 (9 November 2026) until December 2026; it now lives here. Licence as there: CC BY 4.0.
 
 # Supplementary material: code and data
 
