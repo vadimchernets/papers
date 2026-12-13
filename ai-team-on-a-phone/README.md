@@ -1,4 +1,4 @@
-# 6-7: Coordinating Seven Consumer AI Assistants on a Phone Through a Shared Mailbox
+# 6-7 AI Team on a Phone: Coordinating Seven Consumer AI Assistants Through a Shared Mailbox
 
 *Architecture, single-day empirical record, recursive tool creation, failure modes, and a reproducible coordination protocol*
 
