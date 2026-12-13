@@ -1,4 +1,4 @@
-# 6-7 AI Team on a Phone: Coordinating Seven Consumer AI Assistants Through a Shared Mailbox
+# 6-7 AI Team on a Phone: Automated AI Orchestration via Gmail
 
 *Architecture, single-day empirical record, recursive tool creation, failure modes, and a reproducible coordination protocol*
 
