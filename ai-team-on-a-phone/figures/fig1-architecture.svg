@@ -29,7 +29,7 @@
   <text x="466" y="68" text-anchor="middle" class="zone-title" style="fill:#1a4d8f;">Data Plane: Shared Gmail Drafts</text>
 
   <rect x="666" y="46" width="298" height="475" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="815" y="68" text-anchor="middle" class="zone-title">Vendor Cloud Sessions (7 Named)</text>
+  <text x="815" y="68" text-anchor="middle" class="zone-title">6 Recipient Sessions (chair at left)</text>
 
   <!-- Operator box -->
   <rect x="56" y="82" width="190" height="108" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
@@ -37,7 +37,7 @@
   <text x="151" y="128" text-anchor="middle" class="sub">Sets goals in coordinator chat</text>
   <text x="151" y="144" text-anchor="middle" class="sub">Sends short wake pings</text>
   <text x="151" y="160" text-anchor="middle" class="sub">Approves permission prompts</text>
-  <text x="151" y="176" text-anchor="middle" class="sub">Zero manual content copying</text>
+  <text x="151" y="176" text-anchor="middle" class="sub">No manual copying in core rounds</text>
 
   <!-- Coordinator window -->
   <rect x="56" y="236" width="190" height="106" rx="6" fill="#ffffff" stroke="#1a4d8f" stroke-width="1.8"/>
@@ -111,13 +111,19 @@
   <line x1="151" y1="190" x2="151" y2="233" stroke="#1f2937" stroke-width="1.8" marker-end="url(#arrow-dark)"/>
   <line x1="246" y1="278" x2="327" y2="132" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
   <line x1="327" y1="348" x2="246" y2="305" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
-  <!-- Data plane between mailbox and sessions -->
-  <line x1="602" y1="126" x2="687" y2="112" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
-  <line x1="602" y1="138" x2="687" y2="174" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
-  <line x1="687" y1="238" x2="605" y2="238" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
-  <line x1="687" y1="302" x2="605" y2="255" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
-  <line x1="687" y1="366" x2="605" y2="340" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
-  <line x1="687" y1="430" x2="605" y2="365" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
+  <!-- Fan-out: task drafts to all six; fan-in: all six to per-author drafts -->
+  <line x1="602" y1="127" x2="687" y2="101" stroke="#1a4d8f" stroke-width="1.2" marker-end="url(#arrow-solid)"/>
+  <line x1="602" y1="127" x2="687" y2="165" stroke="#1a4d8f" stroke-width="1.2" marker-end="url(#arrow-solid)"/>
+  <line x1="602" y1="127" x2="687" y2="229" stroke="#1a4d8f" stroke-width="1.2" marker-end="url(#arrow-solid)"/>
+  <line x1="602" y1="127" x2="687" y2="293" stroke="#1a4d8f" stroke-width="1.2" marker-end="url(#arrow-solid)"/>
+  <line x1="602" y1="127" x2="687" y2="357" stroke="#1a4d8f" stroke-width="1.2" marker-end="url(#arrow-solid)"/>
+  <line x1="602" y1="127" x2="687" y2="421" stroke="#1a4d8f" stroke-width="1.2" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="119" x2="605" y2="204" stroke="#1a4d8f" stroke-width="1.5" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="183" x2="605" y2="217" stroke="#1a4d8f" stroke-width="1.5" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="247" x2="605" y2="230" stroke="#1a4d8f" stroke-width="1.5" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="311" x2="605" y2="243" stroke="#1a4d8f" stroke-width="1.5" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="375" x2="605" y2="256" stroke="#1a4d8f" stroke-width="1.5" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="439" x2="605" y2="269" stroke="#1a4d8f" stroke-width="1.5" marker-end="url(#arrow-solid)"/>
   <!-- Control plane dashed arc over top -->
   <path d="M 246 95 C 340 24, 600 24, 687 95" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
   <text x="466" y="22" text-anchor="middle" class="sub" style="font-weight:600;">Control plane: short human turn-start pings and confirmations (never routed through Gmail)</text>

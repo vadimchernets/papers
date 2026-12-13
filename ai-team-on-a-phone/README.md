@@ -8,6 +8,7 @@ On 12 December 2026 I connected seven consumer AI assistants to one Gmail accoun
 
 | | |
 |---|---|
+| **Version of record** | [SSRN 7818918](https://ssrn.com/abstract=7818918) |
 | **Full text** | [paper.md](paper.md) |
 | **PDF** | [ai-team-on-a-phone.pdf](ai-team-on-a-phone.pdf) |
 | **Figures** | [figures/](figures/) |
