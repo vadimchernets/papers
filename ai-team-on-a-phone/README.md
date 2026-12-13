@@ -1,4 +1,4 @@
-# "6-7" AI Team on a Phone: Automated AI Orchestration via Gmail
+# Phone Coding: Automated AI Team Orchestration on a Smartphone via Gmail
 
 *Architecture, single-day empirical record, recursive tool creation, failure modes, and a reproducible coordination protocol*
 
