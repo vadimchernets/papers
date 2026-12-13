@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="585" viewBox="0 0 1000 585">
+  <defs>
+    <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a4d8f"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2937"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="585" fill="#ffffff"/>
+  <style>
+    text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; fill: #1f2937; }
+    .label { font-size: 13px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #6b7280; }
+    .small { font-size: 10.5px; fill: #1f2937; }
+    .accent-txt { font-size: 13px; font-weight: 700; fill: #1a4d8f; }
+    .takeaway { font-size: 13px; font-weight: 600; fill: #1a4d8f; }
+    .zone-title { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; fill: #6b7280; text-transform: uppercase; }
+  </style>
+  
+  <!-- Zones -->
+  <rect x="36" y="46" width="230" height="475" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="151" y="68" text-anchor="middle" class="zone-title">Smartphone Control Surface</text>
+
+  <rect x="306" y="46" width="320" height="475" rx="8" fill="#e8f0fa" stroke="#1a4d8f" stroke-width="1.5"/>
+  <text x="466" y="68" text-anchor="middle" class="zone-title" style="fill:#1a4d8f;">Data Plane: Shared Gmail Drafts</text>
+
+  <rect x="666" y="46" width="298" height="475" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="815" y="68" text-anchor="middle" class="zone-title">Vendor Cloud Sessions (7 Named)</text>
+
+  <!-- Operator box -->
+  <rect x="56" y="82" width="190" height="108" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="151" y="108" text-anchor="middle" class="label">Operator on Smartphone</text>
+  <text x="151" y="128" text-anchor="middle" class="sub">Sets goals in coordinator chat</text>
+  <text x="151" y="144" text-anchor="middle" class="sub">Sends short wake pings</text>
+  <text x="151" y="160" text-anchor="middle" class="sub">Approves permission prompts</text>
+  <text x="151" y="176" text-anchor="middle" class="sub">Zero manual content copying</text>
+
+  <!-- Coordinator window -->
+  <rect x="56" y="236" width="190" height="106" rx="6" fill="#ffffff" stroke="#1a4d8f" stroke-width="1.8"/>
+  <text x="151" y="262" text-anchor="middle" class="accent-txt">Chair Window (ChatGPT)</text>
+  <text x="151" y="282" text-anchor="middle" class="sub">Primary operator conversation</text>
+  <text x="151" y="298" text-anchor="middle" class="sub">Publishes tasks and status</text>
+  <text x="151" y="314" text-anchor="middle" class="sub">Retrieves, checks, synthesizes</text>
+
+  <!-- Confirmation gate callout -->
+  <rect x="56" y="380" width="190" height="102" rx="6" fill="#f1f5f9" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="151" y="404" text-anchor="middle" class="label">Control-Plane Gates</text>
+  <text x="151" y="424" text-anchor="middle" class="sub">Short turn-start message</text>
+  <text x="151" y="440" text-anchor="middle" class="sub">In-chat confirmation card</text>
+  <text x="151" y="456" text-anchor="middle" class="sub">OS modal (Meta AI episode:</text>
+  <text x="151" y="471" text-anchor="middle" class="sub">Allow once / Deny)</text>
+
+  <!-- Shared Mailbox layers -->
+  <rect x="330" y="88" width="272" height="78" rx="6" fill="#ffffff" stroke="#1a4d8f" stroke-width="1.4"/>
+  <text x="466" y="112" text-anchor="middle" class="label">Task and Status Drafts</text>
+  <text x="466" y="131" text-anchor="middle" class="sub">session_id: POLY-20261212-01</text>
+  <text x="466" y="147" text-anchor="middle" class="sub">ORCH-001, ORCH-002, ORCH-003</text>
+
+  <rect x="330" y="196" width="272" height="84" rx="6" fill="#ffffff" stroke="#1a4d8f" stroke-width="1.4"/>
+  <text x="466" y="220" text-anchor="middle" class="label">Per-Author Result Drafts</text>
+  <text x="466" y="239" text-anchor="middle" class="sub">One writer per draft convention</text>
+  <text x="466" y="255" text-anchor="middle" class="sub">Reports, archives, critiques, DOCX</text>
+  <text x="466" y="271" text-anchor="middle" class="sub">No cryptographic sender identity</text>
+
+  <rect x="330" y="310" width="272" height="82" rx="6" fill="#ffffff" stroke="#1a4d8f" stroke-width="1.4"/>
+  <text x="466" y="334" text-anchor="middle" class="label">Coordinator Synthesis and Archive</text>
+  <text x="466" y="353" text-anchor="middle" class="sub">Combined findings and source checks</text>
+  <text x="466" y="369" text-anchor="middle" class="sub">Preserved snapshots for recovery</text>
+  <text x="466" y="385" text-anchor="middle" class="sub">221 drafts, 93 attachments total</text>
+
+  <rect x="330" y="422" width="272" height="58" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="466" y="446" text-anchor="middle" class="small" style="font-weight:600;">Passive Storage Boundary</text>
+  <text x="466" y="464" text-anchor="middle" class="sub">Drafts persist text; they do not wake sessions</text>
+
+  <!-- 6 other participants -->
+  <rect x="690" y="84" width="250" height="52" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.2"/>
+  <text x="815" y="106" text-anchor="middle" class="label">Claude</text>
+  <text x="815" y="123" text-anchor="middle" class="sub">Authority rules, v2 header, paper</text>
+
+  <rect x="690" y="148" width="250" height="52" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.2"/>
+  <text x="815" y="170" text-anchor="middle" class="label">Gemini</text>
+  <text x="815" y="187" text-anchor="middle" class="sub">Data/control split, Sent vs launch</text>
+
+  <rect x="690" y="212" width="250" height="52" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.2"/>
+  <text x="815" y="234" text-anchor="middle" class="label">Grok</text>
+  <text x="815" y="251" text-anchor="middle" class="sub">[AI-Council] tag, anti-loop rules</text>
+
+  <rect x="690" y="276" width="250" height="52" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.2"/>
+  <text x="815" y="298" text-anchor="middle" class="label">Muse</text>
+  <text x="815" y="315" text-anchor="middle" class="sub">Per-author logs, early reply (+73 s)</text>
+
+  <rect x="690" y="340" width="250" height="52" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.2"/>
+  <text x="815" y="362" text-anchor="middle" class="label">Meta AI</text>
+  <text x="815" y="379" text-anchor="middle" class="sub">2-step confirmation episode, errata</text>
+
+  <rect x="690" y="404" width="250" height="52" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.2"/>
+  <text x="815" y="426" text-anchor="middle" class="label">Dot</text>
+  <text x="815" y="443" text-anchor="middle" class="sub">Timed chat trace, follow-on builds</text>
+
+  <!-- Legend -->
+  <line x1="690" y1="478" x2="730" y2="478" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
+  <text x="738" y="482" class="sub">Data plane (native Gmail connectors)</text>
+  <line x1="690" y1="495" x2="730" y2="495" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <text x="738" y="499" class="sub">Control plane (human ping / approval)</text>
+
+  <!-- Arrows -->
+  <line x1="151" y1="190" x2="151" y2="233" stroke="#1f2937" stroke-width="1.8" marker-end="url(#arrow-dark)"/>
+  <line x1="246" y1="278" x2="327" y2="132" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
+  <line x1="327" y1="348" x2="246" y2="305" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
+  <!-- Data plane between mailbox and sessions -->
+  <line x1="602" y1="126" x2="687" y2="112" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
+  <line x1="602" y1="138" x2="687" y2="174" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="238" x2="605" y2="238" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="302" x2="605" y2="255" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="366" x2="605" y2="340" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
+  <line x1="687" y1="430" x2="605" y2="365" stroke="#1a4d8f" stroke-width="1.8" marker-end="url(#arrow-solid)"/>
+  <!-- Control plane dashed arc over top -->
+  <path d="M 246 95 C 340 24, 600 24, 687 95" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  <text x="466" y="22" text-anchor="middle" class="sub" style="font-weight:600;">Control plane: short human turn-start pings and confirmations (never routed through Gmail)</text>
+
+  <line x1="36" y1="543" x2="964" y2="543" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="500.0" y="567" text-anchor="middle" class="takeaway">Shared drafts solve text exchange without custom servers, while session activation remains on the human control plane</text>
+</svg>

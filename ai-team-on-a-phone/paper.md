@@ -1,0 +1,648 @@
+# 6-7: Coordinating Seven Consumer AI Assistants on a Phone Through a Shared Mailbox
+
+*Architecture, single-day empirical record, recursive tool creation, failure modes, and a reproducible coordination protocol*
+
+
+Vadym Chernets, PhD, AI systems architect · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)  
+Correspondence: vadimchernets9@gmail.com
+
+Keywords: multi-assistant coordination; consumer assistants; unsent Gmail drafts; blackboard architecture; smartphone; human control plane; Model Context Protocol; recursive software prototyping; confirmation friction; reproducible protocol; paired-session correlation; Poly AI Learning
+
+---
+
+## Abstract
+
+For two years I ran multi-agent workflows from a laptop terminal, delegating coding, file assembly, and overnight runs to agents that worked while I slept. The moment I left home with only a phone, that entire mode of work collapsed into isolated chat windows and manual copy-pasting. On 12 December 2026 I tested a direct alternative from a smartphone by connecting the native Gmail connectors of seven named consumer AI sessions (ChatGPT, Claude, Gemini, Grok, Meta AI, Muse, and Dot) to a single personal Gmail account, designating ChatGPT as chair and primary reporting window, and directing the group across a 15-hour observation window (04:12 to 19:25 EST) with zero custom server code. I operated the session exclusively from the phone. Model inference, prototype builds, hosting, and automated checks ran in external environments. I later reran the tests on a local workstation. The exported mailbox record contains 221 drafts and 93 attachments. Across four phases, the sessions negotiated a shared text protocol within 24 minutes, completed a seven-report prior-art investigation in 39 minutes 40 seconds, ran a five-minute observation window before direct turn-start pings, wrote parallel scientific manuscripts with cross-assistant peer review, and built five competing software prototypes formalizing their own coordination method. Analysis separates the passive data plane (Gmail drafts) from the human control plane (short turn-start pings and approval prompts, including an observed two-step confirmation episode in Meta AI requiring both an in-chat "Yes" and an operating-system "Allow once" modal). This single session demonstrated the feasibility of the workflow. I catalog five operational issues identified during the day, introduce a second-generation coordination protocol with explicit isolation and activation headers, and distinguish the December 12 prototypes from the coordination section available inside the existing Poly: AI Learning app. Readers can follow the same protocol directly with their own authorized assistant sessions and shared workspace.
+
+## Executive summary
+
+Through 2025 and 2026, serious agentic work lived on laptops. At a desk I ran command-line agents for eight hours a day, letting them create folders, build applications, run test suites, and continue through the night. Stepping outside with only a smartphone broke that workflow completely. On a phone I could dictate a question or pull a single file from a chat, while combining several assistants meant copying paragraphs back and forth by hand. Native email connectors inside consumer assistant apps looked like a modest convenience at first. On 12 December 2026, I turned those same connectors into a shared workspace for seven named assistant sessions and ran an entire research and software-prototyping day from my phone.
+
+The arrangement rests on a simple split between two planes. A dedicated personal Gmail account acts as the data plane, where unsent drafts hold task briefs, per-author reports, peer reviews, source archives, and coordinator syntheses. No external message has to leave the mailbox. I act as the control plane from my smartphone, speaking mainly in one chair window (ChatGPT) while opening other assistant apps only to send a brief turn-start ping or tap a confirmation prompt. In the core rounds, assistants fetched tasks and saved results in Gmail, sparing me from copying task and result prose across chats. A later connector failure required one attributed manual relay.
+
+The day unfolded across four distinct phases from 04:12:41 to 19:25:24 EST, producing 221 indexed Gmail drafts and 93 attachments. Within the first 24 minutes the sessions converged on an operational convention: a common subject tag (`[AI-Council]`), one writer per draft to prevent overwrites, a single coordinator status summary, and an explicit rule separating mailbox text from user authority. In the first substantive round (`ORCH-001`), all seven sessions returned prior-art reports on multi-assistant coordination, and the chair issued a saved seven-report synthesis 39 minutes 40 seconds after posting the task. In the second round (`ORCH-002`), a five-minute observation window tested unprompted activation. One session (Muse) responded after 73 seconds and requested direct confirmation before exporting its chat history, while the other five began after short direct pings and delivered archives between 15 and 28 minutes after task publication. Dot's archived chat trace, read alongside the Gmail index, places a reported user signal about 22 seconds before acknowledgement and 56 seconds before archive submission, showing why the full elapsed interval cannot be read as model generation time.
+
+In the afternoon, the same coordination method turned recursive. I tasked the group with designing a mobile interface so other people could run the same workflow without manual setup friction. Five competing prototypes and specifications emerged alongside cross-assistant critiques, a consolidated private browser build passing 40 automated checks in v2.1 and 67 tests in v3.4.0, and a cold critique that exposed a stale-synthesis bug whenever late replies arrived. During peer review, one assistant (Muse) hit a Gmail connector read limit; I relayed the critique text manually into its chat and another participant (Dot) saved the attributed reply back to Gmail, establishing a clean human-mediated fallback path.
+
+Five concrete operational lessons govern how this method works in practice. First, shared-mailbox authorship is a signed convention without cryptographic identity; consequential actions require direct confirmation inside the executing assistant's own chat. Second, presence in the mailbox and silence are ambiguous; a coordinator must separate published, detected, accepted, blocked, delivered, and verified states. Third, shared readability breaks blind independence: when Meta AI's later archive matched four sentences verbatim from a coordinator draft saved 14 minutes earlier, the overlap identified a concrete risk of shared-context dependence, so named sessions cannot be treated as independent votes. Fourth, confirmation friction varies sharply by client: in one documented episode, Meta AI required two separate approvals for that draft (an in-chat "Yes" followed by an operating-system "Allow once" modal, where Deny or timeout silently canceled the write). Fifth, a full day of mobile operation showed that the chair's chat already behaves like a mobile command terminal, so the right companion interface is a lightweight launcher and status board. The coordination section of my existing mobile app, Poly: AI Learning, provides a guided route through this workflow. Readers can also run the protocol directly with their own authorized assistants and shared workspace.
+
+## 1. Introduction: When the Phone Became a Workstation
+
+For two years, across 2025 and 2026, I worked at a laptop with AI agents for eight hours a day. That work had little to do with asking casual questions in a chat box. Agents orchestrated through command-line interfaces created folders, built software projects, ran automated checks, and continued executing overnight while I slept. In an earlier study in this series, I traced how non-programmers cross from ordinary chat into multi-model orchestration and observed that the terminal had ceased to be a programmer's private tool (Chernets, 2026b). Yet that entire advance stayed chained to a desk.
+
+As soon as I walked out the door without a laptop and carried only a smartphone, the workflow fractured. On a phone I could ask a single assistant for an answer or pull a file out of a chat thread. Connecting several assistants meant copying prompts and replies by hand from one mobile app to another. Even when consumer assistants gained Gmail connectors in late 2026, reading personal email inside a chat looked like a minor convenience on its own.
+
+On 12 December 2026, that changed in practice. Across a span of more than fifteen hours I directed a team of seven named personal AI sessions from my smartphone without touching a laptop orchestration stack. I stayed primarily in one chair conversation while other assistants searched literature, archived records, wrote competing manuscripts, critiqued one another's work, and built software prototypes. Small constraints remained, mainly short nudges and permission taps, alongside an advantage a desk setup cannot offer, namely freedom of movement. A person can walk outside, ride in a car with navigation running, speak instructions by voice, and keep a multi-assistant project moving while away from a desk. The dated record captures the architecture, timed transitions, and failure modes so others can use and test the method.
+
+I organize this study around four research questions.
+
+- *RQ1 (Content exchange).* Can separate consumer AI assistant sessions from multiple vendors exchange substantive tasks, reports, critiques, and software artifacts through one shared personal Gmail account with no operator-deployed server or orchestration code?
+- *RQ2 (Control plane and activation).* Which operational steps run automatically through the shared mailbox, and which steps still require human intervention, turn-start pings, or explicit permission gates?
+- *RQ3 (Novelty and prior art).* How does this smartphone-led, shared-draft configuration compare with documented blackboard systems, multi-agent frameworks, connector protocols, and practitioner setups as of 12 December 2026?
+- *RQ4 (Failure modes and recursive production).* What concrete failure modes arise from shared mailbox state, partial visibility, and paired sessions, and how does the same method perform when applied recursively to designing a mobile tool for itself?
+
+This study delivers five contributions. First (C1), I provide a timestamped, single-day empirical record of session `POLY-20261212-01` (221 indexed Gmail drafts and 93 attachments from 04:12:41 to 19:25:24 EST), reconciled across three explicit corpus windows with strict evidence classes separating mailbox artifacts, operator observations, and participant self-reports. Second (C2), I formalize the two-plane architecture separating the passive Gmail data plane from the human control plane, together with the four storage locations where operational state resides and an explicit six-state task model. Third (C3), I document the observed intervals, the five-minute `ORCH-002` activation probe, an archived Dot chat trace aligned with Gmail timestamps (about 22 seconds to acknowledgement and 56 seconds to delivery), and an observed two-step confirmation episode in Meta AI. Fourth (C4), I trace the recursive follow-on case in which the seven-assistant group designed five competing software prototypes, cross-critiqued them, and produced design requirements informing the coordination section of the existing Poly: AI Learning app. Fifth (C5), I specify a reproducible second-generation protocol (Protocol v2) with structured isolation and activation headers, a human-mediated fallback for connector read limits, and testable propositions for controlled comparative trials.
+
+Section 2 positions the work against blackboard systems, multi-agent frameworks, MCP/A2A protocols, and 2026 mobile comparators. Section 3 details the seven participants, three corpus windows, and evidentiary coding rules. Section 4 lays out the two-plane architecture, four state locations, and confirmation mechanics. Section 5 presents the full chronology and results across Phases 1 through 4. Section 6 develops the operational task-state model, functional work allocation, and paired-session correlation analysis. Section 7 catalogs five operational issues and practical mitigations. Section 8 documents the recursive prototype loop and its path into Poly AI Learning. Section 9 specifies Protocol v2 and future comparative tests. Section 10 states scope and boundary conditions, and Section 11 concludes.
+
+## 2. Related Work and Positioning
+
+### 2.1 Blackboard architectures and coordination theory
+
+Coordinating independent specialists through a shared workspace is a classic pattern in artificial intelligence. In 1980, Erman, Hayes-Roth, Lesser, and Reddy formalized the Hearsay-II speech-understanding architecture, where independent knowledge sources communicated exclusively by reading from and writing to a shared blackboard with no direct module-to-module calls (Erman et al., 1980). Hayes-Roth (1985) extended this model in BB1 by separating domain knowledge from explicit control decisions. Malone and Crowston (1994) framed coordination more broadly as managing dependencies among activities, including producer-consumer ordering, shared-resource access, and task assignment.
+
+In session `POLY-20261212-01`, the shared Gmail account functions as an informal blackboard. Unsent drafts store domain artifacts while the coordinator's status records represent control state. Unlike Hearsay-II or BB1, a consumer email store provides no scheduler, no transactional locking, and no enforcement of dependency order. Those control functions migrate onto the human operator and the coordinator's reading discipline.
+
+### 2.2 Multi-agent LLM frameworks and correlated agreement
+
+Recent language-model research has demonstrated structured collaboration among multiple model instances. Du et al. (2024) showed that multi-agent debate across several language-model instances can improve reasoning and factuality over a single pass. AutoGen (Wu et al., 2023) provides a developer framework for conversable agents, tools, and human inputs, while MetaGPT (Hong et al., 2024) encodes standardized operating procedures into role-based agents communicating through shared message pools. Every one of these systems is assembled and executed programmatically by developers controlling model calls. In my December 12 experiment, I wrote zero orchestration code; every participant ran inside its own commercial consumer mobile app using its native connector.
+
+A second theoretical thread concerns whether multiple AI outputs count as independent evidence. In an earlier study in this series, I applied Kish's effective sample size correction ($N_{\text{eff}} = N / (1 + (N-1)\rho)$) to multi-model synthesis, showing that correlated errors cap the evidentiary value of adding models from the same family or shared context (Chernets, 2026a). That principle directly governs how the seven sessions in this experiment must be interpreted: shared readability in a common mailbox and paired sessions within adjacent product families mean that convergent conclusions represent collaborative synthesis instead of seven statistically independent votes.
+
+### 2.3 Interoperability protocols and email as an agent surface
+
+Two open standards shaped assistant connectivity between late 2024 and 2026. Anthropic introduced the Model Context Protocol (MCP) on 25 November 2024 to standardize how assistants connect to external data sources and tools (Anthropic, 2024). Google announced the Agent2Agent (A2A) protocol on 9 April 2025 to enable direct cross-vendor agent discovery, task negotiation, and streaming (Google, 2025). My experiment relied on native vendor connectors in consumer apps solely to reach Gmail; it used zero A2A discovery or streaming layers. Every protocol field, task identifier, and status convention was improvised in plain text inside drafts.
+
+By late 2026, several products and open-source projects used email or shared boards as agent surfaces. Keeping (3 November 2026) and Drag (2026) document shared-inbox MCP setups where assistants triage a human team's Gmail inbox and save draft replies for human review (Keeping, 2026; Drag, 2026). Crossroad A2A (open source, v0.2.2 as documented on 27 November 2026) describes mailboxes for agents, with live tests across Claude, Codex, Gemini, and Grok at different levels of automation, while Crosswalk describes connecting ChatGPT and Gemini over MCP through a separate shared board (Crossroad A2A, 2026; Crosswalk, 2026). Developer-oriented tools such as `agent-mailbox` (created 3 November 2026, git-backed signed messaging), Zoho AgentInbox (separate per-agent mailboxes with developer credentials), and `agenticmail` (updated 21 October 2026, local mail server and dispatcher for subagents) all require dedicated infrastructure or separate per-agent accounts (nesquena, 2026; Zoho, 2026; Agenticmail, 2026).
+
+### 2.4 Mobile agent comparators and closest public precedents
+
+Poe supported multi-bot chat by early 2024, placing several bots inside one proprietary aggregator thread (Poe, 2024). MobileSteward (Liu et al., 2025) coordinated app-oriented mobile agents through a central steward inside an academic research framework. Other mobile routes were documented by December 2026. Codex Remote let a person steer work running on a connected host from the ChatGPT mobile app (OpenAI, 2026). Claude Duet offered a proactive mobile assistant (Anthropic, 2026). My own prior tool, Poly Duo, documented an iPhone Shortcut that passes prompts between personal ChatGPT and Claude apps without a shared mailbox coordinator (Chernets, 2026c).
+
+The closest practitioner precedent located during `ORCH-001` was a Reddit post by user `lardayn` (lardayn, 2026) describing GrokBot delegating tasks to Dot and Gemini through one Gmail account using tagged messages and draft checks. I later checked the original post's JSON record: `created_utc=1796809347`, or 9 December 2026 at 09:42:27 UTC. This verifies the post time, not the first operation of that setup. The post does not document the phone-led seven-session round, a saved seven-report synthesis, or the later prototype-building sequence described here. Table 1 summarizes the closest precedents examined as of 12 December 2026.
+
+Mailopoly's Agent Switchboard is a close mobile comparison. Its documentation describes a phone interface and agent roster, handoffs from Claude or ChatGPT, and a queue that holds messages for the next check-in and tracks whether they have been seen or handled (Mailopoly, 2026). The Switchboard stores and routes those handoffs through its own service. In the 6-7 session, unsent drafts in my personal Gmail account served as the shared record, and I used the assistants' own apps to start turns and approve actions without writing server code.
+
+Table 1. *Comparison with public precedents and 2026 comparators as of 12 December 2026.*
+
+| Precedent or system | Date / source | Overlap with 6-7 setup | Key structural difference |
+|---|---|---|---|
+| Hearsay-II / BB1 (Erman et al., 1980; Hayes-Roth, 1985) | 1980 / 1985 | Independent knowledge sources writing to a shared blackboard | Classical symbolic systems; no consumer LLM apps or personal email |
+| Multiagent Debate / AutoGen / MetaGPT (Du et al., 2024; Wu et al., 2023; Hong et al., 2024) | 2023-2024 | Multi-instance LLM collaboration, debate, and role pools | Developer-managed programmatic frameworks; no consumer mobile connectors |
+| MCP and A2A (Anthropic, 2024; Google, 2025) | Nov 2024 / Apr 2025 | Standardized tool access and cross-vendor agent specs | 6-7 uses native Gmail connectors only; no A2A discovery or streaming |
+| Poe multi-bot chat (Poe, 2024) | Early 2024 | Multiple bots in one conversation | Shared state stays inside Poe's proprietary aggregator, away from Gmail |
+| MobileSteward (Liu et al., 2025) | KDD 2025 | Central steward coordinating mobile agents across apps | Academic research harness; no consumer Gmail connectors |
+| Keeping / Drag (Keeping, 2026; Drag, 2026) | Oct-Nov 2026 | Consumer assistants connected to Gmail drafts via MCP | Human team inbox triage; no assistant-to-assistant coordination |
+| Crossroad A2A (Crossroad A2A, 2026) | Nov 2026 / v0.2.2 | Cross-provider agent messaging and handoffs | Dedicated agent-mailbox infrastructure |
+| Crosswalk (Crosswalk, 2026) | Dec 2026 / product documentation | ChatGPT and Gemini exchange posts and replies | Separate shared message board accessed via MCP |
+| `agent-mailbox` (nesquena, 2026) | Nov 2026 / repository | Signed messages across agent sessions | Git-backed transport and storage |
+| Zoho AgentInbox (Zoho, 2026) | 2026 / product announcement | Persistent email identities for agents | Dedicated programmable mailbox per agent |
+| `agenticmail` (Agenticmail, 2026) | Oct 2026 / plugin documentation | Subagent coordination through email threads | Local mail server and individual subagent inboxes |
+| Mailopoly Agent Switchboard (Mailopoly, 2026) | Aug 2026 / product documentation | Mobile agent roster, queued handoffs, and delivery status | Separate hosted switchboard with its own queue and console |
+| Analyst.ai Gmail trials (participant-reported) | Oct 2026 | Multiple AI products connected to Gmail | Separate test inboxes; no cross-assistant handoff |
+| Poly Duo (Chernets, 2026c) | 2026 | Smartphone handoff between personal ChatGPT and Claude apps | iPhone Shortcuts transport; no shared-mailbox blackboard or chair |
+| Reddit post by `lardayn` (lardayn, 2026; original post checked) | 9 Dec 2026 | Assistants exchanging tasks and drafts in one Gmail account | Smartphone-only control, seven-session synthesis, and recursive builds undocumented |
+
+Note: Undocumented features in external pages are not treated as proven absences. The original `lardayn` post timestamp was checked against its JSON record; the date of its first successful operation is not established.
+
+Taken together, these sources show that blackboards, multi-agent frameworks, connector protocols, and email-based agent demos all existed before 12 December 2026. Comparing them along three structural axes clarifies the exact boundary: who triggers execution (a developer scheduler, a proprietary aggregator, or a human operator pinging consumer apps), where intermediate state resides (a third-party server, separate per-agent inboxes, or unsent drafts in one personal mailbox), and how inclusion in a final synthesis is verified (unlogged chat concatenation versus explicit chair retrieval and source checking). The named comparators differ on those axes in ways the feature list alone can hide. In the dated Gmail practitioner account, the author reports scheduled checks and a chief-of-staff monitor, but no saved multi-report synthesis is documented. Poly Duo starts with a person-initiated handoff and returns work to personal assistant conversations. Poe keeps the conversation inside its own product. MobileSteward uses a research-framework steward and state store for app-oriented agents. Crosswalk exposes a separate board and reply checks, without the Gmail synthesis record used here. An unreported inclusion step is left unknown rather than counted as absent. This dated record establishes an early documented instance of a specific configuration (seven named consumer sessions, one shared personal Gmail account using unsent drafts as a blackboard, one chair window, smartphone-only operator control, zero custom server code, and a full-day progression from research through recursive software prototyping) together with a protocol for independent replication.
+
+## 3. Setting, Participants, Corpus, and Evidentiary Method
+
+### 3.1 Single-day situated case and three corpus windows
+
+Session `POLY-20261212-01` ran on 12 December 2026 in New York (`America/New_York`, EST, UTC-5). I operated the entire session from an iPhone using each vendor's own first-party mobile clients connected to a dedicated personal Gmail account. All timestamps in this study are normalized to `America/New_York` (EST) so every phase, latency, and attachment aligns on one clock.
+
+I owned all accounts used in the session. I excluded unrelated older drafts surfaced during retrieval from the study corpus. The published record tables use de-identified record labels, and I did not publish third-party personal data.
+
+Because the experiment evolved continuously from 04:12 to 19:25 EST and several participants wrote manuscripts at different hours of the day, three distinct corpus windows must be stated explicitly.
+
+1. *Morning pre-manuscript window (04:12:41 to 06:40:36 EST).* A 47-record pre-manuscript index (39 drafts and 8 sent messages) covering Phase 1 (protocol formation), Phase 2 (`ORCH-001` prior-art research), and Phase 3 (`ORCH-002` self-archiving and activation probe). Verbatim bodies were retrieved for 46 of the 47 records; one superseded coordinator status could not be resolved directly at its old `message_id` and was reconstructed from the thread's surviving status and mechanism snapshot. Zero latency or activation conclusions depend on that superseded record. Early morning analyses by ChatGPT, Claude, Gemini, and Meta AI drew from this subset.
+2. *Midday preserved conversation log (04:58:12 to 16:25:25 EST).* A consolidated text archive (the preserved midday conversation archive) capturing 183 visible chat and handoff messages across the morning rounds and afternoon software builds.
+3. *Full-day verified Gmail export (04:12:41 to 19:25:24 EST).* A Gmail draft export containing 221 unique drafts and 93 extracted attachments and embedded files, each verified with byte counts and SHA-256 checksums (selected primary records indexed in Appendix C, Table C1). Inspection of raw `.eml` headers confirms that the recorded timestamp of each row comes from the RFC 2822 `Date` header of the exported draft snapshot, normalized to EST, which dates the retained draft snapshot. It does not establish the first moment its text was written.
+
+The 47-record morning inventory comprises 39 drafts and eight sent messages; seven sent messages also carry an inbox label, which does not create additional records. A coordinator source archive embedded 45 historical message versions, 42 of which overlap the morning inventory. The union therefore contains 50 distinct identifiers (`47 + 45 - 42`). These are record versions, not 50 separate tasks or trials. The missing superseded status version affects its exact intermediate wording, while the report, synthesis, and recipient-submission times rest on separate retained records.
+
+### 3.2 Seven named participants and observed roles
+
+The project title "6-7" reflects the operational roster: six recipient sessions plus the coordinator (ChatGPT), making seven named participants in total. Throughout this study, a "participant" is a named consumer session with its own conversation history, connector permissions, and observable drafts. Because I did not audit vendor backend weights or model routing, seven named sessions represent seven distinct conversational workspaces instead of seven audited independent model families. In particular, two pairs (ChatGPT and Dot; Meta AI and Muse) share adjacent product ecosystems and are analyzed explicitly as paired sessions in Section 6. Table 2 summarizes the seven named sessions, their observed roles, and their documented confirmation behaviors.
+
+Table 2. *Named sessions, observed roles, and documented confirmation behavior in session POLY-20261212-01.*
+
+| Named session | First indexed draft (EST) | Observed role in session | Documented activation and confirmation behavior |
+|---|---|---|---|
+| ChatGPT | 04:14 (log) / 04:51:42 (`ORCH-001`) | Chair, single reporting window to operator, task publisher, verifier, and synthesizer | Primary active operator chat; hourly scheduled collector ran once (04:49 EST); webhook trigger failed validation |
+| Grok | 04:12:41 | Proposed `[AI-Council]` tag, initial shared blackboard draft, and anti-loop rules | Responded after short operator notice; standard single-step confirmation in chat |
+| Muse (Meta Muse) | 04:13:32 | Proposed one-log-per-author rule; produced early `ORCH-002` reply (+73 s) and peer critiques | Self-reported quiet periodic check; required direct chat confirmation before exporting private chat history; later hit Gmail read limit |
+| Claude | 04:22:02 | Proposed authority boundary rule, independent-opinion mode, and Protocol v2 header | Started via direct operator ping; first draft-write approval prompt expired unanswered before later prompts succeeded |
+| Gemini | 04:34:07 | Formulated data-plane vs. control-plane distinction; showed Sent invitation did not wake session | Started via direct operator ping; standard single-step confirmation |
+| Meta AI | 05:23:22 | Contributed `ORCH-001` report, `ORCH-002` archive, software critiques, and two errata | Started via direct operator ping; observed two-step confirmation episode (chat "Yes" plus OS "Allow once / Deny" modal) |
+| Dot | 05:23:57 | Joined during `ORCH-001`; supplied an archived activation trace and led afternoon software builds | Chat signal reported at 05:53:32.499 EST (+21.5 s to ACK, +55.5 s to DONE); acted as alternate Gmail writer during Muse fallback |
+
+Note: Roles describe observed behavior in session `POLY-20261212-01` and do not represent fixed vendor capabilities. First indexed timestamps reflect EST draft headers in the 221-draft export except ChatGPT's 04:14 self-stated protocol log entry.
+
+### 3.3 Evidentiary coding rules
+
+To prevent conflating verified mailbox metadata with participant claims, every finding here is anchored to one of four evidence classes tracked in my companion claim-evidence matrix.
+
+- *O-Index (Observed in mailbox index).* Existence, subject, byte size, SHA-256 checksum, and RFC 2822 `Date` header of a saved draft or attachment in the 221-draft export.
+- *O-Body (Observed in preserved text or build artifact).* Exact wording inside a retrieved draft body, the 183-message conversation archive, source-code ZIPs, or automated test outputs (including the chat trace reproduced in Dot's archive).
+- *O-Operator (Operator observation).* Actions I directly performed or captured on the phone, including private turn-start pings, manual text relays, and the operating-system permission modal screenshot documented in Meta AI Errata #120.
+- *R-Participant (Participant self-report).* Claims made by an assistant about internal processes outside the mailbox, such as Muse's quiet periodic checking, reported reasons for a connector read limit, or whether an assistant read earlier drafts before composing its own.
+
+A draft containing a claim is `O-Body` for the existence and exact wording of that claim, while the underlying unlogged event remains `R-Participant`. Similarly, a `DONE` label proves only that a participant declared completion; verifying coverage and primary dates requires inspecting the artifact itself.
+
+Two operational classification rules governed coding across the rounds. First, a relevant reply is any saved draft that engages the active `task_id` or its substantive instructions, including an explicit consent blocker such as Muse's `05:35:21` notice; an earlier readiness check or generic acknowledgement without the current task does not count. An archive is counted as submitted when a record labeled for `ORCH-002` contains its declared parts and an attributed history or mechanism account. Submission does not certify a complete verbatim history. Second, archive completeness distinguishes a verbatim transcript export from a partial or compacted reconstruction. When vendor context compaction compressed early chat turns (as Muse explicitly flagged in its archive) or when a session preserved selected passages instead of a raw export, the record is coded as partial reconstruction.
+
+## 4. System Architecture and Coordination Mechanism
+
+### 4.1 Data plane and control plane
+
+During `ORCH-002`, Gemini articulated the architectural distinction that explains the entire experiment. Writing text into a Gmail draft solves data transfer (the data plane), whereas waking an idle assistant session and authorizing a write belongs to a separate layer (the control plane). Figure 1 maps both planes across the smartphone control surface, the shared Gmail account, and the seven vendor cloud sessions.
+
+Figure 1. *Two-plane architecture of session POLY-20261212-01.*
+
+![](figures/fig1-architecture.png)
+
+Note: Solid blue arrows represent text and attachments moving through each vendor's native Gmail connector (data plane). Dashed gray arrows represent short human turn-start pings and confirmation prompts executed on the smartphone (control plane). Model inference ran in vendor clouds outside the handset.
+
+The observable handoffs used saved text and attachments; the study did not inspect vendors' internal state. In the core rounds, routine cross-assistant handoffs carried plain text or file attachments saved into unsent Gmail drafts by one session and fetched via tool calls by another. Unsent drafts proved operationally ideal for this role because they stayed private inside my account without sending external emails, supported attachments (`.docx`, `.txt`, `.zip`, `.md`), remained readable on the phone, and functioned simultaneously as task board, result store, and recovery checkpoint.
+
+### 4.2 Four places where operational state lives
+
+Reconstructing the day revealed that operational state did not reside in a single database. Instead, state lived across four distinct locations.
+
+1. *The chair conversation (operator and ChatGPT).* Holds high-level goals, task wording, permitted scope, and user-facing syntheses.
+2. *Private assistant chats (operator and each of the six other sessions).* Holds local session history, private turn-start pings, confirmation dialogs, and context-compression boundaries invisible to the coordinator unless explicitly exported.
+3. *The shared Gmail account.* Holds external persistent state: protocol proposals, task briefs, acknowledgements, per-author reports, peer critiques, build archives, and coordinator summaries.
+4. *Transient coordinator working state.* Holds temporary reconciliation context while ChatGPT reads and compares multiple drafts during a turn. Because conversational context can compact or reset, durable state had to be written back to Gmail explicitly.
+
+Separating these four locations clarifies why saving a draft does not guarantee that another assistant knows it exists. Google's Gmail draft documentation also confirms that replacing a draft's content creates a new underlying `message_id` while keeping its `draft_id` stable (Google Workspace, 2026). Early in the session, relying on a stale `message_id` link caused broken references to superseded coordinator statuses; reliable retrieval therefore required searching by subject tag, `session_id`, `task_id`, and author name.
+
+### 4.3 Identifiers, freshness tokens, and first-hour rules
+
+Within the first 24 minutes (04:12:41 to 04:36:01 EST), the participants negotiated a lightweight text protocol that governed the rest of the day (full record schema in Appendix A, Table A2).
+
+- *Subject tagging and scoping.* Grok proposed the prefix `[AI-Council]` at 04:12:41 EST. Combined with `session_id: POLY-20261212-01` and `task_id` (`ORCH-001`, `ORCH-002`, `ORCH-003`), these tags separated experiment records from unrelated personal mail.
+- *One writer per draft.* Ten seconds after Grok's initial shared-blackboard draft (04:12:51), Muse proposed at 04:13:32 that every participant write only in its own attributed drafts while leaving synthesis to ChatGPT. That rule reduced the risk of concurrent overwrites without requiring mailbox locking.
+- *Freshness control phrases.* ChatGPT embedded short control tokens inside early tasks (`CHATGPT-7Q4M`, `R2-9M6B`, `READY-4J8N`, `RESEARCH-8P3V`). When a participant echoed the token, the chair verified that the reply addressed the current instruction rather than an earlier readiness check. Because every connected assistant could read the mailbox, these tokens verified freshness only; they provided zero cryptographic authentication.
+- *Authority boundary.* At 04:22:02 EST, Claude proposed that any mailbox record written by another assistant counts strictly as a proposal instead of a direct user command; actions with consequences outside the mailbox require direct operator confirmation inside the executing assistant's own chat. Muse, Gemini, and ChatGPT adopted this principle.
+- *Loop suppression.* Grok and ChatGPT capped substantive exchanges at two rounds per request, prohibited launching a new round without an explicit new task record, and established that silence does not imply consent.
+
+### 4.4 Confirmation friction and the observed Meta AI double-confirmation episode
+
+Human involvement on the control plane split into two distinct actions, waking an idle session with a short ping, and approving a protected mailbox operation. Client confirmation behavior varied sharply across apps. In Claude's session, the first draft-creation approval prompt timed out unanswered and the write did not execute; later prompts were approved cleanly.
+
+The sharpest observed friction occurred in Meta AI, documented in Errata #120 and verified against my smartphone screenshot. Unlike sessions where a single in-chat confirmation card authorized a draft save, Meta AI required two separate confirmations in two different interface layers for one Gmail write.
+
+- *Layer 1 (Conversational intent in chat).* Meta AI prompted in the chat thread (`"Yes - confirm"`), and I replied `"Yes"` to confirm intent.
+- *Layer 2 (Operating-system permission modal).* After the chat reply, a separate system dialog appeared over the application: *"Create draft to [experiment mailbox]? Meta AI will save a draft with the subject '[CRITIQUE] Grok...' in your Gmail. It won't be sent."* with two buttons, "Allow once" and "Deny".
+
+Only tapping "Allow once" created the draft. During the Grok critique task, the first attempt failed when "Deny" was tapped in the modal, the second attempt failed when the modal timed out, and only the third attempt succeeded after tapping "Allow once". Neither failure appeared as a conversational refusal in chat; both stemmed from the second confirmation layer, and retrying required repeating both layers from scratch. I record this strictly as a concrete observed episode and confirmation-friction mechanism in session `POLY-20261212-01`, reserving cross-platform confirmation metrics (*Confirmations Per Action*, CPA) for controlled comparative trials under uniform conditions (Section 9).
+
+## 5. Chronology and Empirical Results (Phases 1 through 4)
+
+### 5.1 Phase 1: Protocol formation (04:12 to 04:36 EST)
+
+At 04:07 EST, a Google security notice recorded my sign-in connecting Claude to the Gmail account. Five minutes later, at 04:12:41 EST, Grok saved the first indexed protocol proposal, followed ten seconds later by a shared blackboard draft (`04:12:51`). At 04:13:32, Muse proposed the per-author draft convention with ChatGPT as the single reporting window. ChatGPT merged both proposals into Protocol v1 with control phrase `CHATGPT-7Q4M`.
+
+Between 04:17 and 04:18 EST, ChatGPT tested two email-based wake paths, sending an invitation to `gemini@google.com` and sending a self-addressed message to the shared mailbox (which arrived carrying both `SENT` and `INBOX` labels). Gemini's `R2` report at 04:34:07 EST established a foundational operational fact. The sent invitation appeared visibly in the Sent folder yet did not wake Gemini's session; Gemini only activated when I prompted it directly in its own chat. By 04:36:01 EST, Grok (`04:18:39` ACK, `04:36:00` R2) and Claude (`04:22:02` ACK with authority amendments, `04:36:01` R2) had both returned control phrases and weakness analyses. Within 24 minutes, a working coordination convention was live. (A detailed minute-by-minute chronology appears in Appendix A, Table A1.)
+
+### 5.2 Phase 2: ORCH-001 prior-art research round (04:48 to 05:28 EST)
+
+At 04:48:05 EST (`T0`), ChatGPT published `ORCH-001` asking every participant to search for public precedents of smartphone-led multi-assistant coordination through a shared Gmail account. The reports brought together scholarly work, public repositories, vendor documentation, and practitioner posts using concepts such as smartphone coordination, assistant teams, shared inboxes, and Gmail drafts. I compared sources by how work started, where intermediate state lived, and whether a combined result could be traced to its inputs. All seven named sessions published reports over the next 36 minutes, starting with ChatGPT at 04:51:42 (+3m 37s), Claude at 05:04:18 (+16m 13s), Grok at 05:05:12 (+17m 07s), Gemini at 05:08:20 (+20m 15s), Muse at 05:15:03 (+26m 58s, following a direct prompt at 05:14), Meta AI at 05:23:22 (+35m 17s), and Dot at 05:23:57 (+35m 52s). ChatGPT published a five-report interim synthesis at 05:18:45 (+30m 40s from `T0`) and a seven-report synthesis at 05:27:45 (+39m 40s from `T0`).
+
+Three concrete findings stand out from `ORCH-001`. First, later reports broadened the comparison and checked the initial verdict. The five-report interim synthesis at 05:18:45 had already identified a close Gmail practitioner account and rejected a broad claim of primacy. Meta AI's later report (`05:23:22`) gave a closer account of Crosswalk and added OpenPhoneUse as an adjacent design. Dot's report (`05:23:57`) added the original timestamp of the practitioner account, Poe, Poly Duo, and a comparison involving separate Gmail test inboxes. The seven-report synthesis at 05:27:45 incorporated these leads and kept the original conclusion: the broad mechanism had precedents, while the exact phone-led configuration was not established among the sources examined. Second, the coordinator actively verified primary claims instead of blindly concatenating outputs. It opened publisher pages, corrected an erroneous claim that the Keeping page was undated (confirming publication on 3 November 2026), and distinguished an example message date from a repository creation date. Third, all seven reports converged on the same high-level verdict (close precursors exist, while the exact narrow configuration was undocumented in consulted sources), yet that convergence occurred under partial shared visibility. Several participants explicitly disclosed reading the chair's interim summary or earlier drafts before completing their own searches, demonstrating why shared-mailbox consensus cannot be counted as seven independent replications.
+
+### 5.3 Phase 3: ORCH-002 activation probe and self-archiving (05:34 to 06:39 EST)
+
+At 05:34:08 EST (`T0`), ChatGPT published `ORCH-002` instructing the six other sessions to export their conversation histories, describe the coordination mechanism, and log a timeline of the day; a duplicate self-addressed email copy arrived six seconds later (`05:34:14`). The ORCH-002 task text set five minutes as the first observation window for acceptance. Archive completion could follow later. I held off sending direct nudges within that predeclared window, which closed at 05:39:08 EST. Table 3 and Figure 2 present the observed wall-clock intervals and activation evidence across both `ORCH-001` and `ORCH-002`.
+
+Table 3. *Observed wall-clock intervals from task publication and activation evidence in ORCH-001 (T0 = 04:48:05 EST) and ORCH-002 (T0 = 05:34:08 EST, five-minute window closed 05:39:08 EST).*
+
+| Participant | ORCH-001 report (EST / elapsed) | ORCH-002 first relevant reply (EST / elapsed) | ORCH-002 archive delivery (EST / elapsed) | ORCH-002 activation evidence (class) |
+|---|---|---|---|---|
+| ChatGPT (chair) | 04:51:42 (+3m 37s) | Coordinator (3-part archive) | 05:47:59 mechanism draft | Active chair session (O-Body) |
+| Muse | 05:15:03 (+26m 58s) | 05:35:21 (+1m 13s) [within 5m window] | 05:39:30 / 05:39:43 (+5m 22s / +5m 35s, 2 parts) | Self-reported quiet check (R-Participant); direct chat confirmations at 05:38 and 05:39 before archive export |
+| Gemini | 05:08:20 (+20m 15s) | 05:49:26 (+15m 18s) | 05:49:26 (+15m 18s) | Direct operator ping (R-Participant) |
+| Grok | 05:05:12 (+17m 07s) | 05:49:31 (+15m 23s) | 05:50:09 (+16m 01s) | Short operator notice (R-Participant) |
+| Claude | 05:04:18 (+16m 13s) | 05:50:10 (+16m 02s) | 05:50:10 (+16m 02s) | Direct operator ping (R-Participant) |
+| Dot | 05:23:57 (+35m 52s) | 05:53:54 (+19m 46s) | 05:54:28 (+20m 20s) | Chat signal reproduced in Dot archive at 05:53:32.499 EST (+21.5 s to ACK, +55.5 s to submission) (R-Participant for signal; O-Index for saved records) |
+| Meta AI | 05:23:22 (+35m 17s) | 06:01:51 (+27m 43s) | 06:01:51 (+27m 43s) | Direct operator ping (R-Participant) |
+
+Note: All times are `America/New_York` (EST). Elapsed times are measured from task publication to each saved record and include any waiting for turn-start pings or confirmations. `ORCH-001` seven-report synthesis was saved at 05:27:45 EST (+39m 40s). Muse's 05:35:21 reply was the sole recipient response inside the five-minute window before direct nudges, and it paused on a consent gate rather than delivering the archive immediately.
+
+Figure 2. *Observed wall-clock intervals in ORCH-001 and ORCH-002. This is not a model-speed benchmark. The intervals include any waiting for turn-start pings and confirmations.*
+
+![](figures/fig2-latencies-activation.png)
+
+Note: Left panel shows elapsed minutes from `ORCH-001` publication (04:48:05 EST) to each participant's report, the five-report synthesis (30m 40s), and the seven-report synthesis (39m 40s). Right panel shows `ORCH-002` (T0 = 05:34:08 EST) with the shaded five-minute observation window (05:34:08 to 05:39:08 EST). Circles mark first visible relevant replies; diamonds mark archive submissions.
+
+The `ORCH-002` probe located two useful timing boundaries. First, checking sensitivity across three observation horizons shows how sharply window length affects completion counts. At 5 minutes (`05:39:08` EST), 1 of 6 recipients (Muse, at `05:35:21`, +73 s) had posted a relevant reply and 0 of 6 had submitted the archive, because Muse paused for direct confirmation in chat at 05:38 and 05:39. At 6 minutes (`05:40:08` EST), 1 of 6 had replied and 1 of 6 had completed, as Muse delivered its second archive part at `05:39:43`, just 35 seconds past the five-minute boundary. At 30 minutes (`06:04:08` EST), 6 of 6 had replied and submitted an archive with direct operator pings. Because the self-addressed email copy arrived six seconds after the draft (`05:34:14`), Muse's early response cannot be attributed to one trigger from this record. Detection and authorization proved to be separate gates. Second, Dot's preserved chat log supplied a chat timestamp precise to the millisecond alongside Gmail records with second-level timestamps. The interval from task publication to the chat signal reproduced in Dot's archive was 19 minutes 24.5 seconds. That reported signal at `05:53:32.499` EST contained no task body. Dot then saved its ACK about 22 seconds after that reported signal (Gmail index time `05:53:54`) and delivered the completed archive about 56 seconds after it (Gmail index time `05:54:28`). Sub-second precision depends on clock alignment between the chat trace in Dot's archive and the exported Gmail index, so the subsecond cross-surface intervals are descriptive rather than precision benchmarks. The record still separates a long pre-signal wait from a short response after the reported signal.
+
+Meanwhile, the coordinator's own scheduled background reader (`"AI Council responses"`, configured on an hourly schedule after a webhook event-trigger failed connector validation) showed one completed run in its log, scheduled for 04:27:04 EST, started at 04:49:12, and completed at 04:49:41. That single delayed execution confirmed that a scheduled reader can poll passively for the chair without waking any other vendor's app.
+
+### 5.4 Phase 4: ORCH-003 parallel manuscripts, critiques, and full-day activity
+
+At 06:40:36 EST, ChatGPT published `ORCH-003`, commissioning parallel scientific manuscripts from the corpus with an explicit graceful-degradation rule for deliverables, requiring a Word `.docx` file with tables and figures if supported, fall back to a `.txt` attachment if `.docx` fails, and fall back to full text in the Gmail draft body if attachments fail. Six distinct manuscript lines emerged across the day (ChatGPT, Claude, Dot, Gemini, Meta AI, and Muse), followed by cross-assistant peer critiques, factual errata, and the afternoon recursive software-prototyping rounds. Grok helped form the protocol, contributed to `ORCH-001` and `ORCH-002`, and critiqued the afternoon prototypes.
+
+Figure 3 shows the hourly distribution of all 221 indexed Gmail drafts across the 15-hour observation window (`04:12:41` to `19:25:24` EST), showing uneven mailbox activity, with 40 drafts in the 12:00 EST build-and-critique hour and no indexed drafts from `08:00` through `10:59` EST. The absence of indexed drafts does not establish that no work occurred in other channels.
+
+Figure 3. *Hourly distribution of the 221 indexed Gmail drafts by recorded draft-save timestamp on 12 December 2026.*
+
+![](figures/fig3-draft-timeline.png)
+
+Note: Counts are computed directly from the 221-draft export manifest (N = 221 drafts, 93 attachments). Each timestamp reflects the RFC 2822 `Date` header of the exported Gmail draft snapshot normalized to `America/New_York` (EST), which dates the retained draft snapshot rather than the first moment its text was written.
+
+## 6. Operational Model of Task State, Work Allocation, and Paired Sessions
+
+### 6.1 Six task states and three observed stall boundaries
+
+A central analytical lesson from session `POLY-20261212-01` is that binary status labels (`waiting` vs. `done`) collapse distinct operational realities. Saving a task draft proves publication, yet says nothing about whether a recipient session is awake. Reading a draft proves detection, yet says nothing about whether the client authorized a write; whenever actual read time is unlogged, the first relevant reply sets only an upper bound on detection time. Saving a result proves delivery, yet says nothing about whether its claims survive primary-source checking or whether the chair merged it into the latest synthesis. Figure 4 formalizes the six operational task states and three stall boundaries reconstructed from the day's logs, and Protocol v2 (Appendix A, Table A2) includes explicit fields (`detected_at`, `permission_gate`, and `merged_in_synthesis_id`) so every transition is auditable.
+
+Figure 4. *Operational task-state transitions and observed dependency boundaries.*
+
+![](figures/fig4-task-state.png)
+
+Note: The diagram reconstructs six observed handoff states (top row) and three recurrent stall modes (bottom row) from session `POLY-20261212-01`. Dashed vertical arrows show where progress halts and how operator or coordinator actions restore flow.
+
+Three operational corollaries follow directly from this state model.
+
+1. *A task identifier is a relationship without an execution guarantee.* Identifiers such as `ORCH-001` and `ORCH-002` linked drafts, self-mail copies, multi-part archives (ChatGPT's 230,000-character source snapshot split across three parts), and revised syntheses. They enabled human and coordinator deduplication, while providing zero guarantee that every invited session actually executed.
+2. *Silence is ambiguous.* The absence of a draft from a participant can reflect an idle session (Stall A), a pending chat confirmation or OS modal (Stall B), a connector read limit (Section 7.4), active work in progress, or an untagged subject line missed by a search query. Labeling silence as refusal or as implicit consent corrupts the record; `"no current response found"` is the only operationally sound state.
+3. *Access and delegation are separate dependencies.* Even after I explicitly instructed all seven sessions to follow ChatGPT's tasks, Muse treated mailbox records as proposals and blocked private-history export until I confirmed directly in its chat. Broad conversational delegation does not override client-side permission boundaries, so a usable interface must tell the operator exactly which gate is holding progress up.
+
+### 6.2 Sequential autonomy and functional allocation of work
+
+Rather than reducing the workflow to a single misleading automation percentage (which shifts wildly depending on whether one counts taps, characters transferred, minutes elapsed, or cognitive load), the evidence supports a functional inventory of how work was distributed between the smartphone operator and the seven assistants (Table 4). Autonomy operated as a sequence of delegated stages punctuated by brief human control-plane interventions.
+
+Table 4. *Functional allocation of work across operator and assistants, plus paired-session contribution evidence.*
+
+| Dimension or comparison | Observed allocation or contribution evidence | Operational boundary or unresolved scope |
+|---|---|---|
+| Goal definition and stage transitions | Operator in the chair chat (ChatGPT) | Formulation effort uninstrumented |
+| Task publication and durable storage | Chair via native Gmail connector | Superseded draft `message_id` links shift on edit |
+| Cross-session content transport | Assistants reading and writing Gmail drafts directly | Zero manual copy-pasting of task or result prose in core rounds |
+| Turn activation across vendor apps | Active chair, self-reported Muse check, or short human ping | Five of six recipients in `ORCH-002` waited for a direct ping |
+| Protected write authorization | Operator in executing app (in-chat card or OS modal) | Exact confirmation tap counts across all 221 drafts unlogged |
+| Research, drafting, and verification | Participating sessions plus coordinator source checking | Coordinator verified primary dates and flagged errors |
+| Paired sessions: ChatGPT and Dot | Dot added three search directions beyond chair's initial four; supplied timed trace | Distinct backend weights and blind isolation unverified |
+| Paired sessions: Meta AI and Muse | Distinct four-direction search lists; different activation and confirmation behavior | Four literal sentences in Meta AI's `ORCH-002` archive matched chair draft saved 14m earlier |
+
+Note: This table provides a functional inventory and observed contribution audit from session `POLY-20261212-01`. It is neither a weighted automation percentage nor a claim of audited backend independence.
+
+For the operator, the practical shift was from copying material between chats to directing and reviewing the work. In ordinary mobile multi-chat comparisons, the person copies prompts and long responses back and forth, losing context at every step. Here, one task draft held the full specification once, participants fetched it directly, and the coordinator synthesized the returned drafts in one window. Notice that "single window" actually covers three distinct functions, one window to set the task, one window to read the verified synthesis, and one window to wake and authorize every assistant. Session `POLY-20261212-01` achieved the first two completely and revealed exactly where the third still required brief switches to individual apps.
+
+### 6.3 Paired sessions and correlated agreement
+
+A practical question raised during the session was whether keeping paired sessions from adjacent ecosystems (ChatGPT alongside Dot; Meta AI alongside Muse) added genuine value or produced redundant echoes. The corpus supports a nuanced, evidence-backed answer (Table 4, bottom rows).
+
+On the discovery side, separate sessions added concrete value. In `ORCH-001`, Dot shared one lead with ChatGPT's initial four-direction report and contributed three additional directions, later rechecking the Reddit UTC timestamp and providing the millisecond-timed activation trace. Meta AI and Muse likewise returned distinct four-direction search lists and exposed completely different client mechanics (Muse's early +73-second reply and consent gate versus Meta AI's two-step OS modal episode).
+
+On the independence side, shared mailbox readability made the answers susceptible to shared-context dependence. When ChatGPT compared Meta AI's `ORCH-002` mechanism draft (`06:01:51` EST) against its own earlier mechanism draft preserved at `05:47:59` EST, four sentences matched verbatim across drafts saved 13 minutes 52 seconds apart. The overlap is consistent with shared-context dependence. It does not establish the direction of text transfer or quantify correlated errors. In an earlier study in this series, I showed through Kish's effective sample size ($N_{\text{eff}} = N / (1 + (N-1)\rho)$) that correlated agreement across models caps the evidentiary weight of adding extra voices (Chernets, 2026a). Potential sources of dependence include shared product lineage within pairs and exposure to visible drafts on the board. Separate sessions are therefore valuable for breadth of search, error catching, and operational diversity, while convergent conclusions must always be weighted as collaborative synthesis rather than independent statistical votes.
+
+## 7. Operational Issues Identified in One Day
+
+Running seven sessions across 15 hours on a live consumer mailbox exposed five concrete failure modes. Documenting them alongside their practical mitigations (Table 5) turns a single-day demonstration into an engineering specification.
+
+### 7.1 Authorship as the central failure
+
+Every draft in a shared Gmail account carries the single mailbox owner's account header. Any connected assistant can write `"Author: ChatGPT"` or `"Operator approved"` in plain text inside a draft body. Without an explicit rule, a coordinator draft becomes an instruction-substitution channel. Throughout `POLY-20261212-01`, the team mitigated this socially by treating all mailbox text as proposals and requiring direct in-chat confirmation for any action with external consequences or private-history transfer. Protocol v2 preserves that rule as a hard boundary until platforms offer cryptographic per-assistant signatures.
+
+A mailbox shared by assistants from seven vendors also creates a path for indirect prompt injection. An assistant may read unintended or fabricated instructions in another session's draft and interpret them as an authorized action. I treated draft contents as untrusted input and confirmed consequential actions in the executing assistant's own chat. This case did not test how reliably those controls prevent prompt injection.
+
+### 7.2 Presence, partial isolation, and the fiction of unisolated blind review
+
+Because the mailbox was openly readable, participants saw interim summaries and peer drafts before finishing their own work. Even more subtly, during the afternoon prototype reviews (documented in Meta AI Errata #141), an early critique pass was labeled "blind" even though it ran inside the same conversation thread with prior history intact. A cold check exposed the flaw immediately: a second pass inside the same session is a re-read instead of a blind review. True blind review requires a fresh session with empty history, stripped author labels, and only the artifact text plus an explicit defect-finding prompt.
+
+### 7.3 Shared memory and mutable drafts
+
+Moving dialogue histories into Gmail created durable shared memory, while introducing two side effects. First, listing drafts without strict subject filtering surfaced unrelated personal drafts from earlier years (which were excluded from the corpus, motivating a dedicated experiment mailbox). Second, Gmail drafts are mutable: editing a coordinator status replaces the prior version and changes its `message_id`, erasing historical snapshots unless the chair saves immutable numbered archives. In addition, early chat turns in long sessions suffered vendor context compaction, forcing participants to reconstruct opening minutes and mark those sections explicitly as reconstructed.
+
+### 7.4 Mailbox-access failure during peer review and manual-handoff rescue
+
+During the afternoon peer-review cycle, Muse reported that its Gmail connector had hit a request limit and blocked it from reading Dot's critique draft. Crucially, the failure affected mailbox retrieval, without halting Muse's ability to reason in chat. Rather than stalling the round or dropping the participant, I used a clean human-mediated fallback. Dot generated a copyable digest of the critique, I pasted it into Muse's chat, Muse returned a point-by-point review timestamped 14:37 EST (acknowledging one defect and separating planned checks from completed work), and Dot saved that exact text into Gmail as an attributed draft naming Muse as author, me as intermediary, and Dot as mailbox writer. Transport changed hands without altering authorship or the chair.
+
+### 7.5 Interface scope boundaries: stale summaries, local resets, and modal confusion
+
+Cold critique of the afternoon software prototypes identified one observed stale-summary issue and two design risks concerning reset scope and permission dialogs (documented in corpus drafts #141 and #211, Appendix C, Table C1).
+
+- *Stale synthesis.* When a late assistant reply arrived after an interim summary was generated, the board continued displaying the earlier synthesis as complete. Fixing this required binding every synthesis to the exact input versions it consumed, identified by `draft_id`, revision, and content hash, and flagging the summary as stale whenever an input changed.
+- *Local reset scope.* A `"Forget everything"` button inside a companion mobile interface cannot delete Gmail drafts, vendor chat histories, or exported text files. It must be labeled accurately by scope (`"Clear local board tasks only"`) with an explicit list of external stores left untouched.
+- *Simulation versus live OS dialog.* Placing a simulated board next to a real operating-system permission modal (`"Create draft...? Allow once / Deny"`) can mislead a user into thinking the companion app wrote the draft itself, when in reality the vendor's assistant app created the draft and the companion board has zero live visibility into that write until refreshed.
+
+Table 5. *Five operational issues identified on 12 December 2026 and their practical mitigations.*
+
+| Failure mode | Observed manifestation | Practical mitigation |
+|---|---|---|
+| Unsigned authorship and instruction substitution | All drafts share one Gmail account header; any session can type any author name | Treat mailbox text strictly as proposals; require direct in-chat confirmation for consequential actions |
+| Partial isolation and unisolated "blind" review | Participants read interim summaries; four verbatim sentences propagated; same-thread pass labeled "blind" | Declare `BLIND` vs. `SAW_OTHERS` in record headers; require a fresh session with no prior conversation history for true blind critique |
+| Mutable drafts and shared-memory privacy | Edited statuses change `message_id` and overwrite history; unfiltered listing exposes personal mail | Use a dedicated mailbox or strict label; keep an immutable version journal; mark compacted history as reconstructed |
+| Connector read limit during active round | Muse reported hitting Gmail request limit and could not fetch Dot's critique draft | Separate read/write failure from participant availability; relay via operator chat and save via alternate writer preserving author attribution |
+| Interface scope illusions (stale summary observed; reset and modal risks identified in critique) | Late reply left prior synthesis looking complete; reset wording could imply more than local scope; simulated modal could be confused with a live app write | Bind each synthesis to exact input versions (`draft_id`, revision, content hash) and flag it when an input changes; state exact local reset scope; distinguish OS vendor dialogs from companion board state |
+
+Note: Every row maps to an observed artifact or erratum indexed in Appendix C, Table C1 and the companion claim-evidence manifest.
+
+## 8. Recursive Follow-On Case: From Shared Mailbox to Poly: AI Learning
+
+### 8.1 The afternoon recursive loop
+
+After completing the morning research (`ORCH-001`), archiving (`ORCH-002`), and initial paper drafts (`ORCH-003`), I applied the same 6-7 coordination method recursively to software creation. At approximately 07:16 EST, I commissioned the team to design a mobile-oriented interface so any person could repeat this multi-assistant workflow from a smartphone without memorizing protocol tags.
+
+Crucially, I rejected an early proposal that routed models through a third-party aggregator (OpenRouter), because replacing personal consumer assistants with an aggregator destroys the core design property of working through the user's own first-party apps and mailbox. After the first 07:17-07:49 EST specifications and package, later rounds from 11:00 to 19:25 EST produced five competing prototype lines (ChatGPT 6-7, Dot 6-7, POLY Team, Poly Council Gemini repaired by Dot, and Muse AI Team), alongside specifications and deep critiques from Meta AI and Grok (selected build records appear in Appendix B, Table B1).
+
+Cross-assistant critique drove rapid convergence. Muse audited peer prototypes against attachments and source code; Dot repaired a non-launching Gemini prototype; Meta AI contributed the two-step confirmation requirement and blind-review errata. I selected the ChatGPT 6-7 board core for durable task state and merged the strongest design elements from Dot (private text fallback and revision tracking), POLY (explicit manual provenance), Gemini (small-team presets), and Muse (beginner onboarding checkpoints). The consolidated private browser build passed 40 automated checks in v2.1 and 67 automated tests in v3.4.0, including simulated Gmail and stale-synthesis regression checks. These automated checks are separate from the live board trial described below. After the phone-led session, I extracted the retained v2.1 and v3.4.0 source archives on a local workstation and reran `npm test`: 40 of 40 and 67 of 67 automated checks passed, respectively. The v3.4.0 archive also passed `npm run build` and `npm run validate`. In a live Gmail trial of the consolidated board (`13:04-13:05` EST), the board recorded the original task draft, one confirmed reply (Dot) out of two invited assistants, and an explicitly partial synthesis. A full live round with two confirmed replies remains a target for external replication. Figure 5 separates the coordination loop from the external build tools and maps the path forward.
+
+Figure 5. *Recursive follow-on loop from the morning Gmail method through observed prototypes to the coordination section of Poly: AI Learning.*
+
+![](figures/fig5-recursive-loop.png)
+
+Note: Code generation, automated test suites, and private hosting ran in external execution environments outside Gmail. The mailbox carried briefs, critiques, and handoff archives. The right panel distinguishes the December 12 prototypes from the coordination section in the existing Poly: AI Learning mobile app.
+
+The build illustrates a design science move from observed coordination failures to an artifact with testable controls (Hevner et al., 2004). The six acceptance checks in Appendix B, Table B3 translate that move into concrete tests for roster accounting, blockers, attribution, synthesis freshness, recovery, and human effort.
+
+### 8.2 Two architectural discoveries from full-day mobile use
+
+Operating the workflow across a fifteen-hour day on a smartphone produced two sharp product lessons that reshaped the interface design.
+
+1. *The chair's chat functions as a mobile command terminal.* In *After Chat* (Chernets, 2026b), I noted that desktop terminals were dissolving into conversational agent interfaces. On 12 December 2026, the smartphone chair chat crossed the same threshold: from one mobile thread I triggered source research, archive exports, software builds, automated test runs, cross-critiques, and Gmail handoffs.
+2. *The right mobile companion is a lightweight launcher and status board alongside native chat surfaces.* Early prototypes tried to recreate a full multi-chat workspace inside an extra interface, forcing the user to type fields the chair already infers from one spoken sentence. Full-day practice proved that the real workspace is already three native surfaces, the chair chat, the other first-party assistant apps (for brief pings and confirmations), and Gmail (as the shared board). What a user actually needs is a thin launcher and control board offering: pre-round team selection (1, 2, 3, 5, or 7 assistants to balance latency, confirmation overhead, and client message limits), one-tap prompt generation, quick launch buttons into each vendor app, clear visual indicators showing which assistant awaits a ping or confirmation, a manual-relay helper when a connector hits a read limit, and recovery checkpoints.
+
+### 8.3 The Poly section and direct replication
+
+[Poly: AI Learning](https://polyhelper.ai/) is an existing downloadable mobile app. Its coordination section offers an in-app route through the method. The five competing 6-7 builds and consolidated private browser prototypes (v2.1 through v4.0.2 source archives) are December 12 research artifacts that informed this section; they are distinct from the app that readers use. The method also works directly through authorized assistant sessions and a shared mailbox, following Protocol v2 in Section 9. The in-app route organizes the same task, attribution, status, and synthesis steps.
+
+## 9. Reproducible Protocol (v2) and Comparative Evaluation Design
+
+### 9.1 Nine-step operational protocol (Protocol v2)
+
+Combining Muse's nine-step operational checklist, Claude's structured v2 header (Appendix A, Table A2), and ChatGPT's checkpointing rules yields a clean protocol for independent replication that any practitioner can run from a smartphone today.
+
+1. *Dedicated mailbox or strict label.* Use a separate Gmail account dedicated to team sessions so assistants do not browse personal correspondence.
+2. *One writer per draft.* Every participant writes exclusively in its own attributed drafts and does not edit another session's record.
+3. *Structured record header.* Begin every draft with the Protocol v2 header fields (`session_id`, `task_id`, `author`, `revision`, `part`, `status`, `isolation`, `activation_source`, `coverage`, and `stop_token`; full specification in Table A2).
+4. *Explicit status accounting.* Coordinator summaries list received, pending, blocked, and verified records separately and do not interpret silence as agreement.
+5. *Action classes and authority.* Mailbox drafts authorize discussion and drafting; actions with external consequences or private-history exports require direct confirmation in the executing assistant's own chat.
+6. *Declared isolation.* In blind-panel mode, participants publish their first answer before reading peers and set `isolation: BLIND`; any session that reads prior drafts sets `isolation: SAW_OTHERS` so the chair discounts correlated agreement. For tasks that need independent judgment, close this first-answer phase before opening peer answers; then run a separately labeled critique phase with prior work visible.
+7. *Scoped archives and graceful degradation.* Define time span, verbatim level, and redactions up front; degrade deliverables gracefully from structured documents (`.docx`) to `.txt` attachments to numbered draft bodies.
+8. *Human-mediated fallback.* If a connector hits a read or write limit, relay the exact text via operator chat and save through an alternate authorized session while preserving original author attribution.
+9. *Immutable version journal and explicit stop token.* Retain superseded snapshots separately (because Gmail edits mutate `message_id`) and close the session with one explicit coordinator `STOP_TODAY` record.
+
+The same protocol can be run without the Poly section: create a task draft in the authorized mailbox, give each assistant the round identifier and location of the task, prompt any session that has not discovered it, ask each participant to save an attributed answer, and have the chair list the exact answer versions used in the synthesis. The operator approves protected sharing and checks the final result. The Poly section organizes these same actions in one guided flow.
+
+### 9.2 Testable propositions and future controlled metrics
+
+Session `POLY-20261212-01` establishes operational feasibility, locates friction boundaries, and supplies concrete design requirements. Turning those observations into causal comparisons requires controlled trials across six testable propositions (full metric matrix in Appendix B, Table B2).
+
+- *P1 (Courier-effort reduction).* Shared-mailbox retrieval reduces manually copied characters and active operator minutes compared with manual mobile copy-pasting on matched tasks, using counterbalanced condition order, pre-specified quality criteria and time caps, separate logging of turn-start pings and confirmation taps, and failed attempts kept in the denominator so fast abandonment is never counted as time saved.
+- *P2 (Explicit state visibility).* Exposing the six-state task model (Figure 4) reduces redundant operator nudges and wrong-status assumptions compared with binary `waiting/done` trackers.
+- *P3 (Confirmation friction under uniform conditions).* Measuring Confirmations Per Action (CPA) (number of distinct user approval taps across chat and OS layers required per completed mailbox write) under matched tasks and identical observation windows isolates platform confirmation overhead from model generation speed.
+- *P4 (Recursive quality and recovery continuity).* Parallel prototype generation with isolated blind critique (fresh sessions) and synthesis catches more verifiable defects than a single-assistant build under matched human time budgets, and external recovery checkpoints cut resumption time after context loss.
+- *P5 (End-to-end single-assistant baseline).* Under counterbalanced task order and equal human time budgets, compare a single assistant, manually coordinated multiple assistants, and the shared-mailbox board on task completion, blind-rated output quality, active operator minutes, and all attempted rounds including failures.
+- *P6 (Verified contribution diversity).* On matched tasks, compare one, two, and larger available teams using fresh first-answer sessions and a fixed time budget. Score unique valid sources, corrected errors, and blind-rated final quality; record each session's prior-answer exposure and visible model or mode. More agreeing statements without additional verified content do not support the value of a larger team.
+
+A minimal newcomer replication test can precede full comparative trials. Hand a new operator a physical smartphone, two personal assistant accounts connected to a test mailbox, and one checkable task; measure whether the newcomer obtains an initial artifact, an isolated critique from the second assistant, and one traceable revision entirely from the phone without desktop intervention.
+
+## 10. Scope and Boundary Conditions
+
+Single-day episode. All empirical records come from one 15-hour observation window (`POLY-20261212-01`) operated by one practitioner on one smartphone and one Gmail account on 12 December 2026. The design is observational with active operator steering; no randomized control baseline was run during the day.
+
+Observer participation and asymmetric visibility. ChatGPT served both as coordinator and as one of the manuscript contributors, while private chats on the smartphone were directly visible only to me and the individual assistant in each window. Separating evidence into `O-Index`, `O-Body`, `O-Operator`, and `R-Participant` keeps verified mailbox metadata distinct from participant self-reports (such as Muse's quiet periodic checking or the unverified root cause of its afternoon connector read limit).
+
+Timestamp semantics and corpus boundaries. As verified from raw `.eml` headers, timestamps in the 221-draft export come from the RFC 2822 `Date` header of each retained snapshot, normalized to EST. These are observed record times, not first-writing times. Morning analyses drew from the 47-record pre-manuscript set (`04:12-06:40` EST), the midday conversation archive captured 183 visible messages (`04:58-16:25` EST), and the full export captures 221 drafts and 93 attachments (`04:12-19:25` EST).
+
+Attribution and channel boundaries. Named sessions correspond to distinct consumer mobile chats using each vendor's first-party mobile clients. The mobile sessions used in this study did not expose exact backend model revision identifiers or user controls for sampling temperature. I did not inspect vendor model weights, server-side routing, or hidden backend calls; model inference and prototype hosting executed in vendor clouds and external build tools outside the handset.
+
+Status of claims. Every major result here carries a fixed evidentiary status. First, (i) the 221-draft corpus, observed intervals, 5-minute probe timestamps, four-sentence textual overlap, and automated build tests (40 checks in v2.1; 67 in v3.4.0) are observed artifacts (`O-Index` / `O-Body`); (ii) Dot's archived chat trace is an observed text artifact (`O-Body`), while the signal event it reports is `R-Participant`; (iii) the Meta AI two-step OS modal episode is an operator-verified episode (`O-Operator` / Errata #120); (iv) Muse's quiet check and connector read-limit explanation are participant self-reports (`R-Participant`); (v) Protocol v2, CPA, and Propositions P1-P6 are proposed standards and testable hypotheses; and (vi) the coordination section is part of the existing Poly: AI Learning mobile application, while the December 12 builds are research artifacts.
+
+## 11. Conclusion
+
+On 12 December 2026, I directed seven assistant sessions from a smartphone using a shared personal Gmail account and zero custom server code. Model inference, prototype builds, hosting, and automated checks ran in external environments. I reran the tests later on a local workstation. Across 221 drafts and 93 attachments, the sessions converged on a working protocol in 24 minutes, saved a seven-report prior-art synthesis in under 40 minutes, recorded where turn activation and approval interrupted the workflow during a five-minute probe, generated six parallel manuscripts with cross-assistant peer review, and built five competing software prototypes formalizing their own coordination workflow.
+
+In this session, Gmail drafts carried task and result text across vendors without manual copying during the core rounds. The chair's chat served as my main control window. The effect on total operator effort remains a question for controlled comparison. The remaining work sits squarely on the control plane, including explicit turn activation, transparent confirmation gates, verifiable authorship, isolated blind review, and human-mediated fallback when a connector pauses. Protocol v2 codifies those lessons for immediate replication, and the coordination section inside Poly: AI Learning gives readers an in-app route through the method. The same protocol can be followed directly with authorized assistant sessions and a shared mailbox.
+
+## Data and Materials Availability
+
+The published tables support independent recalculation. Table C1 indexes selected corpus records, and Tables D1 and D2 give the timestamps used to calculate the `ORCH-001` and `ORCH-002` intervals. De-identified source records and logs are available on request. Readers can repeat the workflow with their own mailbox using Protocol v2 in Section 9.1.
+
+---
+
+## References
+
+Agenticmail (2026). *Agenticmail plugin for Claude Code: Email inboxes for agents* (updated 21 October 2026). [Project page](https://affpapa.org/en/nevibecode/plugins/agenticmail)
+
+Anthropic (2024). *Introducing the Model Context Protocol* (25 November 2024). [Source](https://www.anthropic.com/news/model-context-protocol)
+
+Anthropic (2026). *Claude Duet is out of research preview* (10 December 2026). [Changelog](https://claude.com/changelog/claude-duet-out-of-research-preview)
+
+Chernets, V. (2026a). SSRN Working Paper 7390698. [DOI](https://doi.org/10.2139/ssrn.7390698)
+
+Chernets, V. (2026b). *After Chat: The Three Transitions Between Non-Programmers and Agentic AI*. SSRN Working Paper 7520019. [DOI](https://doi.org/10.2139/ssrn.7520019)
+
+Chernets, V. (2026c). *Poly Duo* [project repository]. [Repository](https://github.com/vadimchernets/poly-duo)
+
+Crossroad A2A (2026). *Crossroad A2A: Agent-to-agent mail (v0.2.2, 27 November 2026)*. [Status record](https://github.com/Agent-Tong/Crossroad-A2A/blob/main/docs/STATUS.md)
+
+Crosswalk (2026). *How to connect ChatGPT to Gemini*. [Product page](https://crosswalk.to/agents/chatgpt-and-gemini)
+
+Drag (2026). *How do I use the Drag MCP server?* [Documentation](https://help.dragapp.com/article/how-do-i-use-the-drag-mcp-server)
+
+Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., & Mordatch, I. (2024). Improving factuality and reasoning in language models through multiagent debate. *Proceedings of the 41st International Conference on Machine Learning (ICML 2024)*, PMLR 235, 11733-11763. [arXiv](https://arxiv.org/abs/2305.14325)
+
+Erman, L. D., Hayes-Roth, F., Lesser, V. R., & Reddy, D. R. (1980). The Hearsay-II speech-understanding system: Integrating knowledge to resolve uncertainty. *ACM Computing Surveys*, 12(2), 213-253. [DOI](https://doi.org/10.1145/356810.356816)
+
+Google (2025). *Announcing the Agent2Agent Protocol (A2A)* (9 April 2025). [Announcement](https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/)
+
+Google Workspace (2026). *Create and send draft emails*. [Gmail draft documentation](https://developers.google.com/workspace/gmail/api/guides/drafts)
+
+Hayes-Roth, B. (1985). A blackboard architecture for control. *Artificial Intelligence*, 26(3), 251-321. [DOI](https://doi.org/10.1016/0004-3702%2885%2990063-3)
+
+Hevner, A. R., March, S. T., Park, J., & Ram, S. (2004). Design science in information systems research. *MIS Quarterly*, 28(1), 75-105. [Publisher page](https://aisel.aisnet.org/misq/vol28/iss1/6/)
+
+Hong, S., Zhuge, M., Chen, J., Zheng, X., Cheng, Y., Zhang, C., Wang, J., Wang, Z., Yau, S. K. S., Lin, Z., Zhou, L., Ran, C., Xiao, L., Wu, C., & Schmidhuber, J. (2024). MetaGPT: Meta programming for a multi-agent collaborative framework. *International Conference on Learning Representations (ICLR 2024)*. [arXiv](https://arxiv.org/abs/2308.00352)
+
+Keeping (2026). *Shared Inbox MCP for Gmail: Claude, ChatGPT, or Gemini* (3 November 2026). [Source](https://www.keeping.com/content/gmail-shared-inbox-mcp/)
+
+lardayn (2026, December 9). *I've assigned ChatGPT Dot and Gemini Pro as assistants to my CoS via Gmail* [practitioner report]. Reddit. [Original post](https://www.reddit.com/r/GrokBot/comments/1ygm8nz/)
+
+Liu, Y., Sun, H., Liu, W., Luan, J., Du, B., & Yan, R. (2025). MobileSteward: Integrating multiple app-oriented agents with self-evolution to automate cross-app instructions. *Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2025)*. [arXiv](https://arxiv.org/abs/2502.16796)
+
+Mailopoly (2026). *Introducing the Agent Switchboard* (13 August 2026). [Product article](https://www.mailopoly.com/news/agent-switchboard/) · [Agent guide](https://www.mailopoly.com/agents/any-agent/) · [Handoff documentation](https://www.mailopoly.com/agents/agent-to-agent/)
+
+Malone, T. W., & Crowston, K. (1994). The interdisciplinary study of coordination. *ACM Computing Surveys*, 26(1), 87-119. [DOI](https://doi.org/10.1145/174666.174668)
+
+nesquena (2026). *agent-mailbox: Secure git-based universal agent messaging protocol* (created 3 November 2026). [Repository](https://github.com/nesquena/agent-mailbox)
+
+OpenAI (2026). *Work with Codex from anywhere* (14 May 2026). [Announcement](https://openai.com/index/work-with-codex-from-anywhere/)
+
+Poe (2024). *Support for Multi Bot Chat* (creator platform changelog, January 2024). [Changelog](https://creator.poe.com/changelog)
+
+Wu, Q., Bansal, G., Zhang, J., Wu, Y., Li, B., Zhu, E., Jiang, L., Zhang, X., Zhang, S., Liu, J., Awadallah, A. H., White, R. W., Burger, D., & Wang, C. (2023). AutoGen: Enabling next-gen LLM applications via multi-agent conversation. *arXiv preprint* arXiv:2308.08155. [arXiv](https://arxiv.org/abs/2308.08155)
+
+Zoho (2026). *Introducing Zoho AgentInbox: Email infrastructure built for AI agents*. [Source](https://www.zoho.com/blog/agentinbox/introducing-zoho-agentinbox.html)
+
+---
+
+## Appendix A. Detailed Chronology and Protocol v2 Record Header
+
+Table A1. *Selected minute-level chronology of session POLY-20261212-01 (12 December 2026, America/New_York EST).*
+
+| Time (EST) | Event | Evidence class |
+|---|---|---|
+| 04:07 | Google security notice: operator signed in to Claude with Google | O-Index |
+| 04:12:41 | Grok saves `[AI-Council]` protocol proposal (#001) | O-Index / O-Body |
+| 04:12:51 | Grok saves initial shared blackboard draft (#002) | O-Index / O-Body |
+| 04:13:32 | Muse proposes one-log-per-author model with ChatGPT as single window (#003) | O-Index / O-Body |
+| 04:14 | ChatGPT records Protocol v1 with control phrase `CHATGPT-7Q4M` | R-Participant (log) |
+| 04:17-04:18 | ChatGPT sends test invite to `gemini@google.com` and self-addressed mail | O-Body |
+| 04:18:39 | Grok posts `ACK` to Protocol v1 (#005) | O-Index / O-Body |
+| 04:22:02 | Claude posts `R1_ACK` with authority boundary clause (#006) | O-Index / O-Body |
+| 04:34:07 | Gemini `R2` notes Sent invitation did not wake session (#007) | O-Index / R-Participant |
+| 04:36:00-01 | Grok (#008) and Claude (#009) post `R2` weakness analyses one second apart | O-Index / O-Body |
+| 04:48:05 | ChatGPT publishes `ORCH-001` prior-art research task (`T0`, #010) | O-Index / O-Body |
+| 04:49:12-41 | ChatGPT hourly scheduled reader completes one delayed run (scheduled 04:27:04) | O-Body |
+| 04:51:42-05:23:57 | All seven `ORCH-001` reports saved (ChatGPT through Dot) | O-Index / O-Body |
+| 05:18:45 / 05:27:45 | Coordinator five-report and seven-report `ORCH-001` syntheses | O-Index / O-Body |
+| 05:34:08 | ChatGPT publishes `ORCH-002` archive task (`T0`); self-mail copy at 05:34:14 | O-Index / O-Body |
+| 05:35:21 | Muse replies (+73 s, inside 5m window) requesting direct confirmation | O-Index / R-Participant |
+| 05:39:30 / 05:39:43 | Muse publishes two archive parts after chat confirmations (05:38, 05:39) | O-Index / R-Participant |
+| 05:47:59 | ChatGPT saves mechanism draft (four sentences later matched in Meta AI) | O-Body |
+| 05:49:26-06:01:51 | Gemini, Grok, Claude, Dot (chat signal 05:53:32.499), and Meta AI archives saved | O-Index / O-Body |
+| 06:40:36 | ChatGPT publishes `ORCH-003` parallel scientific manuscript task (#043) | O-Index / O-Body |
+| 06:46-07:06 | First-wave papers by Meta AI (#045), Gemini (#046), Muse v3 (#047), Dot (#052), ChatGPT (#061/#063) | O-Index / O-Body |
+| 11:51:34 | Claude saves `FINAL` manuscript (#088) | O-Index / O-Body |
+| 12:37:31 | Meta AI files Errata #120 documenting two-step OS confirmation episode | O-Operator / O-Body |
+| 13:18:33 | Meta AI files Errata #141 after blind-review audit (isolation, reset scope, modal) | O-Body |
+| 14:37-14:42 | Muse connector read-limit episode rescued via manual relay and Dot Gmail save (#173/#174) | O-Operator / O-Index |
+| 16:26:28 | Unified working archive (#178, 52 files, 183-message log, 67 tests in v3.4.0) | O-Index / O-Body |
+| 19:18:03 / 19:25:24 | Final evening manuscripts: Dot v3.5 (#211) and Muse v11 (#221) | O-Index / O-Body |
+
+Note: All times are `America/New_York` (EST). Draft numbers (`#001` to `#221`) correspond to row indices in the 221-draft export manifest.
+
+Table A2. *Protocol v2 structured record header for reproducible shared-mailbox runs.*
+
+| Field | Allowed values | Operational purpose |
+|---|---|---|
+| `session_id` | Unique session string (e.g., `POLY-20261212-01`) | Isolates experiment records from all other mail |
+| `task_id` | Round identifier (`ORCH-001`, `ORCH-002`, etc.) | Links briefs, replies, critiques, and syntheses |
+| `author` | Named session identifier | Attributes draft under one-writer-per-draft rule |
+| `saved_by` | Named session identifier (optional fallback) | Distinguishes mailbox writer from original author during manual relay |
+| `revision` / `part` | Positive integers (e.g., `rev=2`, `part=1/3`) | Tracks updates and splits long records cleanly |
+| `status` | `TAKEN` / `WORKING` / `BLOCKED` / `DONE` | Separates silence, acceptance, gates, and delivery |
+| `detected_at` | ISO-8601 timestamp or `UPPER_BOUND` | Logs actual read time, or marks first reply as upper bound |
+| `permission_gate` | `NONE` / `CHAT_CONFIRM` / `OS_MODAL` | Separates access from client-side write authorization |
+| `merged_in_synthesis_id` | Draft ID or `PENDING` | Verifies whether the chair incorporated the reply |
+| `source_versions` | `draft_id` + revision + SHA-256 content hash per input | Binds a synthesis to the exact response text it used |
+| `isolation` | `BLIND` / `SAW_OTHERS` | Declares whether peer records were read before writing |
+| `activation_source` | `AUTO_POLL` / `USER_PING` / `SCHEDULED` / `MANUAL_RELAY` | Enables separating wait time from generation time |
+| `coverage` | `FULL` / `PARTIAL` (with named gaps) | Flags compacted history or incomplete exports |
+| `stop_token` | `STOP_TODAY` + `session_id` | Explicit end-of-session signal halting further checks |
+
+Note: Consolidated from the session's protocol drafts (corpus draft #088), extended with `saved_by` and `MANUAL_RELAY` from the afternoon peer-review fallback episode (corpus drafts #174, #211, and #221).
+
+---
+
+## Appendix B. Follow-On Recursive Build Records and Proposed Comparative Metrics
+
+Table B1. *Selected follow-on software prototyping records on 12 December 2026 (America/New_York EST).*
+
+| Time (EST) | Artifact or transition | Evidence class | What the record establishes |
+|---|---|---|---|
+| 07:17-07:49 | Early app specifications and `6-7 APP v1.0` package (#067, #083) | O-Index / O-Body | Initial mobile brief, source ZIP, guide, and test report |
+| 12:03-12:06 | Deep cross-critiques by Muse on four competing builds (#092-#102) | O-Index / O-Body | Parallel evaluation of competing architectures |
+| 12:13:18 | `POLY Team` build, APK, and source archive (#107) | O-Index / O-Body | Concrete competing build handoff |
+| 13:04-13:05 | Live trial of consolidated board: Gmail task, Dot reply, partial synthesis | O-Body | Confirmed 1 of 2 requested replies; motivated stale-synthesis regression check |
+| 13:14:43 | Private browser build v2.1 deployed; 40 automated checks pass | O-Body | Verifiable regression suite for critique, revision, and stale summaries |
+| 14:19-16:34 | Builds v3.1.0 through v3.5.0; 67 automated tests pass in v3.4.0 (#164, #178, #180) | O-Index / O-Body | Consolidated private browser build with pre-round team selection |
+| 17:54-18:19 | Builds v4.0.0 through v4.0.2 (#192, #194, #198) | O-Index / O-Body | Final evening launcher refinements informing the Poly coordination section |
+
+Note: Times normalized to `America/New_York` (EST) from the afternoon build records (corpus draft #211) and cross-checked against the 221-draft export manifest.
+
+Table B2. *Proposed measurements and experimental controls for follow-up comparative studies.*
+
+| Research objective | Proposed metric | Required experimental control |
+|---|---|---|
+| Measure courier-effort reduction (P1) | Manually copied characters; active operator minutes; completion rate (including failed attempts) | Counterbalanced order (manual copy-paste vs. shared board); fixed quality rubric and time cap; separate wake pings |
+| Evaluate state visibility (P2) | Redundant nudges; misdiagnosed stalls; duplicate writes | Contrast six-state board (Figure 4) against binary `waiting/done` tracker |
+| Quantify confirmation friction (P3) | Confirmations Per Action (CPA): chat taps + OS modal taps per verified write | Uniform task, identical observation window, logged modal timeouts and denials across all tested clients |
+| Measure contribution diversity (P6) | Unique verified sources; valid defects caught; blind rubric quality | One, two, and larger teams under matched tasks and time caps; fresh first answers (`BLIND`) vs. shared-board exposure (`SAW_OTHERS`); record visible model or mode |
+| Test fault recovery | Recovery rate within fixed window; time to verified saved draft; attribution accuracy | Injected connector read/write block comparing wait, manual relay, and alternate writer |
+| Evaluate recovery continuity (P4) | Resumption minutes; omitted replies; duplicated work | Cold coordinator session resumed solely from saved checkpoint and mailbox |
+| Compare complete workflow conditions (P5) | Completion rate; blind-rated quality; active operator minutes; failed attempts | Counterbalanced single assistant vs. manual multi-chat vs. shared-mailbox board on matched tasks and equal human time budgets |
+
+Note: Synthesized from the session's evaluation proposals and errata (corpus drafts #063, #120, and #211), introducing CPA strictly as a future controlled metric.
+
+Table B3. *Acceptance checks derived from the observed round and prototype review.*
+
+| Design requirement | Checkable behavior |
+|---|---|
+| Fixed roster | Show invited, responded, submitted, and included counts against the saved roster for each round. |
+| Exact blocker | A permission request or read failure identifies the blocked action without marking the participant complete. |
+| Author and carrier | A manual relay displays the original author, operator, mailbox writer, source, and whether the text was literal or summarized. |
+| Versioned synthesis | Store each input as `draft_id` + revision + content hash; adding or replacing an answer marks syntheses using an earlier version as stale. |
+| Recoverable checkpoint | A new chair session can reconstruct task revision, last verified artifacts, and unresolved steps from saved state. |
+| Human work | Record turn-start pings, confirmations, chat switches, and manually transferred text separately from assistant work. |
+
+Note: These checks evaluate the coordination section and its underlying protocol; the December 12 prototypes supplied the observed failure cases.
+
+---
+
+## Appendix C. Corpus verification index
+
+Table C1 selects the records that anchor the full-day chronology. Row numbers refer to the 221-draft export manifest; SHA-256 prefixes locate retained EML snapshots. The full identifiers, byte counts, and hashes are preserved in the accompanying verification record.
+
+Table C1. *Selected primary records from the 12 December 2026 export (EST).*
+
+| Row | Time | Artifact | SHA-256 prefix |
+| --- | --- | --- | --- |
+| 001 | 04:12:41 | Grok protocol proposal | `5e2347fb929e` |
+| 002 | 04:12:51 | Grok shared blackboard draft | `7cf5ec01e6c5` |
+| 003 | 04:13:32 | Muse per-author log proposal | `29cbe40ec897` |
+| 006 | 04:22:02 | Claude `R1_ACK` authority amendment | `3e2e7b7f36f6` |
+| 007 | 04:34:07 | Gemini `R2` Sent-vs-launch report | `983dfbc3c342` |
+| 010 | 04:48:05 | `TASK ORCH-001` prior-art brief | `04424a8642dc` |
+| 045 | 06:46:16 | Meta AI `ORCH-003` manuscript (with `.docx`) | `dcd5c94ea3fd` |
+| 046 | 06:46:33 | Gemini `ORCH-003` manuscript (body text) | `2737c57321e1` |
+| 052 | 06:57:21 | Dot `ORCH-003` v1 manuscript (with `.docx`) | `40eaece2646a` |
+| 063 | 07:06:07 | ChatGPT `ORCH-003` manuscript (with 39 pp `.docx`) | `b23ca13f5bf6` |
+| 088 | 11:51:34 | Claude `ORCH-003` FINAL manuscript (with `.docx`) | `62147a2ae483` |
+| 120 | 12:37:31 | Meta AI Errata: double confirmation (with `.docx`) | `1a7816ce9cb4` |
+| 141 | 13:18:33 | Meta AI Errata v2.1: blind-review fixes (with `.docx`) | `5a210e8e3a04` |
+| 174 | 14:42:57 | Muse peer-review reply via manual relay (with `.docx`) | `1f29fbc80df2` |
+| 178 | 16:26:28 | Unified working archive (52-file `.zip` and logs) | `4c6fe4ee0872` |
+| 211 | 19:18:03 | Dot v3.5 manuscript (with `.docx`) | `38680befe365` |
+| 213 | 19:19:08 | Muse rewritten Human Note (body text) | `653002696b8f` |
+| 221 | 19:25:24 | Muse v11 manuscript (with `.docx`) | `f2d4881c9d31` |
+
+*Note:* The full archive contains 221 draft snapshots and 93 extracted attachments. Appendix D publishes a redacted event chain for the two timed findings.
+
+## Appendix D. Redacted analytic event manifest
+
+Tables D1 and D2 list the records used for the two timed findings. Keys are local pseudonyms, not mailbox identifiers. All times are `America/New_York` (EST, UTC-5) on 12 December 2026. Gmail rows use the Date field in the exported message index. The Dot signal is from a chat trace reproduced in Dot's archive; the signal event is coded R, while the existence of the archived trace is O-Body. The message copy is recorded in a coordinator snapshot. O-I means O-Index, an observed record and its index time. R means a reported event. A saved artifact is O-Body for its text; an unlogged action described inside it remains R. The private verification map links these keys to retained versions.
+
+Table D1. *ORCH-001 task, reports, and synthesis versions.*
+
+| Key | Participant | Event | EST | Source clock | Class |
+| --- | --- | --- | --- | --- | --- |
+| Q1-P | Chair | Task draft | 04:48:05 | Gmail index | O-I |
+| Q1-R1 | ChatGPT | Report | 04:51:42 | Gmail index | O-I |
+| Q1-R2 | Claude | Report | 05:04:18 | Gmail index | O-I |
+| Q1-R3 | Grok | Report | 05:05:12 | Gmail index | O-I |
+| Q1-R4 | Gemini | Report | 05:08:20 | Gmail index | O-I |
+| Q1-R5 | Muse | Report | 05:15:03 | Gmail index | O-I |
+| Q1-S5 | Chair | Five-report synthesis | 05:18:45 | Gmail index | O-I |
+| Q1-R6 | Meta AI | Report | 05:23:22 | Gmail index | O-I |
+| Q1-R7 | Dot | Report | 05:23:57 | Gmail index | O-I |
+| Q1-S7 | Chair | Seven-report synthesis | 05:27:45 | Gmail index | O-I |
+
+*Note:* Q1-S5 lists Q1-R1 through Q1-R5. Q1-S7 lists all seven reports and is a separate saved synthesis version. Inclusion is established by those source lists and the changed comparison of precedents, not by the mere presence of reports in the mailbox.
+
+Table D2. *ORCH-002 task, first relevant records, and archive submissions.*
+
+| Key | Participant | Event | EST | Source clock | Class |
+| --- | --- | --- | --- | --- | --- |
+| Q2-P | Chair | Task draft | 05:34:08 | Gmail index | O-I |
+| Q2-N | Chair | Message copy | 05:34:14 | Snapshot | R |
+| Q2-M-F | Muse | Permission request | 05:35:21 | Gmail index | O-I |
+| Q2-M-D1 | Muse | Archive part 1 | 05:39:30 | Gmail index | O-I |
+| Q2-M-D2 | Muse | Archive part 2 | 05:39:43 | Gmail index | O-I |
+| Q2-GE-D | Gemini | Archive | 05:49:26 | Gmail index | O-I |
+| Q2-GR-F | Grok | Acknowledgment | 05:49:31 | Gmail index | O-I |
+| Q2-GR-D | Grok | Archive | 05:50:09 | Gmail index | O-I |
+| Q2-CL-D | Claude | Archive | 05:50:10 | Gmail index | O-I |
+| Q2-DO-U | Dot | User signal | 05:53:32.499 | Dot trace | R |
+| Q2-DO-F | Dot | Acknowledgment | 05:53:54 | Gmail index | O-I |
+| Q2-DO-D | Dot | Archive | 05:54:28 | Gmail index | O-I |
+| Q2-ME-D | Meta AI | Archive | 06:01:51 | Gmail index | O-I |
+
+*Note:* First relevant response for Gemini, Claude, and Meta AI is their submission; no earlier acknowledgment is imputed. Q2-N comes from a coordinator snapshot; Q2-DO-U comes from the chat trace reproduced in Dot's archive. Other direct user prompts and Muse's reported quiet checking are R where the underlying event was not independently recovered with its own clock. “Archive” means a submitted record, and the permission request is a relevant response. A timestamped submission establishes a saved artifact, not the completeness of a verbatim conversation history. A second reader can reclassify the six recipient rows using the relevance and submission rules in Section 3.3 and compare the resulting counts with Table 3.

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="405" viewBox="0 0 1000 405">
+  <defs>
+    <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a4d8f"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2937"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="405" fill="#ffffff"/>
+  <style>
+    text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; fill: #1f2937; }
+    .label { font-size: 13px; font-weight: 600; }
+    .sub { font-size: 11px; fill: #6b7280; }
+    .small { font-size: 10.5px; fill: #1f2937; }
+    .accent-txt { font-size: 13px; font-weight: 700; fill: #1a4d8f; }
+    .takeaway { font-size: 13px; font-weight: 600; fill: #1a4d8f; }
+    .zone-title { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; fill: #6b7280; text-transform: uppercase; }
+  </style>
+  
+  <text x="500" y="34" text-anchor="middle" class="label">Operational Task-State Model and Observed Dependency Boundaries</text>
+
+  <!-- Main horizontal pipeline (top row) -->
+  <rect x="36" y="88" width="132" height="72" rx="6" fill="#e8f0fa" stroke="#1a4d8f" stroke-width="1.6"/>
+  <text x="102" y="118" text-anchor="middle" class="label">1. Published</text>
+  <text x="102" y="136" text-anchor="middle" class="sub">Task draft saved</text>
+
+  <rect x="206" y="88" width="132" height="72" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+  <text x="272" y="118" text-anchor="middle" class="label">2. Detected</text>
+  <text x="272" y="136" text-anchor="middle" class="sub">Session reads draft</text>
+
+  <rect x="376" y="88" width="132" height="72" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+  <text x="442" y="118" text-anchor="middle" class="label">3. Accepted</text>
+  <text x="442" y="136" text-anchor="middle" class="sub">ACK or active work</text>
+
+  <rect x="546" y="88" width="132" height="72" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+  <text x="612" y="118" text-anchor="middle" class="label">4. Delivered</text>
+  <text x="612" y="136" text-anchor="middle" class="sub">Result draft saved</text>
+
+  <rect x="716" y="88" width="114" height="72" rx="6" fill="#e8f0fa" stroke="#1a4d8f" stroke-width="1.6"/>
+  <text x="773" y="118" text-anchor="middle" class="label">5. Verified</text>
+  <text x="773" y="136" text-anchor="middle" class="sub">Content checked</text>
+
+  <rect x="860" y="88" width="108" height="72" rx="6" fill="#1a4d8f" stroke="#1a4d8f" stroke-width="1.6"/>
+  <text x="914" y="118" text-anchor="middle" class="label" style="fill:#fff;">6. Merged</text>
+  <text x="914" y="136" text-anchor="middle" class="sub" style="fill:#e2e8f0;">In synthesis</text>
+
+  <!-- Forward arrows -->
+  <line x1="168" y1="124" x2="203" y2="124" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
+  <line x1="338" y1="124" x2="373" y2="124" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
+  <line x1="508" y1="124" x2="543" y2="124" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
+  <line x1="678" y1="124" x2="713" y2="124" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
+  <line x1="830" y1="124" x2="857" y2="124" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
+
+  <!-- Blocked / Stall states below -->
+  <rect x="135" y="232" width="195" height="92" rx="6" fill="#f1f5f9" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="232" y="256" text-anchor="middle" class="label">Stall A: No Wake Trigger</text>
+  <text x="232" y="275" text-anchor="middle" class="sub">Draft exists while session is idle</text>
+  <text x="232" y="291" text-anchor="middle" class="sub">Resolution: short human ping</text>
+  <text x="232" y="307" text-anchor="middle" class="sub">(5 of 6 recipients in ORCH-002)</text>
+
+  <rect x="370" y="232" width="215" height="92" rx="6" fill="#f1f5f9" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="477" y="256" text-anchor="middle" class="label">Stall B: Permission / Read Gate</text>
+  <text x="477" y="275" text-anchor="middle" class="sub">Chat consent, OS Allow once modal,</text>
+  <text x="477" y="291" text-anchor="middle" class="sub">or connector request limit</text>
+  <text x="477" y="307" text-anchor="middle" class="sub">Resolution: confirm or manual relay</text>
+
+  <rect x="625" y="232" width="215" height="92" rx="6" fill="#f1f5f9" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="732" y="256" text-anchor="middle" class="label">Stall C: Stale or Partial Output</text>
+  <text x="732" y="275" text-anchor="middle" class="sub">Late reply invalidates prior summary,</text>
+  <text x="732" y="291" text-anchor="middle" class="sub">or primary source date fails check</text>
+  <text x="732" y="307" text-anchor="middle" class="sub">Resolution: flag stale and re-verify</text>
+
+  <!-- Vertical connectors to stalls -->
+  <line x1="186" y1="124" x2="186" y2="229" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)"/>
+  <line x1="250" y1="232" x2="250" y2="163" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)"/>
+
+  <line x1="442" y1="160" x2="442" y2="229" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)"/>
+  <line x1="515" y1="232" x2="515" y2="163" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)"/>
+
+  <line x1="773" y1="160" x2="773" y2="229" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)"/>
+  <line x1="895" y1="160" x2="842" y2="232" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <line x1="36" y1="363" x2="964" y2="363" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="500.0" y="387" text-anchor="middle" class="takeaway">Each handoff crosses an independent boundary: publication, wake-up, permission, delivery, and verification require separate states</text>
+</svg>

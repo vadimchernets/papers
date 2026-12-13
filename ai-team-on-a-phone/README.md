@@ -1,0 +1,16 @@
+# 6-7: Coordinating Seven Consumer AI Assistants on a Phone Through a Shared Mailbox
+
+*Architecture, single-day empirical record, recursive tool creation, failure modes, and a reproducible coordination protocol*
+
+**Vadym Chernets**, PhD, AI systems architect · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
+
+On 12 December 2026 I connected seven consumer AI assistants to one Gmail account from a smartphone and ran a research and software-prototyping day with zero custom server code: 221 drafts, 93 attachments, a protocol agreed in 24 minutes, a seven-report prior-art synthesis in 39 minutes 40 seconds.
+
+| | |
+|---|---|
+| **Full text** | [paper.md](paper.md) |
+| **PDF** | [ai-team-on-a-phone.pdf](ai-team-on-a-phone.pdf) |
+| **Figures** | [figures/](figures/) |
+| **Site** | https://polyhelper.ai/research/ai-team-on-a-phone/ |
+
+Correspondence: vadimchernets9@gmail.com
