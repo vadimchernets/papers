@@ -89,7 +89,7 @@ Advice of this kind is cheap to give and cheap to ignore, so I tested it. A smal
 
 **The mandatory negative control failed on its own terms.** It did not lower the rate at which victories were later reversed: 14.7% against 11.6%, Fisher p = 0.74, a null this design is underpowered to read. And it refused ten victories, all ten correct work. The rule written against counterfeit victory produced, inside itself, the two-sided error it was meant to catch.
 
-**What the test does not carry.** One run of one system, six small tasks, three interventions, 144 runs. It shows that the design is executable and what it yields on that pipeline. It is no rate for anything in the field, and the rule about keeping partial work was never varied, so it remains advice.
+**What the test does not carry.** One run of one system, six small tasks, three interventions. It shows that the design is executable and what it yields on that pipeline. It is no rate for anything in the field, and the rule about keeping partial work was never varied, so it remains advice.
 
 **How to run this elsewhere.** Take one pipeline and one fixed set of tasks with defects planted in advance. Run it with and without each intervention, assigned at random. Count missed blockers beside rounds, controls added, victories later reversed and partial work destroyed, because a budget that cuts rounds while real defects pass is a budget that should lose. The counting matters more than the pipeline: a team that logs controls added and controls retired over a quarter has the number this paper could not get from the field.
 
