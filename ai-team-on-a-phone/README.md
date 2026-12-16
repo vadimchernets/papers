@@ -1,19 +1,20 @@
 # Phone Coding: Automated AI Team Orchestration on a Smartphone via Gmail
 
-*Architecture, single-day empirical record, recursive tool creation, failure modes, and a reproducible coordination protocol*
+*A field study of seven personal AI assistants, recursive software development and portable project coordination*
 
-**Vadym Chernets**, PhD, AI systems architect · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
+**Vadym Chernets**, PhD · PolyHelper LLC, New York, USA · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
 Phone Coding is a workflow for directing a team of personal AI assistants from a smartphone. On 12 December 2026 I connected seven consumer AI assistants to one Gmail account from a smartphone and ran a research and software-prototyping day with zero custom server code: 221 drafts, 93 attachments, a protocol agreed in 24 minutes, a seven-report prior-art synthesis in 39 minutes 40 seconds.
 
-Section 9.3 describes how to test additional providers on a smartphone, with separate checks for availability, plan, reading an unsent Gmail draft and creating a new one. The December 12 roster and results are reported in Sections 3 and 5.
+The 16 December update adds the second session of 15 December (160 drafts, 240 attachments). The team searched for places to keep a project beyond Gmail drafts, built a 205-entry catalogue of workspaces and routes to cloud coding services into its companion apps, and continued an interrupted software branch from a saved source archive and a technical review. Section 2.5 places the method among mobile and cloud coding routes, which a Phone Coding project uses as execution environments. Section 8.3 traces the handoff, Section 9.4 extends the protocol to other shared workspaces, and Section 9.1 gives a two-assistant exercise readers can run on their own phones, including in [Poly: AI Learning](https://polyhelper.ai/).
 
 | | |
 |---|---|
 | **Version of record** | [SSRN 7818918](https://ssrn.com/abstract=7818918) |
 | **Full text** | [paper.md](paper.md) |
 | **PDF** | [ai-team-on-a-phone.pdf](ai-team-on-a-phone.pdf) |
-| **Figures** | [figures/](figures/) · [Figure 6: workflow comparison](figures/fig6-phone-coding-comparison.png) |
+| **Figures** | [figures/](figures/) · [Figure 6: the 15 December session](figures/fig6-dec15-session.png) · [Figure 8: portable project record](figures/fig8-portable-project-record.png) |
+| **Task kit** | [task-kit/](task-kit/) for the two-assistant exercise (Section 9.1, Table B4) |
 | **Site** | https://polyhelper.ai/research/ai-team-on-a-phone/ |
 
 Correspondence: vadimchernets9@gmail.com

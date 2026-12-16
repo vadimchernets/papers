@@ -1,81 +1,374 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="405" viewBox="0 0 1000 405">
-  <defs>
-    <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a4d8f"/>
-    </marker>
-    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7280"/>
-    </marker>
-    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2937"/>
-    </marker>
-  </defs>
-  <rect width="1000" height="405" fill="#ffffff"/>
-  <style>
-    text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; fill: #1f2937; }
-    .label { font-size: 13px; font-weight: 600; }
-    .sub { font-size: 11px; fill: #6b7280; }
-    .small { font-size: 10.5px; fill: #1f2937; }
-    .accent-txt { font-size: 13px; font-weight: 700; fill: #1a4d8f; }
-    .takeaway { font-size: 13px; font-weight: 600; fill: #1a4d8f; }
-    .zone-title { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; fill: #6b7280; text-transform: uppercase; }
-  </style>
-  
-  <text x="500" y="34" text-anchor="middle" class="label">Recursive Follow-On Loop: From Shared-Mailbox Method to Poly Coordination Section</text>
-
-  <!-- Stage 1 -->
-  <rect x="42" y="80" width="206" height="114" rx="7" fill="#f8fafc" stroke="#1f2937" stroke-width="1.4"/>
-  <text x="145" y="106" text-anchor="middle" class="label">1. Morning Method (6-7)</text>
-  <text x="145" y="126" text-anchor="middle" class="sub">7 sessions on shared Gmail</text>
-  <text x="145" y="143" text-anchor="middle" class="sub">ORCH-001 research &amp; ORCH-002</text>
-  <text x="145" y="160" text-anchor="middle" class="sub">archive establish working</text>
-  <text x="145" y="177" text-anchor="middle" class="sub">coordination conventions</text>
-
-  <!-- Stage 2 -->
-  <rect x="288" y="80" width="214" height="114" rx="7" fill="#e8f0fa" stroke="#1a4d8f" stroke-width="1.6"/>
-  <text x="395" y="106" text-anchor="middle" class="accent-txt">2. Parallel Prototypes</text>
-  <text x="395" y="126" text-anchor="middle" class="sub">5 competing builds/concepts:</text>
-  <text x="395" y="143" text-anchor="middle" class="sub">ChatGPT 6-7, Dot 6-7, POLY Team,</text>
-  <text x="395" y="160" text-anchor="middle" class="sub">Gemini Poly Council, Muse AI Team</text>
-  <text x="395" y="177" text-anchor="middle" class="sub">(Observed artifacts, 12 Dec 2026)</text>
-
-  <!-- Stage 3 -->
-  <rect x="542" y="80" width="214" height="114" rx="7" fill="#f8fafc" stroke="#1f2937" stroke-width="1.4"/>
-  <text x="649" y="106" text-anchor="middle" class="label">3. Cross-Critique &amp; Synthesis</text>
-  <text x="649" y="126" text-anchor="middle" class="sub">Core board + merged UX lessons</text>
-  <text x="649" y="143" text-anchor="middle" class="sub">Cold critique catches stale summary,</text>
-  <text x="649" y="160" text-anchor="middle" class="sub">reset scope, &amp; modal boundaries</text>
-  <text x="649" y="177" text-anchor="middle" class="sub">(v2.1: 40 tests; v3.4.0: 67 tests)</text>
-
-  <!-- Stage 4: Three-state Poly Box -->
-  <rect x="794" y="68" width="172" height="256" rx="7" fill="#e8f0fa" stroke="#1a4d8f" stroke-width="2"/>
-  <text x="880" y="94" text-anchor="middle" class="accent-txt">Poly: AI Learning</text>
-  <text x="880" y="112" text-anchor="middle" class="sub">(Live Mobile App)</text>
-  <line x1="810" y1="124" x2="950" y2="124" stroke="#1a4d8f" stroke-width="1" stroke-dasharray="3,2"/>
-  <rect x="808" y="138" width="144" height="76" rx="5" fill="#ffffff" stroke="#1f2937" stroke-width="1.2"/>
-  <text x="880" y="160" text-anchor="middle" class="small" style="font-weight:700;">Existing Live App</text>
-  <text x="880" y="177" text-anchor="middle" class="sub">Already available</text>
-  <text x="880" y="193" text-anchor="middle" class="sub">on mobile stores</text>
-  <rect x="808" y="228" width="144" height="82" rx="5" fill="#1a4d8f" stroke="#1a4d8f" stroke-width="1.2"/>
-  <text x="880" y="250" text-anchor="middle" class="small" style="font-weight:700;fill:#fff;">Coordination Section</text>
-  <text x="880" y="267" text-anchor="middle" class="sub" style="fill:#e2e8f0;">In-app launcher &amp;</text>
-  <text x="880" y="283" text-anchor="middle" class="sub" style="fill:#e2e8f0;">status board inside</text>
-  <text x="880" y="299" text-anchor="middle" class="sub" style="fill:#e2e8f0;">Poly: AI Learning</text>
-
-  <!-- External Build Layer (bottom left/center) -->
-  <rect x="288" y="242" width="468" height="82" rx="7" fill="#f1f5f9" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="4,3"/>
-  <text x="522" y="266" text-anchor="middle" class="label">External Execution Layer (Outside Gmail)</text>
-  <text x="522" y="286" text-anchor="middle" class="sub">Code generation, test runners, private hosting, and mobile app builds</text>
-  <text x="522" y="304" text-anchor="middle" class="sub">run outside Gmail; the mailbox carries briefs, reviews, and handoff archives</text>
-
-  <!-- Arrows -->
-  <line x1="248" y1="137" x2="285" y2="137" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
-  <line x1="502" y1="137" x2="539" y2="137" stroke="#1a4d8f" stroke-width="2" marker-end="url(#arrow-solid)"/>
-  <line x1="756" y1="137" x2="791" y2="265" stroke="#1a4d8f" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrow-solid)"/>
-  <!-- External layer links -->
-  <line x1="395" y1="242" x2="395" y2="197" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)"/>
-  <line x1="649" y1="242" x2="649" y2="197" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)"/>
-
-  <line x1="36" y1="363" x2="964" y2="363" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="500.0" y="387" text-anchor="middle" class="takeaway">The same coordination method produced competing prototypes and critiques that inform the coordination section inside Poly: AI Learning</text>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="631.08pt" height="338.832pt" viewBox="0 0 631.08 338.832" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T02:52:05.295149</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 338.832 
+L 631.08 338.832 
+L 631.08 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 107.406 93.4632 
+L 244.674 93.4632 
+Q 250.254 93.4632 250.254 87.9192 
+L 250.254 20.8368 
+Q 250.254 15.2928 244.674 15.2928 
+L 107.406 15.2928 
+Q 101.826 15.2928 101.826 20.8368 
+L 101.826 87.9192 
+Q 101.826 93.4632 107.406 93.4632 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 252.812953 54.378 
+Q 259.739859 54.378 264.87791 54.378 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 259.67791 51.778 
+L 264.87791 54.378 
+L 259.67791 56.978 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #1a4d8f; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 274.806 93.4632 
+L 412.074 93.4632 
+Q 417.654 93.4632 417.654 87.9192 
+L 417.654 20.8368 
+Q 417.654 15.2928 412.074 15.2928 
+L 274.806 15.2928 
+Q 269.226 15.2928 269.226 20.8368 
+L 269.226 87.9192 
+Q 269.226 93.4632 274.806 93.4632 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #e8f0fa; stroke: #1a4d8f; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 420.212953 54.378 
+Q 427.139859 54.378 432.27791 54.378 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 427.07791 51.778 
+L 432.27791 54.378 
+L 427.07791 56.978 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #1a4d8f; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 442.206 93.4632 
+L 579.474 93.4632 
+Q 585.054 93.4632 585.054 87.9192 
+L 585.054 20.8368 
+Q 585.054 15.2928 579.474 15.2928 
+L 442.206 15.2928 
+Q 436.626 15.2928 436.626 20.8368 
+L 436.626 87.9192 
+Q 436.626 93.4632 442.206 93.4632 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 107.406 193.2552 
+L 244.674 193.2552 
+Q 250.254 193.2552 250.254 187.7112 
+L 250.254 120.6288 
+Q 250.254 115.0848 244.674 115.0848 
+L 107.406 115.0848 
+Q 101.826 115.0848 101.826 120.6288 
+L 101.826 187.7112 
+Q 101.826 193.2552 107.406 193.2552 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 252.812953 154.17 
+Q 259.739859 154.17 264.87791 154.17 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 259.67791 151.57 
+L 264.87791 154.17 
+L 259.67791 156.77 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #1a4d8f; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 274.806 193.2552 
+L 412.074 193.2552 
+Q 417.654 193.2552 417.654 187.7112 
+L 417.654 120.6288 
+Q 417.654 115.0848 412.074 115.0848 
+L 274.806 115.0848 
+Q 269.226 115.0848 269.226 120.6288 
+L 269.226 187.7112 
+Q 269.226 193.2552 274.806 193.2552 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #e8f0fa; stroke: #1a4d8f; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 420.212953 154.17 
+Q 427.139859 154.17 432.27791 154.17 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 427.07791 151.57 
+L 432.27791 154.17 
+L 427.07791 156.77 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #1a4d8f; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 442.206 193.2552 
+L 579.474 193.2552 
+Q 585.054 193.2552 585.054 187.7112 
+L 585.054 120.6288 
+Q 585.054 115.0848 579.474 115.0848 
+L 442.206 115.0848 
+Q 436.626 115.0848 436.626 120.6288 
+L 436.626 187.7112 
+Q 436.626 193.2552 442.206 193.2552 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 107.406 293.0472 
+L 244.674 293.0472 
+Q 250.254 293.0472 250.254 287.5032 
+L 250.254 220.4208 
+Q 250.254 214.8768 244.674 214.8768 
+L 107.406 214.8768 
+Q 101.826 214.8768 101.826 220.4208 
+L 101.826 287.5032 
+Q 101.826 293.0472 107.406 293.0472 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #1a4d8f; stroke: #1a4d8f; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 252.812953 253.962 
+Q 259.739859 253.962 264.87791 253.962 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 259.67791 251.362 
+L 264.87791 253.962 
+L 259.67791 256.562 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #1a4d8f; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 274.806 293.0472 
+L 412.074 293.0472 
+Q 417.654 293.0472 417.654 287.5032 
+L 417.654 220.4208 
+Q 417.654 214.8768 412.074 214.8768 
+L 274.806 214.8768 
+Q 269.226 214.8768 269.226 220.4208 
+L 269.226 287.5032 
+Q 269.226 293.0472 274.806 293.0472 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #e8f0fa; stroke: #1a4d8f; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 420.212953 253.962 
+Q 427.139859 253.962 432.27791 253.962 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 427.07791 251.362 
+L 432.27791 253.962 
+L 427.07791 256.562 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #1a4d8f; stroke: #1a4d8f; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 442.206 293.0472 
+L 579.474 293.0472 
+Q 585.054 293.0472 585.054 287.5032 
+L 585.054 220.4208 
+Q 585.054 214.8768 579.474 214.8768 
+L 442.206 214.8768 
+Q 436.626 214.8768 436.626 220.4208 
+L 436.626 287.5032 
+Q 436.626 293.0472 442.206 293.0472 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 508.845075 93.592034 
+Q 343.441674 104.273892 179.823408 114.840465 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke-dasharray: 6.4,4; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 185.180159 117.099939 
+L 179.823408 114.840465 
+L 184.845038 111.910749 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #6b7280; stroke-dasharray: 6.4,4; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 508.845075 193.384034 
+Q 343.441674 204.065892 179.823408 214.632465 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke-dasharray: 6.4,4; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 185.180159 216.891939 
+L 179.823408 214.632465 
+L 184.845038 211.702749 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #6b7280; stroke-dasharray: 6.4,4; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 598.446 293.0472 
+L 612.954 293.0472 
+Q 618.534 293.0472 618.534 287.5032 
+L 618.534 20.8368 
+Q 618.534 15.2928 612.954 15.2928 
+L 598.446 15.2928 
+Q 592.866 15.2928 592.866 20.8368 
+L 592.866 287.5032 
+Q 592.866 293.0472 598.446 293.0472 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #f1f5f9; stroke-dasharray: 3.6,2.4; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 590.308954 54.378 
+Q 589.239859 54.378 589.959618 54.378 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke-dasharray: 4.8,3.2; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 595.159618 56.978 
+L 589.959618 54.378 
+L 595.159618 51.778 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #6b7280; stroke-dasharray: 4.8,3.2; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 590.308954 154.17 
+Q 589.239859 154.17 589.959618 154.17 
+" clip-path="url(#p436e1f482d)" style="fill: none; stroke-dasharray: 4.8,3.2; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 595.159618 156.77 
+L 589.959618 154.17 
+L 595.159618 151.57 
+z
+" clip-path="url(#p436e1f482d)" style="fill: #6b7280; stroke-dasharray: 4.8,3.2; stroke-dashoffset: 0; stroke: #6b7280; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Arial'; text-anchor: start; fill: #1f2937" x="17.01" y="57.095285" transform="rotate(-0 17.01 57.095285)">12 December</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; text-anchor: middle; fill: #1f2937" x="176.04" y="32.450261" transform="rotate(-0 176.04 32.450261)">Phone Coding field session</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(115.939969 57.354112)">Seven sessions, shared Gmail</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(125.840523 69.206322)">ORCH-001 to ORCH-003</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(129.599383 79.599071)">(the "6-7" arrangement)</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; text-anchor: middle; fill: #1a4d8f" x="343.44" y="32.450261" transform="rotate(-0 343.44 32.450261)">Five prototype lines</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(288.78218 57.356893)">ChatGPT, Dot, POLY Team,</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(302.139828 68.323275)">Gemini Poly Council,</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(315.327125 80.429274)">Muse AI Team</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; fill: #1f2937" transform="translate(466.659531 26.681956)">Cross-review and</text>
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; fill: #1f2937" transform="translate(461.961578 38.218772)">consolidated board</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(476.458883 63.526705)">40 checks in v2.1</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(477.200086 74.800415)">67 tests in v3.4.0</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Arial'; text-anchor: start; fill: #1a4d8f" x="17.01" y="156.887285" transform="rotate(-0 17.01 156.887285)">15 December</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; text-anchor: middle; fill: #1f2937" x="176.04" y="132.242261" transform="rotate(-0 176.04 132.242261)">Beyond Gmail drafts</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(137.702555 157.146112)">Seven contributors,</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(150.070078 168.061041)">eight reports,</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(133.490352 179.350047)">205 catalogue entries</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; fill: #1a4d8f" transform="translate(295.735859 126.473956)">Research built into</text>
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; fill: #1a4d8f" transform="translate(305.752859 138.010772)">the companion</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(298.506125 156.837393)">Workspace choice and</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(304.850852 168.061041)">cloud coding routes</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(312.771852 180.273422)">in Dot and GPT</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; text-anchor: middle; fill: #1f2937" x="510.84" y="132.242261" transform="rotate(-0 510.84 132.242261)">Project recovery</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(460.709359 157.146112)">Dot continued GPT 5.3.3;</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(471.02293 168.999713)">five modules carried</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(492.533117 180.230313)">into 5.3.4</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Arial'; fill: #1a4d8f" transform="translate(17.01 250.965296)">Reader</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Arial'; fill: #1a4d8f" transform="translate(17.01 262.393274)">replication</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="176.04" y="232.034261" transform="rotate(-0 176.04 232.034261)">Poly: AI Learning</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #e8f0fa" transform="translate(132.500922 262.269377)">Phone Coding section</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #e8f0fa" transform="translate(122.112953 273.545173)">App Store and Google Play</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; text-anchor: middle; fill: #1a4d8f" x="343.44" y="232.034364" transform="rotate(-0 343.44 232.034364)">Two-assistant exercise</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(300.646992 263.110705)">Table 6: an 80-minute</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(292.735727 273.490939)">agenda, reciprocal review</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 10.6px; font-family: 'Arial'; text-anchor: middle; fill: #1f2937" x="510.84" y="232.034364" transform="rotate(-0 510.84 232.034364)">Verifiable result</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(462.115281 262.215143)">75 minutes, 5 remaining;</text>
+    <text style="font-size: 8.9px; font-family: 'Arial'; fill: #6b7280" transform="translate(475.714203 274.386501)">revision: 78 and 2</text>
+   </g>
+   <g id="text_22">
+    <g id="patch_22">
+     <path d="M 309.120109 110.160452 
+L 400.079891 110.160452 
+L 400.079891 100.050748 
+L 309.120109 100.050748 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-style: italic; font-size: 8.6px; font-family: 'Arial'; text-anchor: middle; fill: #6b7280" x="354.6" y="107.343784" transform="rotate(-0 354.6 107.343784)">lessons carried forward</text>
+   </g>
+   <g id="text_23">
+    <g id="patch_23">
+     <path d="M 293.100594 209.965133 
+L 416.099406 209.965133 
+L 416.099406 199.830067 
+L 293.100594 199.830067 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-style: italic; font-size: 8.6px; font-family: 'Arial'; text-anchor: middle; fill: #6b7280" x="354.6" y="207.123102" transform="rotate(-0 354.6 207.123102)">design lessons carried into Poly</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8.6px; font-family: 'Arial'; fill: #1f2937" transform="translate(607.925502 271.528422) rotate(-90)">External execution: builds, tests, hosting, cloud coding agents</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p436e1f482d">
+   <rect x="8.64" y="8.64" width="613.8" height="321.552"/>
+  </clipPath>
+ </defs>
 </svg>
