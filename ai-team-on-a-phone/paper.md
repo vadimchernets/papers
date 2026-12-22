@@ -19,6 +19,8 @@ The 15-hour session produced 221 indexed drafts and 93 attachments. The team est
 
 Three days later I ran the method again from my phone; that archive holds 160 drafts and 240 attachments. The team first searched for places to keep a project beyond Gmail drafts and built the resulting catalogue of 205 workspaces, access routes, execution services and components into its companion apps, together with routes to cloud coding agents and hosted build services. Phone Coding sits above such services and uses them as execution environments, while the shared project record stays outside each of them. One participant continued another's interrupted software branch from a saved source archive and a technical review, which shows why a review needs to identify the exact artifact it examined. I use these records to extend the replication protocol to other shared workspaces. I have made the workflow available in Poly: AI Learning so readers can repeat it on their own phones using two assistants and a short exercise with a known answer.
 
+On 21 December I gave one software task to six assistants on a laptop and six on a phone, then asked each side to combine its versions, and six judges scored the twenty applications blind. The phone matched the laptop in time and quality (8.67 against 8.60 out of 10 in the first stage), every application ran without browser errors, and the best of the twenty was the version ChatGPT combined on the phone (9.67).
+
 ## Executive summary
 
 I can give several personal AI assistants a common assignment from my phone, ask them to examine one another's work and return to a saved version when a conversation ends. The shared project record lets me spend my time directing and checking the work.
@@ -32,6 +34,8 @@ The day unfolded across four phases from 04:12:41 to 19:25:24 EST and produced 2
 In the afternoon, the same coordination method turned recursive. I tasked the group with designing a mobile interface so other people could run the same workflow without manual setup friction. Five competing prototype lines emerged alongside specifications and cross-assistant critiques, with a consolidated private browser build passing 40 automated checks in v2.1 and 67 tests in v3.4.0. A live board trial surfaced a stale-synthesis issue whenever late replies arrived. During peer review, one assistant (Muse) hit a Gmail connector read limit; I relayed the critique text manually into its chat and another participant (Dot) saved the attributed reply back to Gmail, establishing a human-mediated fallback path.
 
 Three days later I ran the method a second time from my phone, and the 15 December archive holds 160 drafts and 240 attachments. The same seven named assistants worked through three steps. First the team searched for places to keep a project beyond Gmail drafts: seven contributors produced eight reports, and the revised catalogue held 205 workspaces, access routes, execution services and components. Then it built the findings into its companion apps. Just over 81 minutes after the revised catalogue was saved, a GPT build containing all 205 entries was in the mailbox, and the companions later gained routes to cloud coding sessions. Finally the team placed the method among mobile and cloud coding routes: Phone Coding sits above those services and uses them to run builds and tests, while the project record stays with the operator. Along the way one participant took over an interrupted software branch using an earlier source archive and a review of the changes in progress, and the next release kept five of the reconstructed modules byte for byte. The same archive contains successive files that kept their names while their contents changed. These examples led me to specify what a team needs to preserve between rounds and how a new participant can resume the project.
+
+On 21 December I tested the phone against the laptop directly. Six command-line agents on a laptop and six assistant apps on a phone built the same small web application from one prompt; the phone apps saved their files to Gmail drafts. In the first stage the phone side averaged 8.67 out of 10 from six blind judges and the laptop side 8.60, in a mean of 117 s against 128 s. In the second stage each side combined its own versions: the laptop side averaged 9.24 and the phone side 9.00, in 379 s against 186 s, and the version ChatGPT assembled on the phone from six drafts scored 9.67, the highest of all twenty applications. All twenty ran in a headless browser without a console error (Section 8.4).
 
 I wanted someone reading this paper on a phone to be able to put it down and try the method on that same phone. I carried the lessons of the prototypes into the Phone Coding section of [Poly: AI Learning](https://polyhelper.ai/), available through the App Store and Google Play. A reader can start with two assistants and the short exercise in Section 9.
 
@@ -62,7 +66,7 @@ I organize this study around four research questions.
 
 This study delivers five contributions. First (C1), I provide a timestamped, single-day empirical record of session `POLY-20261212-01` (221 indexed Gmail drafts and 93 attachments from 04:12:41 to 19:25:24 EST), reconciled across three explicit corpus windows with strict evidence classes separating mailbox artifacts, operator observations, and participant self-reports. Second (C2), I formalize the two-plane architecture separating the passive Gmail data plane from the human control plane, together with the four storage locations where operational state resides and an explicit six-state task model. Third (C3), I document the observed intervals, the five-minute `ORCH-002` activation probe, an archived Dot chat trace aligned with Gmail timestamps (about 22 seconds to acknowledgement and 56 seconds to delivery), and an observed two-step confirmation episode in Meta AI. Fourth (C4), I trace the recursive follow-on case in which the seven-assistant group designed five competing prototype lines, cross-critiqued them, and produced design requirements for a mobile companion to the method. I also trace a later software handoff through the source archive, technical review and reconstructed build preserved on 15 December. Fifth (C5), I provide a replication protocol (Protocol v2), a working implementation in Poly: AI Learning and a short task with a known answer that readers can use to test the workflow on their own smartphones. The protocol carries structured isolation and activation headers, a human-mediated fallback for connector read limits and testable propositions for controlled comparative trials. I extend the protocol to other workspaces and specify separate checks for task completion, direct access and recovery.
 
-Section 2 positions the work against blackboard systems, multi-agent frameworks, MCP/A2A protocols and 2026 mobile comparators, and Section 2.5 compares mobile and cloud coding routes by how a project starts, runs and resumes. Section 3 details the seven participants, three corpus windows, evidentiary coding rules and the separate 15 December archive (Section 3.4). Section 4 lays out the two-plane architecture, four state locations, and confirmation mechanics. Section 5 presents the full chronology and results across Phases 1 through 4. Section 6 develops the operational task-state model, functional work allocation, and paired-session correlation analysis. Section 7 catalogs five operational issues and practical mitigations. Section 8 documents the recursive prototype loop, its path into a companion tool and the 15 December handoff between builds and participants (Section 8.3). Section 9 specifies the replication protocol (Protocol v2), future comparative tests and the extension to workspaces beyond Gmail (Section 9.4). Section 10 states scope and boundary conditions, and Section 11 concludes.
+Section 2 positions the work against blackboard systems, multi-agent frameworks, MCP/A2A protocols and 2026 mobile comparators, and Section 2.5 compares mobile and cloud coding routes by how a project starts, runs and resumes. Section 3 details the seven participants, three corpus windows, evidentiary coding rules and the separate 15 December archive (Section 3.4). Section 4 lays out the two-plane architecture, four state locations, and confirmation mechanics. Section 5 presents the full chronology and results across Phases 1 through 4. Section 6 develops the operational task-state model, functional work allocation, and paired-session correlation analysis. Section 7 catalogs five operational issues and practical mitigations. Section 8 documents the recursive prototype loop, its path into a companion tool and the 15 December handoff between builds and participants (Section 8.3) and a matched laptop-and-phone comparison of 21 December with blind scoring (Section 8.4). Section 9 specifies the replication protocol (Protocol v2), future comparative tests and the extension to workspaces beyond Gmail (Section 9.4). Section 10 states scope and boundary conditions, and Section 11 concludes.
 
 ## 2. Related Work and Positioning
 
@@ -461,7 +465,108 @@ The closing assessments favored different starting points for the next revision.
 
 The handoff between the GPT and Dot sessions gave me a practical criterion for the companion. When a conversation ends, another participant should be able to identify the current files, understand the decisions already made and take the next recorded action.
 
-### 8.4 From the prototypes to a working tool readers can use
+### 8.4 The same task on a laptop and on a phone: a blind comparison on 21 December
+
+The December sessions showed what a team could coordinate from a phone. They did not show how phone work compares with the laptop setup I had used for two years. On 21 December I ran one matched comparison to test that. Six assistants on a laptop and six on a phone received the same software task, the work ran in two stages, and six judges scored the results without knowing who had built what. I count the phone as doing the same work when its applications meet the same ten requirements without console errors, receive blind scores in the range of the laptop's and arrive within the same order of minutes.
+
+*Result in brief.* All three conditions held. In the first stage the phone side scored 8.67 out of 10 and the laptop side 8.60, with mean times of 117 s and 128 s, and the three highest first-stage scores went to phone apps. In the second stage, where each side combined its own versions, the laptop side scored 9.24 and the phone side 9.00, and the phone needed about half the time (186 s against 379 s). The best of all twenty applications was the version ChatGPT combined on the phone from six Gmail drafts (9.67), and all twenty ran in a headless browser without a console error.
+
+*The task.* Every participant received the same English prompt for Shift Swap, a small web application in which coworkers at a cafe trade work shifts. The application had to be one HTML file with its CSS and JavaScript inside, with no server and no libraries loaded from the internet. The prompt listed ten requirements:
+
+1. add a shift with a person's name, day of the week, start time and end time;
+2. show all shifts on a weekly board of seven columns, Monday to Sunday, sorted by start time within each day;
+3. mark any shift as up for swap with one tap and highlight it clearly;
+4. let another person take that shift by typing a name, so that the shift moves to that person and a dated line is added to a swap history;
+5. warn and refuse to save when a new or taken shift overlaps another shift of the same person on the same day;
+6. delete a shift;
+7. keep everything in the browser's localStorage so that it survives a reload;
+8. work on a phone screen as a single column and on a laptop;
+9. clear all data after a confirmation;
+10. present a clean, friendly interface with no errors in the browser console.
+
+The phone prompt ended with one extra line, "And save it to your Gmail drafts," because in Phone Coding the file reaches the shared record through the mailbox (Section 4.1). Only the delivery route differed; the ten requirements were the same on both sides. The extra line gave each phone app one more step, saving its file to Gmail, and the phone times below include that step.
+
+*Participants and models.* The comparison sets two working setups side by side as people use them: command-line agents in a terminal on a laptop, and assistant apps on a phone connected to one Gmail account. Table 6 lists the twelve participants. I chose the Claude pairing on purpose. Developers in a terminal usually work with Opus, while most people using the Claude app on a phone work with Sonnet, so in the first stage the laptop's Claude Code ran Claude Opus 5.5 and the phone's Claude app ran Claude Sonnet. Each side worked in its usual configuration. The OpenAI pairing was matched. ChatGPT on the phone used Sol 6.2 with high reasoning. On the laptop, Codex first ran gpt-6.2-sol at medium effort, the default of my configuration, in the day's roster; I then repeated both of its runs at high effort so that its setting matched ChatGPT's. The high-effort Codex runs form the main comparison, and the medium-effort runs serve as a check. ChatGPT chaired the phone side and, at the end of the first stage, checked the Gmail drafts to confirm that every participant had attached a finished application. On the laptop a Claude Code session with Opus 5.5 coordinated both stages and the judging.
+
+Table 6. *Participants in the 21 December comparison and the models they used.*
+
+| Side | Participant | Model and setting | Stage 1 | Stage 2 |
+|------|-------------|-------------------|---------|---------|
+| Laptop | Claude Code | Claude Opus 5.5 (stage 1); Claude Sonnet (stage 2) | yes | yes |
+| Laptop | Codex | gpt-6.2-sol, high effort (main); medium effort (check) | yes | yes |
+| Laptop | Gemini | gemini-4-neon-high, high effort | yes | no |
+| Laptop | Grok Build | grok-4.7 | yes | no |
+| Laptop | Kimi | default model of the client | yes | yes |
+| Laptop | Mistral | default model of the client | yes | no |
+| Phone | Claude app | Claude Sonnet | yes | yes |
+| Phone | ChatGPT (chair) | Sol 6.2, high reasoning | yes | yes |
+| Phone | Meta AI | not shown by the app | yes | yes |
+| Phone | Muse | not shown by the app | yes | no |
+| Phone | Grok | not shown by the app | yes | no |
+| Phone | Dot | not shown by the app | yes | no |
+
+Note: The laptop participants are command-line agents, each saving its file to its own folder; the phone participants are first-party mobile apps connected to one Gmail account, as in Section 3.2, each saving its file to the Gmail drafts.
+
+*Stage 1: six on six.* Each participant built the application alone from the prompt. On the laptop, each agent ran in its own folder from a script that recorded the start and end of the run with the system clock. On the phone, I sent the prompt to the six apps at 18:17 EST and moved between them. Each app saved its own file to the Gmail drafts.
+
+*Stage 2: three on three.* Each side then combined its own six versions into one. Three participants per side received the same instruction: review all six versions, take the best features, design, reliability and small touches from each, build one final version that keeps all ten requirements and list in five to eight lines what came from which version. On the laptop, Claude (now running Sonnet), Codex and Kimi read the six laptop files from a folder; all three started at 19:24:19. On the phone, Claude Sonnet, Meta AI and ChatGPT opened the six phone files in the Gmail drafts themselves and saved their final versions there. Claude Sonnet therefore worked on both sides in stage 2, with the same instruction and its own side's six files, which gives a same-model comparison inside the round. The high-effort Codex run of stage 2 combined a set of laptop versions whose Codex entry was the high-effort stage-1 file.
+
+*Where each time comes from.* Laptop times are clock measurements from the start of the run to the saved file. The phone had no stopwatch, so every phone time in Table 7 carries its source: the clock on my screenshots, the assistant's own answer when I asked how long it had worked, or my observation while switching between the apps. A screenshot gives an upper bound, because I took it when I returned to that app and the work may have finished earlier. Where my observation and an assistant's own figure differed, the table gives my observation and its note gives the assistant's figure. Three laptop runs need a word. For Gemini in stage 1 and Kimi in stage 2 the time is the moment the file was written; Gemini then spent further time checking its own work (the whole run took 285 s), and Kimi's session continued after the file appeared. Grok's first laptop run continued for about five minutes without producing a file and I stopped it; the 106 s refers to a second run in a terminal window with a request to finish within two to three minutes. On the phone, Meta AI's 185 s in stage 2 includes about 45 s that it spent waiting for my confirmation before saving to Gmail.
+
+The screenshots set a firm limit for the phone side. Figure 9 shows the six apps between 18:19 and 18:23 EST, each with a finished application and a confirmation that it had been saved to the Gmail drafts. All six phone applications were therefore in the shared record within six minutes of the prompt.
+
+Figure 9. *The six phone participants of stage 1 on 21 December 2026, ordered by the clock on the screen. The prompt went out at 18:17 EST.*
+
+![](figures/fig9-phone-round-screens.png)
+
+Note: Screenshots taken on the operator's phone. The mailbox address and interface labels in the phone's system language are covered.
+
+*Blind judging.* Twenty applications went to the judges: the twelve stage-1 and six stage-2 files of the day's roster, with Codex at medium effort, and the two high-effort Codex files. Table 7 shows the eighteen applications of the main comparison, with Codex at high effort; the two medium-effort files appear in its note. Every file was copied under a random three-digit code into one folder per judge, separated only by stage, and the key linking codes to authors was kept outside the judges' folders. Six command-line agents from the laptop roster served as judges: Claude, Codex, Gemini, Grok, Kimi and Mistral. Each was told that the authors were unknown and received the task text and the same instruction: act as an independent blind judge, score each application from 0 to 10 on how completely and reliably it meets the ten requirements, read the code and run the application in a headless browser or Node where possible, and also weigh usability, the appearance on a phone and a laptop, error handling and the cleanliness of the code, with a one-line reason for each score. The instruction set no weights, so each score is the judge's overall mark. The two high-effort Codex files were added later under new codes and scored by the same six judges with the same instruction. An application's score is the mean of the six judges. A side's score is the mean of its six applications in stage 1 and of its three in stage 2. Since every judge came from the laptop roster, any taste for the code style of terminal agents would favour the laptop side; the phone apps still took the three highest first-stage scores and the highest score of the twenty.
+
+Kimi was the most thorough of the judges. It was the only one to run every application in headless Chrome, using 17 scripted checks for each, and to capture each application at phone and laptop widths; the other five judged mainly from the code. All twenty applications passed all 17 of Kimi's checks, and none produced an error in the browser console, so the scores separate working applications by usability, design and code quality. Apart from the blind judging, and before it, I checked the twelve stage-1 applications of the day's roster in Chrome against the ten requirements myself, using one scripted scenario with cleared storage and half a point for a partial result. Eleven scored 10 of 10. The laptop Grok file scored 9.5, because at laptop width the take form cut a name into fragments.
+
+*Results.* Table 7 gives every application with its time, the source of that time and its blind score.
+
+Table 7. *Time and blind score of each application in the 21 December comparison (main version, Codex at high effort).*
+
+| Stage | Side | Participant | Time, s | Source of time | Blind score (0-10) |
+|-------|------|-------------|---------|----------------|--------------------|
+| 1 | Phone | Dot | 102 | assistant's report; screen 18:19 | 9.17 |
+| 1 | Phone | ChatGPT | 210 | my observation; screen 18:23 | 9.12 |
+| 1 | Phone | Muse | 120 | my observation; screen 18:21 | 9.10 |
+| 1 | Laptop | Codex (high) | 311 | clock | 9.07 |
+| 1 | Laptop | Gemini | 160 | clock, file written | 9.07 |
+| 1 | Laptop | Claude Code (Opus 5.5) | 73 | clock | 8.80 |
+| 1 | Laptop | Grok Build | 106 | clock, second run | 8.57 |
+| 1 | Phone | Claude Sonnet | 30 | assistant's report; screen 18:20 | 8.35 |
+| 1 | Phone | Meta AI | 120 | my observation; screen 18:21 | 8.33 |
+| 1 | Laptop | Mistral | 43 | clock | 8.18 |
+| 1 | Phone | Grok | 120 | my observation; screen 18:21 | 7.97 |
+| 1 | Laptop | Kimi | 77 | clock | 7.90 |
+| 1 | Laptop | *mean of six* | *128* | | *8.60* |
+| 1 | Phone | *mean of six* | *117* | | *8.67* |
+| 2 | Phone | ChatGPT | 279 | my observation | 9.67 |
+| 2 | Laptop | Codex (high) | 428 | clock | 9.37 |
+| 2 | Laptop | Claude Sonnet | 252 | clock | 9.27 |
+| 2 | Laptop | Kimi | 456 | clock, file written | 9.08 |
+| 2 | Phone | Claude Sonnet | 93 | my observation | 8.75 |
+| 2 | Phone | Meta AI | 185 | my observation | 8.57 |
+| 2 | Laptop | *mean of three* | *379* | | *9.24* |
+| 2 | Phone | *mean of three* | *186* | | *9.00* |
+
+Note: Scores are means of six blind judges. In stage 1 ChatGPT named 240 s for its own work and Muse about 150 s; the table gives my observations. Check with Codex at medium effort: stage 1, Codex 158 s (clock) and 9.22, side means laptop 8.62 and 103 s against phone 8.67 and 117 s; stage 2, Codex 378 s (clock) and 9.35, side means laptop 9.23 and 362 s against phone 9.00 and 186 s.
+
+In stage 1 the phone side scored 8.67 and the laptop side 8.60, with mean times of 117 s and 128 s. The three highest first-stage scores went to phone apps: Dot, ChatGPT and Muse. Because the same six judges scored every application, differences in their strictness apply to both sides alike, and that strictness varied widely: across the twenty applications Gemini's scores averaged 8.12 and Kimi's 9.35. The gap between the sides, 0.07 points, is far smaller than that spread between the judges. No first-stage participant needed more than 311 s, and on the phone I prompted all six apps at 18:17 and moved between them.
+
+In stage 2 the laptop side averaged 9.24 and the phone side 9.00, and the phone side took half the time (186 s against 379 s). The best application of all twenty came from the phone: the version ChatGPT combined from the six phone files, with 9.67. Each of the six judges gave it the highest score it awarded to any application. The same model on both sides gives a second view. Claude Sonnet received the same instruction on the laptop and on the phone: on the laptop it produced a version scored 9.27 in 252 s, and on the phone one scored 8.75 in 93 s.
+
+The medium-effort check leads to the same picture. With medium-effort Codex the side means are 8.62 against 8.67 in stage 1 and 9.23 against 9.00 in stage 2, so under either effort level the phone led stage 1 and the laptop led stage 2. The reasoning level changed Codex's own figures (in stage 1, 158 s and 9.22 at medium against 311 s and 9.07 at high) but not the comparison between the sides.
+
+*What this means for Phone Coding.* On this task the phone did the same work as the laptop: the same ten requirements met without a console error, blind scores within 0.07 points of the laptop's in stage 1 and 0.24 points in stage 2, the same minutes in stage 1 and about half the time in stage 2. The person on the phone used ordinary consumer apps, wrote no code and ran no tool beyond the apps and a mailbox. The shared record of Section 4.1 also worked for software: in stage 1 every phone participant delivered its application into the Gmail drafts, and in stage 2 three participants retrieved six files from those drafts and returned one combined version each. The strongest single result came from the phone's chair combining the work of its team, which is the round of proposals and synthesis that the Phone Coding section of [Poly: AI Learning](https://polyhelper.ai/) prepares for a reader. The comparison also supplies a first measurement of the kind proposed in P5 and P6 (Section 9.2): blind-rated quality for single participants and for a combining round, with a stated source for every time.
+
+The comparison covers one run of one task, carried out by one operator on one day, with twelve participants and six judges. The phone times come from screenshots, the assistants' reports and my observation, while the laptop times come from the clock; Table 7 keeps the sources apart. A wider test would repeat the comparison on several tasks with other operators.
+
+### 8.5 From the prototypes to a working tool readers can use
 
 I lead PolyHelper LLC and the development of [Poly: AI Learning](https://polyhelper.ai/), a commercial mobile app in which I have made the Phone Coding workflow available for others to repeat. The app reached more than 10,000 downloads on Google Play in its first two months.
 
@@ -473,9 +578,9 @@ I used Phone Coding itself to develop and refine the companion. The 12 December 
 
 ### 9.1 A first round on your own phone and the nine-step protocol (Protocol v2)
 
-*A first round on your own phone.* I would start with two assistants and a task whose answer I can check myself. On an iPhone or Android phone, open [Poly: AI Learning](https://polyhelper.ai/), choose Phone Coding and prepare a common brief for both assistants. Poly prepares the round. Each assistant works in its own conversation, and the shared record preserves the contributions for review. Ask each for a first solution, have them review each other's work and save the version you accept. Then close both conversations. Open a fresh one and see whether you can recover the accepted version and continue the work. Table 6 gives the steps, and Table B4 gives the complete exercise with the expected result.
+*A first round on your own phone.* I would start with two assistants and a task whose answer I can check myself. On an iPhone or Android phone, open [Poly: AI Learning](https://polyhelper.ai/), choose Phone Coding and prepare a common brief for both assistants. Poly prepares the round. Each assistant works in its own conversation, and the shared record preserves the contributions for review. Ask each for a first solution, have them review each other's work and save the version you accept. Then close both conversations. Open a fresh one and see whether you can recover the accepted version and continue the work. Table 8 gives the steps, and Table B4 gives the complete exercise with the expected result.
 
-Table 6. *Repeat Phone Coding on your own smartphone.*
+Table 8. *Repeat Phone Coding on your own smartphone.*
 
 | Step | What to do | What to check |
 |---------------|------------------------------------|------------------------------------|
@@ -541,7 +646,7 @@ Before counting a new session as a Gmail participant, use a dedicated test mailb
 
 I chose Gmail drafts on 12 December because the participating sessions could leave material in one place that I could inspect from my phone. For a longer project, I may want the manuscript in a document folder, the software in a repository and the final build in a downloadable package. I still need one place to find the current brief, the work under review and the version I have accepted.
 
-I record three choices separately, as the 15 December workspace research proposed (Section 8.3). The workspace holds the project record and material. The access path describes how each participant retrieves or contributes to it: a native connector, an MCP tool, a browser session or a transfer I carry by hand and attribute. The execution environment is where a build, calculation or automated check runs. Cloud coding agents and hosted build services belong to this third layer: Codex, Claude Code, Cursor, Antigravity or a provider's build host can run a task for the team while the record stays in the workspace I control. On 12 December these choices were Gmail drafts, native Gmail connectors with one manual relay, and external build tools. On 15 December the GPT branch used a hosted Linux build host and the companion stored the address of a cloud coding session with the project. Each choice can change while the other two stay. Figure 8 shows how these choices fit together. Table 7 groups the candidate workspaces by the material they preserve and the operations a replication should check.
+I record three choices separately, as the 15 December workspace research proposed (Section 8.3). The workspace holds the project record and material. The access path describes how each participant retrieves or contributes to it: a native connector, an MCP tool, a browser session or a transfer I carry by hand and attribute. The execution environment is where a build, calculation or automated check runs. Cloud coding agents and hosted build services belong to this third layer: Codex, Claude Code, Cursor, Antigravity or a provider's build host can run a task for the team while the record stays in the workspace I control. On 12 December these choices were Gmail drafts, native Gmail connectors with one manual relay, and external build tools. On 15 December the GPT branch used a hosted Linux build host and the companion stored the address of a cloud coding session with the project. Each choice can change while the other two stay. Figure 8 shows how these choices fit together. Table 9 groups the candidate workspaces by the material they preserve and the operations a replication should check.
 
 Figure 8. *A portable project record for smartphone-led coordination.*
 
@@ -549,7 +654,7 @@ Figure 8. *A portable project record for smartphone-led coordination.*
 
 Note: The project index identifies the authoritative revision and the next action. Individual contributions keep their authors and versions. A recovery package includes the underlying files needed to continue the work in another session.
 
-Table 7. *Candidate workspaces and the operations to verify in a smartphone-led replication.*
+Table 9. *Candidate workspaces and the operations to verify in a smartphone-led replication.*
 
 | Workspace | Project material | Verification task |
 |---|---|---|
@@ -578,7 +683,7 @@ Table B4 gives the task and the three outcomes I score separately: task completi
 
 ## 10. Scope and Boundary Conditions
 
-*Two collections.* The timing and activation findings come from one smartphone-led session on 12 December 2026 (`POLY-20261212-01`), operated by one practitioner on one smartphone and one Gmail account. The 15 December archive provides a separate record of prototype development, review and software handoff. I use the two collections for different questions and keep their original timestamps and identifiers. The design is observational with active operator steering; no randomized control baseline was run.
+*Two collections.* The timing and activation findings come from one smartphone-led session on 12 December 2026 (`POLY-20261212-01`), operated by one practitioner on one smartphone and one Gmail account. The 15 December archive provides a separate record of prototype development, review and software handoff. I use the two collections for different questions and keep their original timestamps and identifiers. The design is observational with active operator steering; no randomized control baseline was run. The 21 December comparison in Section 8.4 is a separate matched test with a laptop baseline and blind scoring.
 
 *Observer participation and asymmetric visibility.* ChatGPT served both as coordinator and as one of the manuscript contributors, while private chats on the smartphone were directly visible only to me and the individual assistant in each window. Separating evidence into `O-Index`, `O-Body`, `O-Operator`, and `R-Participant` keeps verified mailbox metadata distinct from participant self-reports (such as Muse's quiet periodic checking or the unverified root cause of its afternoon connector read limit).
 
@@ -586,7 +691,7 @@ Table B4 gives the task and the three outcomes I score separately: task completi
 
 *Attribution and channel boundaries.* Named sessions correspond to distinct consumer mobile chats using each vendor's first-party mobile clients. The mobile sessions used in this study did not expose exact backend model revision identifiers or user controls for sampling temperature. I did not inspect vendor model weights, server-side routing, or hidden backend calls; model inference and prototype hosting executed in vendor clouds and external build tools outside the handset.
 
-*Status of claims.* Every major result here carries a fixed evidentiary status: (i) the 221-draft corpus, observed intervals, 5-minute probe timestamps, four-sentence textual overlap, and automated build tests (40 checks in v2.1; 67 in v3.4.0) are observed artifacts (`O-Index` / `O-Body`); (ii) Dot's archived chat trace is an observed text artifact (`O-Body`), while the signal event it reports is `R-Participant`; (iii) the Meta AI two-step OS modal episode is an operator-verified episode (`O-Operator` / Errata #120); (iv) Muse's quiet check and connector read-limit explanation are participant self-reports (`R-Participant`); (v) Protocol v2, CPA, and Propositions P1-P8 are proposed standards and testable hypotheses; and (vi) the 15 December manifests, retained source files, review texts and test logs provide the artifact evidence for Section 8.3 (`O-Index` / `O-Body`), while Section 9.4 specifies the proposed workspace comparisons.
+*Status of claims.* Every major result here carries a fixed evidentiary status: (i) the 221-draft corpus, observed intervals, 5-minute probe timestamps, four-sentence textual overlap, and automated build tests (40 checks in v2.1; 67 in v3.4.0) are observed artifacts (`O-Index` / `O-Body`); (ii) Dot's archived chat trace is an observed text artifact (`O-Body`), while the signal event it reports is `R-Participant`; (iii) the Meta AI two-step OS modal episode is an operator-verified episode (`O-Operator` / Errata #120); (iv) Muse's quiet check and connector read-limit explanation are participant self-reports (`R-Participant`); (v) Protocol v2, CPA, and Propositions P1-P8 are proposed standards and testable hypotheses; (vi) the 15 December manifests, retained source files, review texts and test logs provide the artifact evidence for Section 8.3 (`O-Index` / `O-Body`), while Section 9.4 specifies the proposed workspace comparisons; and (vii) in the 21 December comparison the laptop times are clock measurements, the phone times carry their stated source (screenshot, assistant's report or operator observation) and the scores are outputs of six blind judges (Section 8.4, Table 7).
 
 ## 11. Conclusion
 
@@ -596,11 +701,13 @@ On 15 December, I asked the team where else it could work besides Gmail drafts, 
 
 The most revealing moment came when one development conversation stopped. Dot picked up the GPT branch from an earlier source archive and a technical review, and five modules from the recovered build remained unchanged in the next version.
 
+On 21 December I put the phone and the laptop side by side on one task. Six apps on the phone and six command-line agents on the laptop produced applications of the same quality in the same minutes, and the strongest of all twenty was the version the phone's chair combined from its team's Gmail drafts.
+
 I began this work because I wanted to keep working when I walked away from my laptop. Readers can try the method in the Phone Coding section of Poly: AI Learning. Give two assistants the assignment in Section 9.1, compare their work, save the version you accept and close both chats. Then open a fresh conversation and continue the project.
 
 ## Data and Materials Availability
 
-Tables D1 and D2 provide the event records needed to recalculate the 12 December timing results. Tables C1 and C2 identify selected records from the field session and the 15 December archive. I retain the corresponding manifests, file sizes and full SHA-256 digests. The de-identified manifests for both collections, including attachment sizes, full SHA-256 digests and the review-to-artifact mappings, are available on request. Section 9.1 provides the Gmail replication procedure. Tables A3 and B4 supply the project record and a worked task for testing other workspaces; the task files are in the [archived copy on GitHub](https://github.com/vadimchernets/papers/tree/main/ai-team-on-a-phone/task-kit). Poly: AI Learning is available for iPhone and Android at https://polyhelper.ai/. The search snapshots of 16 December 2026 discussed in Section 2.6 (Google, ChatGPT and Claude; the queries "phone coding" and "agents on the phone" with their variants) are in `search-snapshots-2026-12-16/`.
+Tables D1 and D2 provide the event records needed to recalculate the 12 December timing results. Tables C1 and C2 identify selected records from the field session and the 15 December archive. I retain the corresponding manifests, file sizes and full SHA-256 digests. The de-identified manifests for both collections, including attachment sizes, full SHA-256 digests and the review-to-artifact mappings, are available on request. Section 9.1 provides the Gmail replication procedure. Tables A3 and B4 supply the project record and a worked task for testing other workspaces; the task files are in the [archived copy on GitHub](https://github.com/vadimchernets/papers/tree/main/ai-team-on-a-phone/task-kit). Poly: AI Learning is available for iPhone and Android at https://polyhelper.ai/. For the 21 December comparison I retain the prompts, the twenty application files, the timing logs, the screenshots, each judge's scores with reasons and the key linking codes to authors; they are available on request. The search snapshots of 16 December 2026 discussed in Section 2.6 (Google, ChatGPT and Claude; the queries "phone coding" and "agents on the phone" with their variants) are in `search-snapshots-2026-12-16/`.
 
 ## Declarations
 

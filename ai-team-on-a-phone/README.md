@@ -10,12 +10,14 @@ Phone Coding is a workflow for directing a team of personal AI assistants from a
 
 The 16 December update adds the second session of 15 December (160 drafts, 240 attachments). The team searched for places to keep a project beyond Gmail drafts, built a 205-entry catalogue of workspaces and routes to cloud coding services into its companion apps, and continued an interrupted software branch from a saved source archive and a technical review. Section 2.5 places the method among mobile and cloud coding routes, which a Phone Coding project uses as execution environments. Section 8.3 traces the handoff, Section 9.4 extends the protocol to other shared workspaces, and Section 9.1 gives a two-assistant exercise readers can run on their own phones, including in [Poly: AI Learning](https://polyhelper.ai/).
 
+The 21 December update adds a blind, matched comparison (Section 8.4). Six command-line agents on a laptop and six assistant apps on a phone built the same web application from one prompt, each side then combined its versions, and six judges scored all twenty applications blind. The phone matched the laptop in time and quality (8.67 against 8.60 in the first stage, 117 s against 128 s; 9.00 against 9.24 in the second, in 186 s against 379 s), all twenty applications ran without browser errors, and the best of them was the version ChatGPT combined on the phone from six Gmail drafts (9.67). [Figure 9](figures/fig9-phone-round-screens.png) shows the six phone apps finishing between 6:19 and 6:23 PM.
+
 | | |
 |---|---|
 | **Version of record** | [SSRN 7818918](https://ssrn.com/abstract=7818918) |
 | **Full text** | [paper.md](paper.md) |
 | **PDF** | [ai-team-on-a-phone.pdf](ai-team-on-a-phone.pdf) |
-| **Figures** | [figures/](figures/) · [Figure 6: the 15 December session](figures/fig6-dec15-session.png) · [Figure 8: portable project record](figures/fig8-portable-project-record.png) |
+| **Figures** | [figures/](figures/) · [Figure 6: the 15 December session](figures/fig6-dec15-session.png) · [Figure 8: portable project record](figures/fig8-portable-project-record.png) · [Figure 9: the six phone apps on 21 December](figures/fig9-phone-round-screens.png) |
 | **Task kit** | [task-kit/](task-kit/) for the two-assistant exercise (Section 9.1, Table B4) |
 | **Site** | https://polyhelper.ai/research/ai-team-on-a-phone/ |
 
