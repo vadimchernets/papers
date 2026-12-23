@@ -5,7 +5,7 @@
 
 Vadym Chernets, PhD · PolyHelper LLC, New York, USA · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)  
 Correspondence: vadimchernets9@gmail.com  
-Version of record: [SSRN 7818918](https://ssrn.com/abstract=7818918) · Archived copy: [GitHub](https://github.com/vadimchernets/papers/tree/main/ai-team-on-a-phone)
+Version of record: [polyhelper.ai/research/ai-team-on-a-phone](https://polyhelper.ai/research/ai-team-on-a-phone/) · Archived copy: [GitHub](https://github.com/vadimchernets/papers/tree/main/ai-team-on-a-phone)
 
 Keywords: Phone Coding; multi-assistant coordination; consumer assistants; unsent Gmail drafts; blackboard architecture; smartphone-led coordination; human control plane; Model Context Protocol; recursive software prototyping; confirmation friction; replication protocol; paired-session correlation; shared mailbox; artifact provenance; project recovery; portable project record
 

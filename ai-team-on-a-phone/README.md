@@ -14,7 +14,7 @@ The 21 December update adds a blind, matched comparison (Section 8.4). Six comma
 
 | | |
 |---|---|
-| **Version of record** | [SSRN 7818918](https://ssrn.com/abstract=7818918) |
+| **Version of record** | [polyhelper.ai/research/ai-team-on-a-phone](https://polyhelper.ai/research/ai-team-on-a-phone/) |
 | **Full text** | [paper.md](paper.md) |
 | **PDF** | [ai-team-on-a-phone.pdf](ai-team-on-a-phone.pdf) |
 | **Figures** | [figures/](figures/) · [Figure 6: the 15 December session](figures/fig6-dec15-session.png) · [Figure 8: portable project record](figures/fig8-portable-project-record.png) · [Figure 9: the six phone apps on 21 December](figures/fig9-phone-round-screens.png) |
