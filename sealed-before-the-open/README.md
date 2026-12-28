@@ -18,6 +18,7 @@ When an AI model says gold will rise, anyone can score the call at the close, bu
 | **Archived, citable** | [github.com/vadimchernets/papers/tree/main/sealed-before-the-open](https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open) |
 | **Registered predictions (Section 8)** | OSF [10.17605/OSF.IO/9Q86N](https://doi.org/10.17605/OSF.IO/9Q86N) |
 | **Immutable release of the open data** | GitHub [github.com/vadimchernets/papers/tree/main/sealed-before-the-open/data](https://github.com/vadimchernets/papers/tree/main/sealed-before-the-open/data) (league files as of 21 October 2026, with a manifest of SHA-256 hashes) |
+| **Verification supplement, 27 December 2026** | [data/verification-supplement-2026-12-27](data/verification-supplement-2026-12-27/) (original time-stamp tokens, Bitcoin receipts, data and scripts to repeat every check) |
 | **Live league and open data (CC BY 4.0)** | [https://polyhelper.ai/trends/markets/](https://polyhelper.ai/trends/markets/) · [polyhelper.ai/trends/api/v1](https://polyhelper.ai/trends/api/v1/) |
 | **Full text and PDF on the web** | [polyhelper.ai/research/sealed-before-the-open](https://polyhelper.ai/research/sealed-before-the-open/) |
 | **Full text here** | [paper.md](paper.md) |
