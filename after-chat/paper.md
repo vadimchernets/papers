@@ -10,7 +10,7 @@
 - **GitHub** (archived, open access): [https://github.com/vadimchernets/papers/tree/main/after-chat](https://github.com/vadimchernets/papers/tree/main/after-chat)
 - **GitHub** (full text as Markdown and PDF): [github.com/vadimchernets/papers/tree/main/after-chat](https://github.com/vadimchernets/papers/tree/main/after-chat); code: [github.com/vadimchernets/after-chat](https://github.com/vadimchernets/after-chat)
 
-*The same text is in three places so that it can be reached when one of them cannot serve it. SSRN holds the version of record; cite that one.*
+*SSRN holds the version of record; cite that one. The copies on GitHub and polyhelper.ai carry the update of 29 December 2026: the return by day 7 and the four steps in Section 9.1.*
 
 **Keywords:** agentic AI; AI agents; non-programmers; end-user programming; AI literacy; knowledge workers; technology adoption; generative AI adoption; human oversight; delegation; second-level digital divide; correlated errors; ironies of automation; deskilling; preregistration
 
@@ -420,6 +420,10 @@ Official definitions of AI literacy are beginning to name this role, although no
 
 Most adoption data count people who "use AI", sometimes weekly or daily. A count of that kind cannot tell a person who asks a chatbot for synonyms from a person who delegates a quarterly report to an agent, and it is the second person I want to find. The artefact rule of Section 3.3 makes the difference observable, since a crossing is recorded only when the agent has produced something the person asked for, at the new level. Several further rules follow from the literature on onboarding and oversight. Completion should be reported separately for people who crossed unaided and people who were helped, because help changes what a crossing means. A stop should be recorded at the point where it happened and in the person's own words, because the reasons for stopping are a large part of the result. Every person who received the materials belongs in the denominator, including those who never replied. Persistence, finally, should be observed after the researcher has stopped writing every week; an artefact produced while the researcher is still in a person's inbox may be courtesy as much as use.
 
+**The sign that a conversation has become the person's own work (added on 29 December 2026).** By the seventh day after accepting a first version, the person has come back to the same thing and changed it. Two dated versions of one artefact show it. I add this sign on 29 December 2026 and fix its definition before counting it. It is separate from the measures of the programme below, which was registered and frozen on 6 September 2026.
+
+The sign belongs to a second ladder, one of four steps, that I also use in the field study of Phone Coding, where people work with AI from a smartphone (Chernets, 2026e). First, the person gives one task to one AI and to a team, and sees whether the second AI corrected the first or spoiled it. Second, the person leads a small team to an accepted result in 20 minutes: each AI does the whole task, the AIs check one another, and the person decides. Third, the work lives on and helps someone else. The seven-day sign marks this step, and so does a handover to another person. Fourth, several people, each with their own AIs, work together. The four levels of Section 3 say where the work runs and what the person owns, and the four steps say what the person does with the result. Comparing two chatbots by hand, for example, is the first step of this ladder and already the web form of level 4, which counts as crossed once the comparison is rerun (transition 3, Section 3.3). The seven-day sign can appear at any level, because it follows the artefact and not the tool.
+
 ### 9.2 The design
 
 I run a preregistered cohort programme that applies these rules to non-programmers (Chernets, 2026d; OSF, https://osf.io/x4egq, DOI 10.17605/OSF.IO/X4EGQ, registered and frozen on 6 September 2026). It is a single-arm feasibility study of a three-step pathway, and the preregistration was frozen before any data were collected. What follows is the design as registered.
@@ -637,6 +641,8 @@ Chernets, V. (2026b). AI-Watchbird (Sheckley): When automated oversight widens i
 Chernets, V. (2026c). Architectural trust: Why consumer trust in agentic commerce migrates from AI models to verifiable architecture. SSRN. https://doi.org/10.2139/ssrn.7191261 (GitHub: https://github.com/vadimchernets/papers/tree/main/architectural-trust)
 
 Chernets, V. (2026d). Three steps into agentic AI: A preregistered feasibility study of how non-programmers cross from chatbot to agent to multi-model orchestration (Cohort 1). OSF preregistration. https://doi.org/10.17605/OSF.IO/X4EGQ
+
+Chernets, V. (2026e). Phone Coding: Automated AI team orchestration on a smartphone via Gmail. PolyHelper. https://polyhelper.ai/research/ai-team-on-a-phone/ (GitHub: https://github.com/vadimchernets/papers/tree/main/ai-team-on-a-phone)
 
 CodeRabbit. (n.d.). State of AI vs. human code generation report (accessed 21 September 2026). https://www.coderabbit.ai/blog/state-of-ai-vs-human-code-generation-report
 

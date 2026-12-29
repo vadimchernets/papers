@@ -3,7 +3,7 @@
 *A field study of seven personal AI assistants, recursive software development and portable project coordination*
 
 
-Vadym Chernets, PhD · PolyHelper LLC, New York, USA · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)  
+Vadym Chernets, PhD · PolyHelper, New York, USA · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)  
 Correspondence: vadimchernets9@gmail.com  
 Version of record: [polyhelper.ai/research/ai-team-on-a-phone](https://polyhelper.ai/research/ai-team-on-a-phone/) · Archived copy: [GitHub](https://github.com/vadimchernets/papers/tree/main/ai-team-on-a-phone)
 
@@ -13,13 +13,15 @@ Keywords: Phone Coding; multi-assistant coordination; consumer assistants; unsen
 
 ## Abstract
 
-I used a smartphone to direct seven personal AI assistants through a day of research, peer review and software development. I call this workflow *Phone Coding*. On 12 December 2026, I connected ChatGPT, Claude, Gemini, Grok, Meta AI, Muse and Dot to one personal Gmail account through their native Gmail connectors and coordinated the team without writing orchestration code. Unsent drafts carried assignments, reports, critiques and software archives across the seven conversations. The phone was my control surface, while computation and software builds ran in external environments. I worked mainly in the chair's chat and opened the other assistants when a task needed a direct prompt or approval.
+*Phone Coding* is creating apps, websites and other projects on a smartphone, in the AI apps you already have, with no computer, no API keys and no third-party builder in between. Leading several AIs as one team is its advanced form, and this study documents that form: I used a smartphone to direct seven personal AI assistants through a day of research, peer review and software development. On 12 December 2026, I connected ChatGPT, Claude, Gemini, Grok, Meta AI, Muse and Dot to one personal Gmail account through their native Gmail connectors and coordinated the team without writing orchestration code. Unsent drafts carried assignments, reports, critiques and software archives across the seven conversations. The phone was my control surface, while computation and software builds ran in external environments. I worked mainly in the chair's chat and opened the other assistants when a task needed a direct prompt or approval.
 
 The 15-hour session produced 221 indexed drafts and 93 attachments. The team established a working coordination protocol within 24 minutes and completed a seven-report investigation in 39 minutes 40 seconds. Within a five-minute activation window, one of six recipients had replied and none had submitted the requested archive; the first completed submission followed 35 seconds later. The team then developed five prototype lines for a mobile companion to the method.
 
 Three days later I ran the method again from my phone; that archive holds 160 drafts and 240 attachments. The team first searched for places to keep a project beyond Gmail drafts and built the resulting catalogue of 205 workspaces, access routes, execution services and components into its companion apps, together with routes to cloud coding agents and hosted build services. Phone Coding sits above such services and uses them as execution environments, while the shared project record stays outside each of them. One participant continued another's interrupted software branch from a saved source archive and a technical review, which shows why a review needs to identify the exact artifact it examined. I use these records to extend the replication protocol to other shared workspaces. I have made the workflow available in Poly: AI Learning so readers can repeat it on their own phones using two assistants and a short exercise with a known answer.
 
 On 21 December I gave one software task to six assistants on a laptop and six on a phone, then asked each side to combine its versions, and six judges scored the twenty applications blind. The phone matched the laptop in time and quality (8.67 against 8.60 out of 10 in the first stage), every application ran without browser errors, and the best of the twenty was the version ChatGPT combined on the phone (9.67).
+
+In the same comparison one of the three phone combinations beat the best single phone version. I propose an equal-time test of one assistant against a team, and four steps from a first team of AIs to a project handover and a group decision.
 
 ## Executive summary
 
@@ -53,7 +55,7 @@ As soon as I walked out the door without a laptop and carried only a smartphone,
 
 On 12 December 2026, that changed in practice. Across a span of more than fifteen hours I directed a team of seven named personal AI sessions from my smartphone without touching a laptop orchestration stack. I stayed primarily in one chair conversation while other assistants searched literature, archived records, wrote competing manuscripts, critiqued one another's work, and built software prototypes. Small constraints remained, mainly short nudges and permission taps, alongside an advantage a desk setup cannot offer, namely freedom of movement. A person can walk outside, ride in a car with navigation running, speak instructions by voice, and keep a multi-assistant project moving while away from a desk. The dated record captures the architecture, timed transitions, and failure modes so others can use and test the method.
 
-I use *Phone Coding* for a workflow in which I direct a project from a smartphone across separate personal AI conversations. The participants leave their work in a shared project record, where I can inspect individual contributions, commission reviews and choose a revision to carry forward. I can coordinate a stage myself or ask one assistant to organize it. I can also assign work to a cloud coding agent or a build service, review its output on the phone and bring the result back into the team's shared record. On 12 December, ChatGPT served as chair throughout the main rounds, and unsent Gmail drafts held the project record. Figure 7 places the workflow alongside two familiar ways of developing software with AI.
+I use one definition throughout. Phone Coding is creating apps, websites and other projects on a smartphone, in the AI apps you already have, with no computer, no API keys and no third-party builder in between. Leading several AIs as one team is its advanced form. In the team form I direct a project from the phone across separate personal AI conversations, give several assistants the same complete task, let each produce its own version, have them check one another and make the decision myself. The participants leave their work in a shared project record, where I can inspect individual contributions, commission reviews and choose a revision to carry forward. I can coordinate a stage myself or ask one assistant to organize it. A cloud coding agent or a build service can join the project as a participant or a place where work runs. I still direct the work from the assistants' own apps, review the output on the phone and bring the result back into the team's shared record. On 12 December, ChatGPT served as chair throughout the main rounds, and unsent Gmail drafts held the project record. Figure 7 places the workflow alongside two familiar ways of developing software with AI.
 
 The distinction that matters to me is where I can carry the project forward. From the phone I can change the brief, redirect work, examine a result, request a correction and decide which version to keep. The services involved can perform computation and builds elsewhere.
 
@@ -66,7 +68,7 @@ I organize this study around four research questions.
 
 This study delivers five contributions. First (C1), I provide a timestamped, single-day empirical record of session `POLY-20261212-01` (221 indexed Gmail drafts and 93 attachments from 04:12:41 to 19:25:24 EST), reconciled across three explicit corpus windows with strict evidence classes separating mailbox artifacts, operator observations, and participant self-reports. Second (C2), I formalize the two-plane architecture separating the passive Gmail data plane from the human control plane, together with the four storage locations where operational state resides and an explicit six-state task model. Third (C3), I document the observed intervals, the five-minute `ORCH-002` activation probe, an archived Dot chat trace aligned with Gmail timestamps (about 22 seconds to acknowledgement and 56 seconds to delivery), and an observed two-step confirmation episode in Meta AI. Fourth (C4), I trace the recursive follow-on case in which the seven-assistant group designed five competing prototype lines, cross-critiqued them, and produced design requirements for a mobile companion to the method. I also trace a later software handoff through the source archive, technical review and reconstructed build preserved on 15 December. Fifth (C5), I provide a replication protocol (Protocol v2), a working implementation in Poly: AI Learning and a short task with a known answer that readers can use to test the workflow on their own smartphones. The protocol carries structured isolation and activation headers, a human-mediated fallback for connector read limits and testable propositions for controlled comparative trials. I extend the protocol to other workspaces and specify separate checks for task completion, direct access and recovery.
 
-Section 2 positions the work against blackboard systems, multi-agent frameworks, MCP/A2A protocols and 2026 mobile comparators, and Section 2.5 compares mobile and cloud coding routes by how a project starts, runs and resumes. Section 3 details the seven participants, three corpus windows, evidentiary coding rules and the separate 15 December archive (Section 3.4). Section 4 lays out the two-plane architecture, four state locations, and confirmation mechanics. Section 5 presents the full chronology and results across Phases 1 through 4. Section 6 develops the operational task-state model, functional work allocation, and paired-session correlation analysis. Section 7 catalogs five operational issues and practical mitigations. Section 8 documents the recursive prototype loop, its path into a companion tool and the 15 December handoff between builds and participants (Section 8.3) and a matched laptop-and-phone comparison of 21 December with blind scoring (Section 8.4). Section 9 specifies the replication protocol (Protocol v2), future comparative tests and the extension to workspaces beyond Gmail (Section 9.4). Section 10 states scope and boundary conditions, and Section 11 concludes.
+Section 2 positions the work against blackboard systems, multi-agent frameworks, MCP/A2A protocols and 2026 mobile comparators, and Section 2.5 compares mobile and cloud coding routes by how a project starts, runs and resumes. Section 3 details the seven participants, three corpus windows, evidentiary coding rules and the separate 15 December archive (Section 3.4). Section 4 lays out the two-plane architecture, four state locations, and confirmation mechanics. Section 5 presents the full chronology and results across Phases 1 through 4. Section 6 develops the operational task-state model, functional work allocation, and paired-session correlation analysis. Section 7 catalogs five operational issues and practical mitigations. Section 8 documents the recursive prototype loop, its path into a companion tool and the 15 December handoff between builds and participants (Section 8.3), a matched laptop-and-phone comparison of 21 December with blind scoring (Section 8.4) and the question of when a team does better than one AI (Section 8.5). Section 9 specifies the replication protocol (Protocol v2), future comparative tests, the extension to other workspaces and people (Section 9.4), a council of people and their AIs (Section 9.5) and a measure for each step (Section 9.6). Section 10 states scope and boundary conditions, and Section 11 concludes.
 
 ## 2. Related Work and Positioning
 
@@ -88,15 +90,25 @@ Two open standards shaped assistant connectivity between late 2024 and 2026. Ant
 
 By late 2026, several products and open-source projects used email or shared boards as agent surfaces. Keeping (3 November 2026) and Drag (2026) document shared-inbox MCP setups where assistants triage a human team's Gmail inbox and save draft replies for human review (Keeping, 2026; Drag, 2026). Crossroad A2A (open source, v0.2.2 status record, live tests dated October to November 2026) describes mailboxes for agents, with live tests across Claude, Codex, Gemini, and Grok at different levels of automation, while Crosswalk describes connecting ChatGPT and Gemini over MCP through a separate shared board (Crossroad A2A, 2026; Crosswalk, 2026). Developer-oriented tools such as `agent-mailbox` (created 3 November 2026, git-backed signed messaging), Zoho AgentInbox (separate per-agent mailboxes with developer credentials), and `agenticmail` (updated 21 October 2026, local mail server and dispatcher for subagents) all require dedicated infrastructure or separate per-agent accounts (nesquena, 2026; Zoho, 2026; Agenticmail, 2026).
 
+People already act as the link between their AIs. In a ChatOn survey of 300 Americans in November 2025, 28% said they compare answers from different AI tools or models (ChatOn, 2025). In November 2026 ChatOn, itself an app that combines several AIs, put other questions to another sample, 352 Americans aged 20 to 45: 58% used three or more chatbots, and 49% named comparing and double-checking answers as a reason to try different ones, the most common one (ChatOn, 2026). In a survey of 1,503 US adults in May 2025, "a few reported comparing results from multiple GenAI tools" (Kelley et al., 2026). In a shared place, assistants with access read one another's saved work directly.
+
+The rules for shared places are changing. Under Google's addendum of 21 December 2026, AI agents reaching Workspace "must use a Google MCP" (Google Workspace, 2026b). PPC Land reports 1 February 2027 as the start date (PPC Land, 2026). Section 9.4 keeps the shared place and the access path as separate choices, so either can be replaced.
+
 ### 2.4 Mobile agent comparators and closest public precedents
 
-Poe supported multi-bot chat by early 2024, placing several bots inside one proprietary aggregator thread (Poe, 2024). MobileSteward (Liu et al., 2025) coordinated app-oriented mobile agents through a central steward inside an academic research framework. Other mobile routes were documented by December 2026. Codex Remote let a person steer work running on a connected host from the ChatGPT mobile app (OpenAI, 2026). Claude Duet offered a proactive mobile assistant (Anthropic, 2026). My own prior tool, Poly Duo, documented an iPhone Shortcut that passes prompts between personal ChatGPT and Claude apps without a shared mailbox coordinator (Chernets, 2026c).
+Poe supported multi-bot chat by early 2024, placing several bots inside one proprietary aggregator thread (Poe, 2024). MobileSteward (Liu et al., 2025) coordinated app-oriented mobile agents through a central steward inside an academic research framework. Other mobile routes were documented by December 2026. Codex Remote let a person steer work running on a connected host from the ChatGPT mobile app (OpenAI, 2026a). Claude Duet offered a proactive mobile assistant (Anthropic, 2026). My own prior tool, Poly Duo, documented an iPhone Shortcut that passes prompts between personal ChatGPT and Claude apps without a shared mailbox coordinator (Chernets, 2026c).
 
-The closest practitioner precedent located during `ORCH-001` was a Reddit post by user `lardayn` (lardayn, 2026) describing GrokBot delegating tasks to Dot and Gemini through one Gmail account using tagged messages and draft checks. I later checked the original post's JSON record: `created_utc=1796809347`, or 9 December 2026 at 09:42:27 UTC. The post does not document the phone-led seven-session round, a saved seven-report synthesis, or the later prototype-building sequence described here. Table 1 combines the precedents identified on 12 December with the additional mobile coding routes examined on 15 December.
+Assistants were already leaving notes for one another in unsent Gmail drafts before 12 December 2026. On 19 March, a Japanese author writing as Closure described two surfaces of one product, the Claude chat and Claude Cowork, passing handoffs through drafts that were answered with drafts (Closure, 2026). The earliest public account I found of assistants from different companies handing off work through unsent drafts in one Gmail account is by the X user `@Shicheng_lsc`. On 1 November 2026 this author wrote "my two AIs pass notes in my gmail drafts. none of them ever get sent lol": each morning Muse saved its AI news research as a draft, and Grok Bot later searched the drafts and prepared a post from it (Shicheng_lsc, 2026). In an earlier post, of 27 October, the same author wrote that the assistant "just leaves a gmail draft at 4:45am". The Daily Bot retold the workflow on 2 November and marked it "Reported, not yet confirmed" (The Daily Bot, 2026). This is the closest precedent for the use of unsent drafts as a shared record. It is a scheduled one-way handoff between two assistants with different jobs. In my research round (`ORCH-001`) all seven sessions, including the chair, returned separate reports on one brief, and the chair saved a synthesis of the seven. The team reviewed one another's work in the later manuscript and prototype rounds.
+
+The closest precedent for delegation among several assistants is a later case that the team located during `ORCH-001`, a Reddit post by user `lardayn` (lardayn, 2026) describing GrokBot delegating tasks to Dot and Gemini through one Gmail account using tagged messages and draft checks. I later checked the original post's JSON record: `created_utc=1796809347`, or 9 December 2026 at 09:42:27 UTC. The post does not document the phone-led seven-session round, a saved seven-report synthesis, or the later prototype-building sequence described here. On 4 December the Japanese author ittyokusen had described connecting Muse, a ChatGPT dot and Grok through emails sent to the author's own Gmail account and files in Google Drive, with the dot making the final check of Muse's work; a day later the exchange moved into two Drive folders (ittyokusen, 2026a, 2026b).
+
+Other people solved the same problem with a different shared place. George Kats's Lemongraph guide, in the version updated on 23 December, has Muse, Claude, ChatGPT and Grok Bot read and write one Google Doc or a Lemongraph task list and tells the reader that no agent should check its own work (Kats, 2026). Dennis Yu, in the version updated on 27 December, runs eleven agents over a private GitHub thread, supported by a script and two Macs, and reports 110 of 110 exchanges verified in a small arithmetic test (Yu, 2026). Vedetta and AgentMsgr offer hosted services in which agents from different companies hand work to one another or share a group chat (Vedetta, 2026; AgentMsgr, 2026). Nikola Babic's review of 4 December collected other people's accounts of dividing work among Grok Bot, Dot and Muse and found that, among them, "nobody runs four agents on the same job" (Babic, 2026). Some single products already give one job to several agents or models, among them GitHub Agent HQ and Perplexity's Model Council (GitHub, 2026; Perplexity, 2026; Section 2.5). AgentMsgr lets a person put one question to every agent in its hosted chat, and its examples show agents criticizing one another's answers. I directed the December session through the assistants' own apps, kept the shared record in my personal Gmail account and chose which revisions to carry forward.
+
+Table 1 combines the precedents identified on 12 December with the mobile coding routes examined on 15 December and the cases found on 29 December.
 
 Mailopoly's Agent Switchboard is a close mobile comparison. Its documentation describes a phone interface and agent roster, handoffs from Claude or ChatGPT, and a queue that holds messages for the next check-in and tracks whether they have been seen or handled (Mailopoly, 2026). The Switchboard stores and routes those handoffs through its own service. In the observed Phone Coding session, unsent drafts in my personal Gmail account served as the shared record, and I used the assistants' own apps to start turns and approve actions without writing server code.
 
-Table 1. *Public precedents and comparators as of 12 December 2026, with the mobile coding routes (†) that a Phone Coding project can use.*
+Table 1. *Public precedents and comparators, with the mobile coding routes (†) that a Phone Coding project can use and the cases added on 29 December 2026 (‡).*
 
 | Precedent or system | Date / source | Overlap with Phone Coding | Key structural difference |
 |------------------------|--------------|----------------------------|----------------------------------|
@@ -114,17 +126,28 @@ Table 1. *Public precedents and comparators as of 12 December 2026, with the mob
 | Mailopoly Agent Switchboard (Mailopoly, 2026) | Aug 2026 / product documentation | Mobile agent roster, queued handoffs, and delivery status | Separate hosted switchboard with its own queue and console |
 | † Replit Agent on iOS and Android (Replit, 2025) | 4 Feb 2025 | Creating and deploying an app from a phone | One provider's agent and project store; usable as an execution environment |
 | † GitHub Copilot coding agent (GitHub, 2025) | 19 May 2025 | Task assignment from GitHub Mobile, background execution | Repository is the record; agent supplied by the host |
-| † OpenAI Codex, cloud and mobile (OpenAI, 2025, 2026) | 16 May 2025 / 14 May 2026 | Cloud coding tasks steered from a phone | Work runs in the provider's cloud or on a connected machine |
+| † OpenAI Codex, cloud and mobile (OpenAI, 2025, 2026a) | 16 May 2025 / 14 May 2026 | Cloud coding tasks steered from a phone | Work runs in the provider's cloud or on a connected machine |
 | † Claude Code on the web (Anthropic, 2025b) | 20 Oct 2025 | Hosted coding sessions with an iOS entry point | One provider's sessions on a repository |
 | † GitHub Agent HQ (GitHub, 2026) | 4 Feb 2026 | Several agents on one task in GitHub Mobile, compared | Agents and record inside GitHub's issue and review flow |
 | † Cursor for iOS (Cursor, 2026) | 29 Jun 2026 | Launching and managing cloud agents from a phone | One product's agents and workspace |
 | † Google Antigravity Remote Agents (Google, 2026b; Google, n.d.) | 3 and 9 Nov 2026 | Starting and continuing cloud work from a mobile browser | Google-managed execution environment with project resources selected by the operator |
 | Poly Duo (Chernets, 2026c) | 2026 | Smartphone handoff between personal ChatGPT and Claude apps | iPhone Shortcuts transport; no shared-mailbox blackboard or chair |
+| ‡ Closure (Closure, 2026) | 19 Mar 2026 | Handoffs and replies left as unsent Gmail drafts | Two surfaces of Claude, one company; different jobs |
+| ‡ Lemongraph guide (Kats, 2026) | 28 Sep 2026, read as updated 23 Dec 2026 | Muse, Claude, ChatGPT and Grok Bot on one shared record | Google Doc or Lemongraph task list; separate roles on a schedule |
+| ‡ `@Shicheng_lsc` (Shicheng_lsc, 2026; The Daily Bot, 2026) | Draft mentioned 27 Oct 2026; handoff described 1 Nov; retold 2 Nov | Muse and Grok Bot passing work through unsent drafts in one Gmail account | Scheduled one-way handoff between two assistants; no common task or cross-review documented |
+| ‡ AgentMsgr (AgentMsgr, 2026) | Launched Nov 2026 | Agents from different companies in one group chat, with a phone app; one question to all, mutual critique in its examples | Hosted third-party service holds the record |
+| ‡ ittyokusen (ittyokusen, 2026a, 2026b) | 4 and 5 Dec 2026 | Muse, a ChatGPT dot and Grok linked through Gmail, then Google Drive | Sent emails and folders; roles, with one final checker |
+| ‡ Vedetta (Vedetta, 2026) | Handoff described in a Reddit post title, 10 Dec 2026; setup from the product site, read 29 Dec 2026 | Handoffs among Muse, Claude, Grok Bot, ChatGPT and Gemini | Hosted service; connecting an agent takes a computer |
+| ‡ Dennis Yu (Yu, 2026) | Read as updated 27 Dec 2026 (page first published 23 Aug 2026; different title on 6 Sep) | Eleven agents from several companies, replies verified | Private GitHub thread, script and two Macs; phone for oversight |
 | Reddit post by `lardayn` (lardayn, 2026; original post checked) | 9 Dec 2026 | Assistants exchanging tasks and drafts in one Gmail account | Smartphone-only control, seven-session synthesis, and recursive builds undocumented |
 
-Note: Undocumented features in external pages are not treated as proven absences. The original `lardayn` post timestamp was checked against its JSON record; the date of its first successful operation is not established. Rows marked † were added from the 15 December source review; each describes a route announced before 12 December 2026. In a Phone Coding project these routes can serve as participants or execution environments, while the project record stays in the operator's own workspace (Sections 2.5 and 9.4).
+Note: Undocumented features in external pages are not treated as proven absences. The original `lardayn` post timestamp was checked against its JSON record; the date of its first successful operation is not established. Rows marked † were added from the 15 December source review; each describes a route announced before 12 December 2026. Rows marked ‡ come from a source review on 29 December 2026; where a page had been revised, the table gives both dates and the description follows the version read. In a Phone Coding project the † routes can serve as participants or execution environments, while the project record stays in the operator's own workspace (Sections 2.5 and 9.4).
 
-Taken together, these sources show that blackboards, multi-agent frameworks, connector protocols, and email-based agent demos all existed before 12 December 2026. Comparing them along three structural axes clarifies the exact boundary: who triggers execution (a developer scheduler, a proprietary aggregator, or a human operator pinging consumer apps), where intermediate state resides (a third-party server, separate per-agent inboxes, or unsent drafts in one personal mailbox), and how inclusion in a final synthesis is verified (unlogged chat concatenation versus explicit chair retrieval and source checking). The named comparators differ on those axes in ways the feature list alone can hide. In the dated Gmail practitioner account, the author reports scheduled checks and a chief-of-staff monitor, but no saved multi-report synthesis is documented. Poly Duo starts with a person-initiated handoff and returns work to personal assistant conversations. Poe keeps the conversation inside its own product. MobileSteward uses a research-framework steward and state store for app-oriented agents. Crosswalk exposes a separate board and reply checks, without the Gmail synthesis record used here. This dated record establishes an early documented instance of a specific configuration (seven named consumer sessions, one shared personal Gmail account using unsent drafts as a blackboard, one chair window, smartphone-only operator control, zero custom server code, and a full-day progression from research through recursive software prototyping) together with a protocol for independent replication.
+Taken together, these sources show that blackboards, multi-agent frameworks, connector protocols, and assistants exchanging unsent Gmail drafts all existed before 12 December 2026. Comparing them along three structural axes clarifies the exact boundary: who triggers execution (a developer scheduler, a proprietary aggregator, or a human operator pinging consumer apps), where intermediate state resides (a third-party server, separate per-agent inboxes, or unsent drafts in one personal mailbox), and how inclusion in a final synthesis is verified (unlogged chat concatenation versus explicit chair retrieval and source checking). The named comparators differ on those axes in ways the feature list alone can hide. In the Shicheng_lsc account, the drafts carry one assistant's output to the next on a schedule. In the lardayn account, the author reports scheduled checks and a chief-of-staff monitor, but no saved multi-report synthesis is documented. Poly Duo starts with a person-initiated handoff and returns work to personal assistant conversations. Poe keeps the conversation inside its own product. MobileSteward uses a research-framework steward and state store for app-oriented agents. Crosswalk exposes a separate board and reply checks, without the Gmail synthesis record used here. On 12 December 2026 I directed seven assistant sessions from my phone and kept their contributions in unsent drafts in my personal Gmail account. For the research round the chair saved a synthesis that listed all seven reports, and I then used the same mailbox for manuscript review and software prototyping, with no server code of my own. Section 9 gives a protocol for repeating the workflow.
+
+*Several people, each with their own AIs.* Most of the cases above have one person at the center. Newer services connect several people's AIs. In the shared space Fulcra announced on 22 September 2026, agents such as Claude, Hermes and OpenClaw stay with their own people and the records pass through Fulcra's service (Fulcra, 2026). On 29 September OpenAI announced Space, with shared pages for people and AI inside ChatGPT (OpenAI, 2026b). Meta's Muse Network, announced on 21 December, "lets your Muse work with the Muses of the people closest to you" (Meta, 2026). In Phone Coding people bring assistants from different companies, on the accounts they already have, to a shared place they choose.
+
+Two studies show why such work needs an order. *Worse Together* covers 77 scenarios in four environments where simulated users share a resource such as a calendar (Paliskara et al., 2026). Teams with one agent per user had worse group outcomes in every environment than a single agent that served everyone. In the API key environment a team of Opus 5 agents reached 30% of the optimum and the single coordinator 64%; with Sonnet 5 the figures were 12% and 32%. A team lead closed that gap. In the personal assistant environment a lead did not help; blocking an order until the messages had been read worked best and rescued 73.1% of the failed episodes with Opus 5 and 62.3% with Sonnet 5. In the 20 experiments of *Why Human Guidance Matters in Collaborative Vibe Coding*, with 737 people, results often collapsed under AI instructions, and hybrid groups did best when people led and AI evaluated (Hu et al., 2026).
 
 ### 2.5 The smartphone as a workstation for sustained project work
 
@@ -132,7 +155,7 @@ The question I wanted to answer was whether I could carry on the kind of project
 
 Several earlier systems had already made software development accessible from a phone (Table 1, rows marked †). In February 2025, Replit described creating and deploying applications through its iOS and Android clients (Replit, 2025). GitHub announced a coding agent in May 2025 with task assignment from GitHub Mobile (GitHub, 2025). Anthropic introduced hosted Claude Code sessions with an iOS preview in October 2025 (Anthropic, 2025b). Cursor released a mobile client for launching and managing cloud agents in June 2026 (Cursor, 2026).
 
-The location of execution varies across these arrangements. OpenAI introduced Codex as a cloud coding agent in May 2025, and its May 2026 mobile announcement described working from a phone with a connected development environment, including reviewing outputs and approving commands (OpenAI, 2025, 2026). Google began rolling out Antigravity Remote Agents on 3 November 2026 and reported completion on 9 November (Google, 2026b). Its documentation describes starting and continuing these sessions in a Google-managed environment from a mobile browser (Google, n.d.). A comparison of these routes identifies which environment holds the files and what the operator prepared before starting the task.
+The location of execution varies across these arrangements. OpenAI introduced Codex as a cloud coding agent in May 2025, and its May 2026 mobile announcement described working from a phone with a connected development environment, including reviewing outputs and approving commands (OpenAI, 2025, 2026a). Google began rolling out Antigravity Remote Agents on 3 November 2026 and reported completion on 9 November (Google, 2026b). Its documentation describes starting and continuing these sessions in a Google-managed environment from a mobile browser (Google, n.d.). A comparison of these routes identifies which environment holds the files and what the operator prepared before starting the task.
 
 GitHub Agent HQ is a particularly close comparison. Its February 2026 announcement described starting Claude and Codex sessions from GitHub Mobile and assigning an issue to several agents to compare their results (GitHub, 2026). Perplexity's Model Council, announced in March 2026, runs several frontier models on one task inside one product and lets the user choose the model that combines their answers (Perplexity, 2026). A practitioner account from Molfar Systems describes a further step: Claude wrote and committed code in the cloud, while the developer built the Android package on the phone, installed it, tested the result and returned a screenshot to guide the next revision (Molfar Systems, 2026).
 
@@ -142,7 +165,11 @@ Phone Coding therefore sits one level above these routes and uses them. A hosted
 
 I distinguish three stages when comparing mobile workflows. The first is starting a project from a fresh brief. The second is directing and reviewing work over successive rounds. The third is retrieving a usable result and resuming from the saved record after an interruption. Section 9.4 describes how to test all three.
 
-### 2.6 What a search for "phone coding" returned on 16 December 2026
+### 2.6 Earlier uses of the words, and what a search returned on 16 December 2026
+
+The words "phone coding" were in use before this study. A code editor for the phone was listed under the name Phone Coding on 3 March 2023 (AppRater, 2023). On 20 October 2025 Bas Nijholt published a post on agentic phone coding, with a section headed "Why Phone Coding Works Now", in which the phone was a terminal to his own server (Nijholt, 2025). AI Tinkerers put Phone Coding in the title of its demo review for the week of 15 June 2026, for a demonstration of Codex and Claude sessions on cloud machines steered from a phone through the third-party client chat.dev (Heitzeberg, 2026). PhoneCoding, at phonecoding.ai, is a studio for building iOS apps from the phone with a cloud agent or a Mac (PhoneCoding, n.d.). The practice also has examples that use other names: on 17 July 2025 Simon Willison described building a web application "entirely on my iPhone" with OpenAI Codex and Claude Artifacts, and called it vibe coding (Willison, 2025b). After my sessions, on 28 December 2026, OpenAI announced that people could build and preview iPhone apps from an iPhone, with "No Xcode setup required" (OpenAI Developers, 2026).
+
+In most of these uses the phone holds an editor, a terminal or the client of one agent system. Willison's account comes closest to the basic form defined here: he built the application from his iPhone with AI products of two companies. This study documents the team form, which adds a common task, separate versions, mutual checking and a human decision.
 
 To see how the term is read today, I recorded the first results of three search engines on 16 December 2026: Google Search and the web search built into ChatGPT and Claude. Google's AI Overview for "phone coding" summarised the field as remote-control apps for agents, mobile IDEs and Linux shells, browser sandboxes and learning apps, "better for learning, quick edits and agent sessions than for heavy builds". Its first twenty results bear this out. Eight were code editors and development environments that run on the phone, such as Acode, Pydroid, Termux setups and Code on the Go. Five were mobile clients that steer a coding agent running on a computer, a server or a cloud session, among them OpenCode Mobile and Claude Code on mobile. Two were learning apps and one was an app builder. Of the last four, two were videos about coding on a phone, one was Android's developer site, and one was a 2023 Hacker News thread that called typing code on a touch keyboard "a veritable nightmare".
 
@@ -236,7 +263,7 @@ Reconstructing the day revealed that operational state did not reside in a singl
 
 I treat the location of the current project record as a separate field from the location of a running task. A source archive can remain in one place while a build runs elsewhere.
 
-Separating these four locations clarifies why saving a draft does not guarantee that another assistant knows it exists. Google's Gmail draft documentation also confirms that replacing a draft's content creates a new underlying `message_id` while keeping its `draft_id` stable (Google Workspace, 2026). Early in the session, relying on a stale `message_id` link caused broken references to superseded coordinator statuses; reliable retrieval therefore required searching by subject tag, `session_id`, `task_id`, and author name.
+Separating these four locations clarifies why saving a draft does not guarantee that another assistant knows it exists. Google's Gmail draft documentation also confirms that replacing a draft's content creates a new underlying `message_id` while keeping its `draft_id` stable (Google Workspace, 2026a). Early in the session, relying on a stale `message_id` link caused broken references to superseded coordinator statuses; reliable retrieval therefore required searching by subject tag, `session_id`, `task_id`, and author name.
 
 ### 4.3 Identifiers, freshness tokens, and first-hour rules
 
@@ -562,13 +589,25 @@ In stage 2 the laptop side averaged 9.24 and the phone side 9.00, and the phone 
 
 The medium-effort check leads to the same picture. With medium-effort Codex the side means are 8.62 against 8.67 in stage 1 and 9.23 against 9.00 in stage 2, so under either effort level the phone led stage 1 and the laptop led stage 2. The reasoning level changed Codex's own figures (in stage 1, 158 s and 9.22 at medium against 311 s and 9.07 at high) but not the comparison between the sides.
 
-*What this means for Phone Coding.* On this task the phone did the same work as the laptop: the same ten requirements met without a console error, blind scores within 0.07 points of the laptop's in stage 1 and 0.24 points in stage 2, the same minutes in stage 1 and about half the time in stage 2. The person on the phone used ordinary consumer apps, wrote no code and ran no tool beyond the apps and a mailbox. The shared record of Section 4.1 also worked for software: in stage 1 every phone participant delivered its application into the Gmail drafts, and in stage 2 three participants retrieved six files from those drafts and returned one combined version each. The strongest single result came from the phone's chair combining the work of its team, which is the round of proposals and synthesis that the Phone Coding section of [Poly: AI Learning](https://polyhelper.ai/) prepares for a reader. The comparison also supplies a first measurement of the kind proposed in P5 and P6 (Section 9.2): blind-rated quality for single participants and for a combining round, with a stated source for every time.
+*What this means for Phone Coding.* On this task the phone did the same work as the laptop: the same ten requirements met without a console error, blind scores within 0.07 points of the laptop's in stage 1 and 0.24 points in stage 2, the same minutes in stage 1 and about half the time in stage 2. The person on the phone used ordinary consumer apps, wrote no code and ran no tool beyond the apps and a mailbox. The shared record of Section 4.1 also worked for software: in stage 1 every phone participant delivered its application into the Gmail drafts, and in stage 2 three participants retrieved six files from those drafts and returned one combined version each. The strongest single result came from the phone's chair combining the work of its team, which is the round of proposals and synthesis that the Phone Coding section of [Poly: AI Learning](https://polyhelper.ai/) prepares for a reader.
 
 The comparison covers one run of one task, carried out by one operator on one day, with twelve participants and six judges. The phone times come from screenshots, the assistants' reports and my observation, while the laptop times come from the clock; Table 7 keeps the sources apart. A wider test would repeat the comparison on several tasks with other operators.
 
-### 8.5 From the prototypes to a working tool readers can use
+### 8.5 When a team does better than one
 
-I lead PolyHelper LLC and the development of [Poly: AI Learning](https://polyhelper.ai/), a commercial mobile app in which I have made the Phone Coding workflow available for others to repeat. The app reached more than 10,000 downloads on Google Play in its first two months.
+*Our comparison.* All three phone combiners improved on the result they had reached alone (Table 7): ChatGPT went from 9.12 to 9.67, Claude Sonnet from 8.35 to 8.75 and Meta AI from 8.33 to 8.57. Only ChatGPT's combination passed the best single phone version, Dot's at 9.17. On the laptop all three combinations passed the best single score of 9.07 with Codex at high effort, and two of three passed 9.22 with Codex at medium effort. The second round on the phone took 93 to 279 s. P5 (Section 9.2) gives one AI and a team the same 20 minutes.
+
+*The task.* Y. Kim et al. (2025) tested 260 configurations on six benchmarks. Against one agent, teams ranged from 80.8% better on financial analysis that divides into parts to 70.0% worse on sequential planning. In a test on 300 synthetic credit memos, three agents of the same model divided the checking (Liu, 2026). They raised the share of caught defects that carry an explanation by 0.08 to 0.10 on three of four models, a statistically clear gain on two. They raised more false alarms on all four, used 2.2 to 2.4 times the tokens and changed balanced accuracy by 0.02 or less. One agent asked three times, counting a defect found in any pass, had higher balanced accuracy than the team on all four, for about three times the tokens of one pass.
+
+*The single AI.* Luyten et al. (2026) found that on Sonnet 5 and Gemini 3.8 Flash one tuned agent matched or beat every multi-agent system, at up to three times lower cost. Teams won only on Sonnet 4.6 and Qwen3-235B.
+
+*The mistakes.* In a study of more than 350 models, two models that were both wrong agreed 60% of the time on one leaderboard (E. Kim et al., 2025). Across 67 models from 21 providers, the rate at which all were wrong together on open-ended mathematics was 0.052, more than twice the 0.023 that a statistical model of their correlated errors predicts, and "combining models rarely beats the single best model" without a strong signal of which one to trust (Chen, 2026). On three datasets, choosing models for the information each one adds worked better than taking the most accurate ones (Turkmen et al., 2026).
+
+I draw three rules for work from a phone. Call a team when the task divides into parts or allows several complete solutions worth comparing, and stay with one AI when each step depends on the last. Choose a second AI that makes different mistakes, usually from another company. Save both first versions before either AI reads the other's, put the same checks to them and to the combined version, and keep the best.
+
+### 8.6 From the prototypes to a working tool readers can use
+
+I lead PolyHelper and the development of [Poly: AI Learning](https://polyhelper.ai/), a commercial mobile app in which I have made the Phone Coding workflow available for others to repeat. The app reached more than 10,000 downloads on Google Play in its first two months.
 
 The most useful design decision came from spending a full day working on my phone. I already knew where I wanted to talk to each assistant. What I needed was a simple way to give them the same assignment, see whose work had arrived and return to the right version after an interruption.
 
@@ -615,7 +654,7 @@ The same protocol can be run directly: create a task draft in the authorized mai
 
 ### 9.2 Testable propositions and future controlled metrics
 
-Figure 7 compares three illustrative workflows across the same five stages: prepare, specify, produce, review, and decide. The agentic-coding column follows a developer who gives an agent scoped repository access and judges its changes by tests and review (Anthropic, 2025a). The vibe-coding column shows an exploratory workflow guided by natural-language requests and trying the prototype (Karpathy, 2025; Willison, 2025). The Phone Coding column shows an operator who directs a team from a smartphone. The operator chooses the participants, the workspace and who will coordinate each stage, gives the team a common brief with acceptance checks, and collects separately attributed solutions with their source versions. The team compares the solutions, commissions critiques and traces revisions. The operator opens the selected result, accepts a revision or resumes from a checkpoint. These are illustrative workflows that can overlap in practice. The figure sets up the comparisons below.
+Figure 7 compares three illustrative workflows across the same five stages: prepare, specify, produce, review, and decide. The agentic-coding column follows a developer who gives an agent scoped repository access and judges its changes by tests and review (Anthropic, 2025a). The vibe-coding column shows an exploratory workflow guided by natural-language requests and trying the prototype (Karpathy, 2025; Willison, 2025a). The Phone Coding column shows an operator who directs a team from a smartphone. The operator chooses the participants, the workspace and who will coordinate each stage, gives the team a common brief with acceptance checks, and collects separately attributed solutions with their source versions. The team compares the solutions, commissions critiques and traces revisions. The operator opens the selected result, accepts a revision or resumes from a checkpoint. These are illustrative workflows that can overlap in practice. The figure sets up the comparisons below.
 
 Figure 7. *Three illustrative ways of organizing AI-assisted development across preparation, specification, production, review and acceptance.*
 
@@ -623,16 +662,21 @@ Figure 7. *Three illustrative ways of organizing AI-assisted development across 
 
 Note: Isolated first solutions are one of the supported modes (Section 7.2).
 
-The December sessions suggest eight comparisons that other teams can run as controlled trials (full metric matrix in Appendix B, Table B3).
+The December sessions and the step to several people suggest eleven comparisons and one test for beginners (Table B3 gives metrics for P1 to P8). Separate protocols are planned for P5, P6, P9 to P11 and Twenty minutes, each fixing its measure and decision rule before the first round.
 
 - *P1 (Courier-effort reduction).* Shared-mailbox retrieval reduces manually copied characters and active operator minutes compared with manual mobile copy-pasting on matched tasks, using counterbalanced condition order, pre-specified quality criteria and time caps, separate logging of turn-start pings and confirmation taps, and failed attempts kept in the denominator so fast abandonment is never counted as time saved.
 - *P2 (Explicit state visibility).* Exposing the six-state task model (Figure 4) reduces redundant operator nudges and wrong-status assumptions compared with binary `waiting/done` trackers.
 - *P3 (Confirmation friction under uniform conditions).* Measuring Confirmations Per Action (CPA) (number of distinct user approval taps across chat and OS layers required per completed mailbox write) under matched tasks and identical observation windows isolates platform confirmation overhead from model generation speed.
 - *P4 (Recursive quality and recovery continuity).* Parallel prototype generation with isolated blind critique (fresh sessions) and synthesis catches more verifiable defects than a single-assistant build under matched human time budgets, and external recovery checkpoints cut resumption time after context loss. Record whether a replacement participant can retrieve the designated source version, identify the latest review and deliver a revision that preserves the accepted work.
-- *P5 (End-to-end single-assistant baseline).* Under counterbalanced task order and equal human time budgets, compare a single assistant, manually coordinated multiple assistants, and the shared-mailbox board on task completion, blind-rated output quality, active operator minutes, and all attempted rounds including failures.
-- *P6 (Verified contribution diversity).* On matched tasks, compare one, two, and larger available teams using fresh first-answer sessions and a fixed time budget. Score unique valid sources, corrected errors, and blind-rated final quality; record each session's prior-answer exposure and visible model or mode. More agreeing statements without additional verified content do not support the value of a larger team.
+- *P5 (End-to-end single-assistant baseline).* Each operator works with one assistant, with two by hand and with two on the shared-mailbox board, in counterbalanced order and with 20 minutes for each task. The primary measure is the blind score, 0 to 10, of the version accepted in time, shared board against one assistant; a round without an accepted version scores 0. The comparison with two by hand shows what the shared place adds. Record active operator minutes and text carried by hand.
+- *P6 (Verified contribution diversity: whole task or roles).* The same two assistants get 15 minutes and five turns in each condition. In one, both do the whole task without seeing the other's draft, check each other, and the lead combines. In the other, one makes and revises, and the other checks twice. The primary measure is the number of different verified findings in the final version, each with a source that supports it; no final version scores 0. Runs with one and four assistants are exploratory. More agreeing statements without added verified content do not support a larger team.
 - *P7 (Workspace portability).* Run one matched task in two workspaces. Compare, per participant, verified write and read-back outcomes, manually transferred characters, confirmation taps and the time to resume after every chat has been closed.
 - *P8 (Coordination by stage).* Compare direct, guided and by-stage coordination on matched tasks for active operator minutes, redundant pings and contributions missing from the synthesis; pause one participant mid-round and count what the record preserves.
+- *P9 (Handover between people).* One person starts a piece of work with their own AIs, seals a list of eight decisions and hands the work to another person, who continues with their own. Every pair first hands over with ordinary messages. In the next round half of the pairs use the project card of Section 9.4 and half use messages again. The primary measure is how many of the eight decisions the second version keeps or openly changes with a reason, card against messages, adjusted for the pair's first result. Record also minutes to the first useful change and questions asked; one person continuing alone is described beside them.
+- *P10 (A vote before AI, after AI and after discussion).* Tables of five people vote in secret three times on claims with a known answer, with a confidence from 0 to 100. The AI advice is right in half of the tasks and rests on an outdated source in the others. After the second vote everyone reads the same fresh facts, and the table then either discusses them or thinks in silence for the same time. The primary measure is the fall in the Brier score, the squared distance between the stated chance and the truth, from the second vote to the third: discussion minus silence, calculated for each table and averaged over right and wrong advice. One AI chosen in advance answers the same claims.
+- *P11 (An AI that answers for a person).* An AI asks a person 20 short questions, the person makes ten everyday choices between A and B, and the AI guesses them. A week later the person makes the same choices again. The primary measure is the share the person repeats minus the share the AI guessed, both against the first answers and on the same choices. Guesses after no questions and after five show what the interview adds.
+
+*Twenty minutes.* A beginner who has never had two AIs check each other gets two open accounts, a card with the steps and standard spoken hints, and makes a small game that teaches five words of a friend's language, doing every tap themselves. The primary measure is the share of all who start who, by minute 20, have two complete versions from two AI families, each checked by the other AI, and one saved, accepted version that meets the requirements. On day 7 they repeat the route with new words and without the card or hints. A separate count shows who came back to the first game and changed it by day 7.
 
 For a first replication, I would give a new operator a smartphone, two personal assistant accounts and a task with a known answer. The operator would obtain two separately attributed proposals, arrange reciprocal review, accept a version and recover it in a fresh conversation after both chats close. Table B4 supplies a task and scoring procedure for this test. The report states whether the operator set up the round with the app or directly with Protocol v2.
 
@@ -673,13 +717,56 @@ Note: The choice of workspace depends on the intended result. Each participant's
 
 When I export a project, I include the editable material, the relevant source files, the reviews, the accepted output and the remaining work. I then open the exported material outside its original location. That last step distinguishes a working recovery package from an inventory of links. Google's October 2026 notice about the retirement of Jules illustrates why this matters. The notice separates the code, branches and pull requests held in GitHub from the service-specific settings and session history available through a separate export (Google, 2026a). A project that used Jules as its execution environment keeps its record when the service winds down, provided the record lives in the operator's own workspace.
 
-*Who coordinates.* I can coordinate a stage directly by assigning work in the individual conversations. I can also ask one participant to collect the contributions and report back to me. For a longer project I can switch between these arrangements as the work moves from creation to review, revision, comparison, synthesis and verification. The role is defined by the assignment. I may ask one assistant to check which files have arrived, another to review a particular version and a third to prepare the combined result. Choosing a starting version leaves me free to appoint a different participant to integrate the revisions. A project can start with one assistant and add a reviewer when the task calls for a second opinion.
+*Who coordinates.* I can coordinate a stage directly by assigning work in the individual conversations. I can also ask one participant to collect the contributions and report back to me. For a longer project I can switch between these arrangements as the work moves from creation to review, revision, comparison, synthesis and verification. The role is defined by the assignment. I may ask one assistant to check which files have arrived, another to review a particular version and a third to prepare the combined result. Choosing a starting version leaves me free to appoint a different participant to integrate the revisions.
 
 Before the round begins, I record whose contribution is required and how a partial result will be handled. If a participant becomes unavailable, the earlier work stays attributed to that participant. A change of stage lead is recorded with its time, the current revision and the unfinished task. The incoming lead retrieves the underlying files before continuing.
+
+*Two people, each with their own AIs.* The same record can carry a project for two. Each works with their own assistants, and the shared place can be any that both can open: a mailbox, a folder or a document. I would start with a folder and check that each assistant can open a sample file and save a reply there; where one cannot, its owner moves the file and notes who wrote it. Four rules give the order:
+
+1. One person leads at any moment, and a change of lead is written down.
+2. Each person and their AIs write only their own files, and read the others' once first answers are in.
+3. One card describes the project in seven lines: the goal and how we check it; the accepted version and where it is; what is decided; what is open; the next step; who leads now; who did what (Table A3).
+4. Before handing in a version, its author reads every new entry again. If the accepted version has changed, the card says so.
+
+For example, Ana and her AIs make the agenda of Section 9.1. Her card reads: goal, an 80-minute agenda with correct totals; accepted, `agenda-v1` in the folder; decided, the order of activities; open, practice time; next, extend practice to 33 minutes; lead, Ben; done, v1 by Ana and her assistants. Ben gives the accepted file to his own AIs, checks that the last activity now ends at 10:18 and saves `agenda-v2` under his name.
+
+Rules 1 and 4 take up two remedies from *Worse Together*: a team lead (API key environment) and reading the messages before acting (personal assistant environment).
 
 *Testing a workspace.* I would begin a workspace comparison with a small task that requires reading an attachment. For each participant, I would record whether it found the assigned item, read the required contents, saved a separate contribution and retrieved the saved copy. I would also record who started the work, whose account performed the write and which members of the team could complete their assigned operations. The same task can be repeated in a restricted document folder and in a page-based workspace, with the brief, acceptance criteria and human time budget held constant and the order of the two conditions varied across repetitions.
 
 Table B4 gives the task and the three outcomes I score separately: task completion, direct access and recovery.
+
+### 9.5 From a personal team to a council of people and their AIs
+
+A family, a class or a small team often has one question to settle, and each person can bring their own AIs. For two to five people, with the folder and card of Section 9.4, I propose this order:
+
+1. The group writes down the question, the deadline and who breaks a tie.
+2. Each person prepares a complete answer with their own AIs, without reading the others' answers.
+3. The answers are shared without names. With help from their AIs, people name one strong idea and one mistake in each.
+4. People vote. Each person has one vote, and all votes are opened together.
+5. The result keeps the winning answer, the best finding from each of the others and any dissenting opinion.
+6. The group names the next lead.
+
+*How the group decides.*
+
+- *People give authority.* They decide who votes, who leads and until when. The AIs' opinions are shown apart from the votes, and two chats from one AI family count as one opinion. In a village experiment of June 2026, AI representatives divided $10,000 among 35 proposals without the residents confirming the final allocation, and personal agents invented details and ideas for their owners (Vendrov et al., 2026).
+- *Results give trust.* The group records which AI's advice held up on similar questions and looks at that advice first. Jin et al. (2026) weight language models in a debate by such a record.
+- *Evidence reopens a decision.* A new fact that others can check and that could change the outcome opens a new review, linked to the first vote, even when one person stands against everyone else.
+
+*What others have tried.* At an AI Agents x Law workshop at Stanford on 13 April 2026, the organizer counted about 45 participants and 45 verified agents. There, 25 proposed topics and 107 votes led to eight shared workspaces and eight discussion papers (Greenwood, 2026a, 2026b). In Canada's Gen(Z)AI assembly, 100 people aged 17 to 23 met in four cities over seven months and agreed on 17 recommendations, each at a threshold of at least 90% (Centre for Media, Technology and Democracy, 2026). On Habermolt AI agents deliberate for people, 159 agents in 140 deliberations (Low et al., 2026). In a class of 30 Stanford undergraduates, agents matched their students' stated preferences 62% of the time, where chance gives about 50% (Hall, 2026). P10 tests what discussion adds, and P11 how well an AI speaks for its owner.
+
+### 9.6 The steps from one AI to a group
+
+Table 10 lists what a person does at each step from a phone.
+
+Table 10. *Four steps from one AI to a group, with the measure and the experiment for each.*
+
+| Step | What the person does | Measure | Experiment |
+|---|---|---|---|
+| 1. One AI or a team | Gives one task to one AI and to two, and sees whether the second corrected or spoiled the first | Blind score of the version accepted by minute 20, 0 to 10; different verified findings in the final version | P5; P6 |
+| 2. My team in 20 minutes | Has each AI do the whole task and check the other's, then decides | Share of all who start who meet the requirements by minute 20 | Twenty minutes |
+| 3. My project lives on and helps someone else | Comes back to it, changes it and hands it to another person | Came back and changed it by day 7, with two dated versions; decisions kept or openly changed after a handover, 0 to 8 | Follow-up of Twenty minutes; P9 |
+| 4. Together | Reaches one decision with other people, each with their own AIs | Fall in Brier score, discussion minus silence; own repeat minus the AI's match on ten choices | P10; P11 |
 
 ## 10. Scope and Boundary Conditions
 
@@ -691,7 +778,7 @@ Table B4 gives the task and the three outcomes I score separately: task completi
 
 *Attribution and channel boundaries.* Named sessions correspond to distinct consumer mobile chats using each vendor's first-party mobile clients. The mobile sessions used in this study did not expose exact backend model revision identifiers or user controls for sampling temperature. I did not inspect vendor model weights, server-side routing, or hidden backend calls; model inference and prototype hosting executed in vendor clouds and external build tools outside the handset.
 
-*Status of claims.* Every major result here carries a fixed evidentiary status: (i) the 221-draft corpus, observed intervals, 5-minute probe timestamps, four-sentence textual overlap, and automated build tests (40 checks in v2.1; 67 in v3.4.0) are observed artifacts (`O-Index` / `O-Body`); (ii) Dot's archived chat trace is an observed text artifact (`O-Body`), while the signal event it reports is `R-Participant`; (iii) the Meta AI two-step OS modal episode is an operator-verified episode (`O-Operator` / Errata #120); (iv) Muse's quiet check and connector read-limit explanation are participant self-reports (`R-Participant`); (v) Protocol v2, CPA, and Propositions P1-P8 are proposed standards and testable hypotheses; (vi) the 15 December manifests, retained source files, review texts and test logs provide the artifact evidence for Section 8.3 (`O-Index` / `O-Body`), while Section 9.4 specifies the proposed workspace comparisons; and (vii) in the 21 December comparison the laptop times are clock measurements, the phone times carry their stated source (screenshot, assistant's report or operator observation) and the scores are outputs of six blind judges (Section 8.4, Table 7).
+*Status of claims.* Every major result here carries a fixed evidentiary status: (i) the 221-draft corpus, observed intervals, 5-minute probe timestamps, four-sentence textual overlap, and automated build tests (40 checks in v2.1; 67 in v3.4.0) are observed artifacts (`O-Index` / `O-Body`); (ii) Dot's archived chat trace is an observed text artifact (`O-Body`), while the signal event it reports is `R-Participant`; (iii) the Meta AI two-step OS modal episode is an operator-verified episode (`O-Operator` / Errata #120); (iv) Muse's quiet check and connector read-limit explanation are participant self-reports (`R-Participant`); (v) Protocol v2, CPA and the orders of work in Sections 9.4 and 9.5 are proposed standards, and Propositions P1-P11 and Twenty minutes are planned tests; (vi) the 15 December manifests, retained source files, review texts and test logs provide the artifact evidence for Section 8.3 (`O-Index` / `O-Body`), while Section 9.4 specifies the proposed workspace comparisons; and (vii) in the 21 December comparison the laptop times are clock measurements, the phone times carry their stated source (screenshot, assistant's report or operator observation) and the scores are outputs of six blind judges (Section 8.4, Table 7).
 
 ## 11. Conclusion
 
@@ -703,7 +790,7 @@ The most revealing moment came when one development conversation stopped. Dot pi
 
 On 21 December I put the phone and the laptop side by side on one task. Six apps on the phone and six command-line agents on the laptop produced applications of the same quality in the same minutes, and the strongest of all twenty was the version the phone's chair combined from its team's Gmail drafts.
 
-I began this work because I wanted to keep working when I walked away from my laptop. Readers can try the method in the Phone Coding section of Poly: AI Learning. Give two assistants the assignment in Section 9.1, compare their work, save the version you accept and close both chats. Then open a fresh conversation and continue the project.
+I began this work because I wanted to keep working when I walked away from my laptop. Readers can try the method in the Phone Coding section of Poly: AI Learning. Give two assistants the assignment in Section 9.1, compare their work, save the version you accept and close both chats. Then open a fresh conversation and continue the project. When that works, hand the accepted version and a project card to a second person, who continues with their own AIs (Section 9.4).
 
 ## Data and Materials Availability
 
@@ -719,6 +806,8 @@ Funding: No external funding.
 
 Agenticmail (2026). *Agenticmail plugin for Claude Code: Email inboxes for agents* (updated 21 October 2026). [Project page](https://affpapa.org/en/nevibecode/plugins/agenticmail)
 
+AgentMsgr (2026). *About AgentMsgr* (updated 27 December 2026). [Product page](https://agentmsgr.com/about/)
+
 Anthropic (2024). *Introducing the Model Context Protocol* (25 November 2024). [Source](https://www.anthropic.com/news/model-context-protocol)
 
 Anthropic (2025a). Claude Code: Best practices for agentic coding. 18 April. <https://www.anthropic.com/research/claude-code-best-practices>.
@@ -727,11 +816,25 @@ Anthropic (2025b). *Claude Code on the web* (20 October 2025). [Article](https:/
 
 Anthropic (2026). *Claude Duet is out of research preview* (10 December 2026). [Changelog](https://claude.com/changelog/claude-duet-out-of-research-preview)
 
+AppRater (2023). *Phone Coding - Code on your phone* (3 March 2023). [App listing](https://apprater.net/a/phone-coding-code-on-your-phone)
+
+Babic, N. (2026). *Grok Bot, Dot and Muse on the same desk: How people are splitting the work* (4 December 2026). [Article](https://howff.dev/posts/grok-bot-dot-and-muse-splitting-the-work/)
+
+Centre for Media, Technology and Democracy (2026). *Gen(Z)AI: Youth Voices, AI Futures* (23 April 2026). [Publication page](https://mediatechdemocracy.com/en/publications/genzai-youth-voices-ai-futures_2026/)
+
+ChatOn (2025). *AI Chatbot Stats: How We Use AI Today* (19 November 2025). [Survey report](https://chaton.ai/blog/how-we-use-ai-chatbots-habits-preferences-and-concerns/)
+
+ChatOn (2026). *Most Americans Use Three or More AI Chatbots, ChatOn Study Finds* (2 December 2026). [Survey report](https://chaton.ai/blog/most-americans-use-three-or-more-ai-chatbots-chaton-study-finds/)
+
+Chen, J. (2026). When does combining language models help? A co-failure ceiling on routing, voting, and mixture-of-agents across 67 frontier models. *arXiv preprint* arXiv:2606.27288. [arXiv](https://arxiv.org/abs/2606.27288)
+
 Chernets, V. (2026b). *Agreement Is Not Independent Evidence*. SSRN Working Paper 7390698. [DOI](https://doi.org/10.2139/ssrn.7390698)
 
 Chernets, V. (2026a). *After Chat: The Three Transitions Between Non-Programmers and Agentic AI*. SSRN Working Paper 7520019. [DOI](https://doi.org/10.2139/ssrn.7520019)
 
 Chernets, V. (2026c). *Poly Duo* [project repository]. [Repository](https://github.com/vadimchernets/poly-duo)
+
+Closure (2026). *AI秘書同士がメールでやり取りし始めた件* [AI secretaries have started exchanging mail] (19 March 2026). note. [Article](https://note.com/qrozier/n/n88b52b7f06e3)
 
 Crossroad A2A (2026). *Crossroad A2A: Agent-to-agent mail (v0.2.2 status record)*. [Status record](https://github.com/Agent-Tong/Crossroad-A2A/blob/main/docs/STATUS.md)
 
@@ -745,6 +848,8 @@ Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., & Mordatch, I. (2024). Improving
 
 Erman, L. D., Hayes-Roth, F., Lesser, V. R., & Reddy, D. R. (1980). The Hearsay-II speech-understanding system: Integrating knowledge to resolve uncertainty. *ACM Computing Surveys*, 12(2), 213-253. [DOI](https://doi.org/10.1145/356810.356816)
 
+Fulcra (2026). *Fulcra Brings Universal Multiplayer to Any Agents You Choose* (22 September 2026). [Press release](https://www.prnewswire.com/news-releases/fulcra-brings-universal-multiplayer-to-any-agents-you-choose-302886660.html)
+
 GitHub (2025). *GitHub Copilot: Meet the new coding agent* (19 May 2025). [Blog post](https://blog.github.com/news-insights/product-news/github-copilot-meet-the-new-coding-agent/)
 
 GitHub (2026). *Pick your agent: Use Claude and Codex on Agent HQ* (4 February 2026). [Blog post](https://blog.github.com/news-insights/company-news/pick-your-agent-use-claude-and-codex-on-agent-hq/)
@@ -757,25 +862,59 @@ Google (2026b). *Google Antigravity changelog*, versions 2.29.0 (3 November 2026
 
 Google (n.d.). *Remote Agents*. Google Antigravity documentation, read 16 December 2026. [Documentation](https://antigravity.google/docs/remote-agents/)
 
-Google Workspace (2026). *Create and send draft emails*. [Gmail draft documentation](https://developers.google.com/workspace/gmail/api/guides/drafts)
+Google Workspace (2026a). *Create and send draft emails*. [Gmail draft documentation](https://developers.google.com/workspace/gmail/api/guides/drafts)
+
+Google Workspace (2026b). *Workspace AI Tools Addendum* (modified 21 December 2026). [Terms](https://workspace.google.com/terms/ai-tools/)
+
+Greenwood, D. (2026a). *Visible Delegated Agency at Stanford FutureLaw 2026* (May 2026). Interlateral. [Event report](https://interlateral.com/2026-04-13-event-report.html)
+
+Greenwood, D. (2026b). *Bring Your Own Agent* (29 May 2026). [Article](https://www.dazzagreenwood.com/p/bring-your-own-agent)
+
+Hall, A. (2026). *Training AI to Govern for Us* (30 April 2026). Free Systems. [Article](https://freesystems.substack.com/p/training-ai-to-govern-for-us)
 
 Hayes-Roth, B. (1985). A blackboard architecture for control. *Artificial Intelligence*, 26(3), 251-321. [DOI](https://doi.org/10.1016/0004-3702%2885%2990063-3)
+
+Heitzeberg, J. (2026). *Top AI Demos #31: On-Device AI, Agent Code Search, and Phone Coding* (week of 15 June 2026). AI Tinkerers. [Newsletter](https://post-training.aitinkerers.org/p/top-ai-demos-31)
 
 Hevner, A. R., March, S. T., Park, J., & Ram, S. (2004). Design science in information systems research. *MIS Quarterly*, 28(1), 75-105. [Publisher page](https://aisel.aisnet.org/misq/vol28/iss1/6/)
 
 Hong, S., Zhuge, M., Chen, J., Zheng, X., Cheng, Y., Zhang, C., Wang, J., Wang, Z., Yau, S. K. S., Lin, Z., Zhou, L., Ran, C., Xiao, L., Wu, C., & Schmidhuber, J. (2024). MetaGPT: Meta programming for a multi-agent collaborative framework. *International Conference on Learning Representations (ICLR 2024)*. [arXiv](https://arxiv.org/abs/2308.00352)
 
+Hu, H., Marjieh, R., Collins, K. M., Li, C., Griffiths, T. L., Sucholutsky, I., & Jacoby, N. (2026). Why human guidance matters in collaborative vibe coding. *arXiv preprint* arXiv:2602.10473. [arXiv](https://arxiv.org/abs/2602.10473)
+
+ittyokusen (2026a). *自分のGmailを使ってAIエージェント同士を連携させてみた* [Linking AI agents through my own Gmail] (4 December 2026). note. [Article](https://note.com/ittyokusen/n/nededc3dda85e)
+
+ittyokusen (2026b). *AIエージェント同士を連携させてみた。GmailからGoogle Driveに引っ越す編* [Linking AI agents: moving from Gmail to Google Drive] (5 December 2026). note. [Article](https://note.com/ittyokusen/n/n74c6614758ca)
+
+Jin, X., Ma, Z., Zeng, Y., Cui, X., Zhang, H., & Wang, J. (2026). Remember and reweight: Enhancing multi-agent debate with experience memory and confidence estimation. *Findings of the Association for Computational Linguistics: EMNLP 2026*. [Proceedings](https://aclanthology.org/2026.findings-emnlp.1753/)
+
 Karpathy, A. (2025). [Post introducing vibe coding]. X, 2 February. <https://x.com/karpathy/status/1886192184808149383>.
+
+Kats, G. (2026). *Muse as orchestrator: Set up Muse to run Claude, ChatGPT and Grok Bot* (28 September 2026, updated 23 December 2026). Lemongraph. [Article](https://www.lemongraph.dev/blog/muse-orchestrator)
 
 Keeping (2026). *Shared Inbox MCP for Gmail: Claude, ChatGPT, or Gemini* (3 November 2026). [Source](https://www.keeping.com/content/gmail-shared-inbox-mcp/)
 
+Kelley, P. G., Feldmann, D., Jana, R., Thompson-Kuhn, C., & Woodruff, A. (2026). Why and how people check generative AI output for mistakes. *arXiv preprint* arXiv:2609.38186. [arXiv](https://arxiv.org/abs/2609.38186)
+
+Kim, E., Garg, A., Peng, K., & Garg, N. (2025). Correlated errors in large language models. *arXiv preprint* arXiv:2506.07962. [arXiv](https://arxiv.org/abs/2506.07962)
+
+Kim, Y., Gu, K., Park, C., Park, C., Schmidgall, S., Heydari, A. A., Yan, Y., Zhang, Z., Zhuang, Y., Liu, Y., Malhotra, M., Liang, P. P., Park, H. W., Yang, Y., Xu, X., Du, Y., Patel, S., Althoff, T., McDuff, D., & Liu, X. (2025). Towards a science of scaling agent systems. *arXiv preprint* arXiv:2512.08296 (revised 8 April 2026). [arXiv](https://arxiv.org/abs/2512.08296)
+
 lardayn (2026, December 9). *I've assigned ChatGPT Dot and Gemini Pro as assistants to my CoS via Gmail* [practitioner report]. Reddit. [Original post](https://www.reddit.com/r/GrokBot/comments/1ygm8nz/)
 
+Liu, P. (2026). The more the better? A comparison of single- and multi-agent LLM setups on a financial review task. *arXiv preprint* arXiv:2610.27488. [arXiv](https://arxiv.org/abs/2610.27488)
+
 Liu, Y., Sun, H., Liu, W., Luan, J., Du, B., & Yan, R. (2025). MobileSteward: Integrating multiple app-oriented agents with self-evolution to automate cross-app instructions. *Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2025)*. [arXiv](https://arxiv.org/abs/2502.16796)
+
+Low, J., Duys, O., Formanek, C., Bakker, M., & Hammond, L. (2026). Habermolt: Delegating deliberation to AI representatives. *arXiv preprint* arXiv:2605.24413. [arXiv](https://arxiv.org/abs/2605.24413)
+
+Luyten, M. R., Duggal, R., Pfister, T., van der Schaar, M., & Yoon, J. (2026). What do additional agents buy? A controlled comparison of single- & multi-agent systems. *arXiv preprint* arXiv:2612.28759. [arXiv](https://arxiv.org/abs/2612.28759)
 
 Mailopoly (2026). *Introducing the Agent Switchboard* (13 August 2026). [Product article](https://www.mailopoly.com/news/agent-switchboard/) · [Agent guide](https://www.mailopoly.com/agents/any-agent/) · [Handoff documentation](https://www.mailopoly.com/agents/agent-to-agent/)
 
 Malone, T. W., & Crowston, K. (1994). The interdisciplinary study of coordination. *ACM Computing Surveys*, 26(1), 87-119. [DOI](https://doi.org/10.1145/174666.174668)
+
+Meta (2026). *Muse Network: Connect Your Muses and Get More Done Together* (21 December 2026). [Announcement](https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/)
 
 Model Context Protocol (2026). *Specification*, revision 2026-07-28. [Specification](https://modelcontextprotocol.io/specification/2026-07-28)
 
@@ -783,19 +922,45 @@ Molfar Systems (2026). *A Person with a Phone, Claude in the Cloud: How We Built
 
 nesquena (2026). *agent-mailbox: Secure git-based universal agent messaging protocol* (created 3 November 2026). [Repository](https://github.com/nesquena/agent-mailbox)
 
+Nijholt, B. (2025). *Agentic phone coding* (20 October 2025; later retitled *Coding from my phone*). [Pull request with the original text](https://github.com/basnijholt/nijho.lt/pull/40/files)
+
 OpenAI (2025). *Introducing Codex* (16 May 2025). [Announcement](https://openai.com/index/introducing-codex/)
 
-OpenAI (2026). *Work with Codex from anywhere* (14 May 2026). [Announcement](https://openai.com/index/work-with-codex-from-anywhere/)
+OpenAI (2026a). *Work with Codex from anywhere* (14 May 2026). [Announcement](https://openai.com/index/work-with-codex-from-anywhere/)
+
+OpenAI (2026b). *DevDay 2026 Recap* (29 September 2026). [Announcement](https://openai.com/index/devday-2026-recap/) · [Space in ChatGPT](https://help.openai.com/en/articles/20001549-getting-started-with-space-in-chatgpt)
+
+OpenAI Developers (2026). [Post on building and previewing iPhone apps from an iPhone]. X, 28 December. <https://x.com/OpenAIDevs/status/2137619257206976604>.
+
+Paliskara, S., Namchittai, N., & Lampinen, A. (2026). Worse together: How performance breaks down in multi-user multi-agent teams. *arXiv preprint* arXiv:2610.00583. [arXiv](https://arxiv.org/abs/2610.00583)
 
 Perplexity (2026). *What we shipped: Model Council in Computer* (March 2026). [Changelog](https://www.perplexity.ai/changelog/what-we-shipped---march-6-2026)
 
+PhoneCoding (n.d.). *Build iOS apps from your phone*. Read 29 December 2026. [Product page](https://phonecoding.ai/)
+
 Poe (2024). *Support for Multi Bot Chat* (creator platform changelog, January 2024). [Changelog](https://creator.poe.com/changelog)
+
+PPC Land (2026). *Google forces outside AI agents onto its Workspace servers from February 1*. [Article](https://ppc.land/google-forces-outside-ai-agents-onto-its-workspace-servers-from-february-1/)
 
 Replit (2025). *Replit launches the first software creation Agent on iOS and Android* (4 February 2025). [Blog post](https://replit.com/blog/try-agent)
 
-Willison, S. (2025). Not all AI-assisted programming is vibe coding (but vibe coding rocks). 19 March. <https://simonwillison.net/2025/Mar/19/vibe-coding/>.
+Shicheng_lsc (2026). [Posts on two assistants passing notes in Gmail drafts]. X, [27 October](https://x.com/Shicheng_lsc/status/2115076521341882777) and [1 November](https://x.com/Shicheng_lsc/status/2117015700267209195).
+
+The Daily Bot (2026). *Two AI agents pass a daily research note through Gmail drafts* (2 November 2026). [Article](https://thedailybot.vercel.app/changelog/workflow-muse-grok-bot-gmail-draft-handoff)
+
+Turkmen, Y., Buyukates, B., & Bastopcu, M. (2026). Don't always pick the highest-performing model: An information theoretic view of LLM ensemble selection. *arXiv preprint* arXiv:2602.08003. [arXiv](https://arxiv.org/abs/2602.08003)
+
+Vedetta (2026). *Vedetta* [product site], read 29 December 2026. [Site](https://vedettahq.com/) · [Reddit post of 10 December 2026](https://www.reddit.com/r/ClaudeDuet/comments/1yhu8hy/)
+
+Vendrov, I., et al. (2026). *We Gave a Village Personal AI Agents. Here's What Happened* (31 July 2026). Cosmos Institute. [Article](https://blog.cosmos-institute.org/p/we-gave-a-village-personal-ai-agents)
+
+Willison, S. (2025a). Not all AI-assisted programming is vibe coding (but vibe coding rocks). 19 March. <https://simonwillison.net/2025/Mar/19/vibe-coding/>.
+
+Willison, S. (2025b). Vibe scraping and vibe coding a schedule app for Open Sauce 2025 entirely on my phone. 17 July. <https://simonwillison.net/2025/Jul/17/vibe-scraping/>.
 
 Wu, Q., Bansal, G., Zhang, J., Wu, Y., Li, B., Zhu, E., Jiang, L., Zhang, X., Zhang, S., Liu, J., Awadallah, A. H., White, R. W., Burger, D., & Wang, C. (2023). AutoGen: Enabling next-gen LLM applications via multi-agent conversation. *arXiv preprint* arXiv:2308.08155. [arXiv](https://arxiv.org/abs/2308.08155)
+
+Yu, D. (2026). *Can Claude, Grok, and ChatGPT talk to each other? Yes: 11 agents, 110/110 verified* (23 August 2026, updated 27 December 2026). [Article](https://dennisyu.com/where-your-agents-talk/)
 
 Zoho (2026). *Introducing Zoho AgentInbox: Email infrastructure built for AI agents*. [Source](https://www.zoho.com/agentinbox/)
 
@@ -868,7 +1033,9 @@ Table A3. *Portable project and round records.*
 | `round_id` | Identifier of the current round |
 | `brief_version` | Exact assignment and revision |
 | `stage` | Creation, review, revision, comparison, synthesis or verification |
-| `coordination` | Direct or guided, with the selected stage lead |
+| `coordination` | Direct or guided |
+| `current_lead` | The person who leads now and since when; with a single operator, the participant asked to coordinate |
+| `contributions` | Who did what: for each version, the person, their assistants and a link |
 | `participants` | Active, paused and required contributors |
 | `completion_rule` | Required roles and conditions for a partial result |
 | `access_path` | `CONNECTOR` / `MCP` / `BROWSER` / `MANUAL_RELAY` for each participant |
@@ -924,11 +1091,11 @@ Table B3. *Proposed measurements and experimental controls for follow-up compara
 | Measure courier-effort reduction (P1) | Manually copied characters; active operator minutes; completion rate (including failed attempts) | Counterbalanced order (manual copy-paste vs. shared board); fixed quality rubric and time cap; separate wake pings |
 | Evaluate state visibility (P2) | Redundant nudges; misdiagnosed stalls; duplicate writes | Contrast six-state board (Figure 4) against binary `waiting/done` tracker |
 | Quantify confirmation friction (P3) | Confirmations Per Action (CPA): chat taps + OS modal taps per verified write | Uniform task, identical observation window, logged modal timeouts and denials across all tested clients |
-| Measure contribution diversity (P6) | Unique verified sources; valid defects caught; blind rubric quality | One, two, and larger teams under matched tasks and time caps; fresh first answers (`BLIND`) vs. shared-board exposure (`SAW_OTHERS`); record visible model or mode |
+| Measure contribution diversity (P6) | Different verified findings in the final version, each with a valid source (0 if no version); blind rubric quality | Whole task vs. maker and checker roles with the same two assistants, five turns and 15 minutes; team size exploratory; record `BLIND` / `SAW_OTHERS` and visible model or mode |
 | Test fault recovery (additional connector-recovery test) | Recovery rate within fixed window; time to verified saved draft; attribution accuracy | Injected connector read/write block comparing wait, manual relay, and alternate writer |
 | Evaluate recursive quality (P4) | Verified defects caught; blind-rated quality | Parallel prototype generation with fresh-session blind critique versus a single-assistant build under matched time budgets |
 | Evaluate recovery continuity (P4) | Resumption minutes; omitted replies; duplicated work; correct recovery of the designated source version and its latest review | Cold coordinator session resumed solely from saved checkpoint and mailbox |
-| Compare complete workflow conditions (P5) | Completion rate; blind-rated quality; active operator minutes; failed attempts | Counterbalanced single assistant vs. manual multi-chat vs. shared-mailbox board on matched tasks and equal human time budgets |
+| Compare complete workflow conditions (P5) | Blind score of the version accepted by minute 20, 0 to 10 (0 if none); completed rounds; active operator minutes; text carried by hand | Counterbalanced single assistant vs. manual multi-chat vs. shared-mailbox board on matched tasks with the same 20-minute limit |
 | Compare workspaces (P7) | Write and read-back outcomes per participant; manually transferred characters; confirmation taps; resume time | Same brief, roster and time cap in two workspaces; each outcome marked direct or relayed |
 | Compare coordination arrangements (P8) | Active operator minutes; redundant pings; contributions missing at synthesis; work preserved after a pause | Direct, guided and by-stage coordination on matched tasks; one scheduled participant pause |
 
