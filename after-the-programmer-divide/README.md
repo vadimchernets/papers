@@ -17,8 +17,8 @@ A bookkeeper asks an agent for a reconciliation tool; a developer asks one to ch
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [after-the-programmer-divide.pdf](after-the-programmer-divide.pdf) (the archived copy) |
 
-The same text is in three places so that it can be reached when one of them cannot serve it. SSRN holds the version
-of record; cite that one. SSRN also disallows AI crawlers site-wide in its `robots.txt`, which is why these mirrors exist.
+SSRN holds the version of record; cite that one. The copies on GitHub and polyhelper.ai carry the addition of 29 December 2026:
+Section 7.3, a four-month record of one person working with several AIs. SSRN also disallows AI crawlers site-wide in its `robots.txt`, which is why these mirrors exist.
 
 ## Keywords
 
