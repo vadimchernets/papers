@@ -3,7 +3,7 @@
 **Vadym Chernets**, PhD, AI systems architect · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
 - Version of record: [SSRN 7296358](https://ssrn.com/abstract=7296358) · DOI [10.2139/ssrn.7296358](https://doi.org/10.2139/ssrn.7296358)
-- Archived copy, citable and downloadable: [github.com/vadimchernets/papers/tree/main/download-metrics](https://github.com/vadimchernets/papers/tree/main/download-metrics) — concept DOI, always resolves to the latest version
+- Archived copy, citable and downloadable: [github.com/vadimchernets/papers/tree/main/download-metrics](https://github.com/vadimchernets/papers/tree/main/download-metrics)
 - Full text as Markdown and PDF: [GitHub](https://github.com/vadimchernets/papers/tree/main/download-metrics)
 - Readable HTML: [https://polyhelper.ai/research/download-metrics/](https://polyhelper.ai/research/download-metrics/)
 - Practitioner version: [*SSRN Rankings Are Gone. How to Read Your Own Numbers Without Rebuilding Them*](https://thebibliomagician.wordpress.com/2026/10/26/ssrn-rankings-are-gone-how-to-read-your-own-numbers-without-rebuilding-them/), The Bibliomagician, 26 October 2026 · DOI [10.59350/mgsjw-t8285](https://doi.org/10.59350/mgsjw-t8285)

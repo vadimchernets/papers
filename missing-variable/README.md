@@ -9,7 +9,7 @@ Nearly every account of AI in litigation rests on an unstated assumption: that A
 | | |
 |---|---|
 | **Version of record** | [SSRN 7120940](https://ssrn.com/abstract=7120940) · DOI [10.2139/ssrn.7120940](https://doi.org/10.2139/ssrn.7120940) |
-| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/missing-variable](https://github.com/vadimchernets/papers/tree/main/missing-variable) — concept DOI, always resolves to the latest version |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/missing-variable](https://github.com/vadimchernets/papers/tree/main/missing-variable) |
 | **Readable HTML** | [https://polyhelper.ai/research/missing-variable/](https://polyhelper.ai/research/missing-variable/) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [missing-variable.pdf](missing-variable.pdf) · 1.2 MB |

@@ -10,7 +10,7 @@ Evaluation pipelines increasingly consume a model's own stated confidence as a t
 
 | | |
 |---|---|
-| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/self-confidence-evaluation](https://github.com/vadimchernets/papers/tree/main/self-confidence-evaluation) (concept DOI, always the latest version) |
+| **Archived, citable** | [github.com/vadimchernets/papers/tree/main/self-confidence-evaluation](https://github.com/vadimchernets/papers/tree/main/self-confidence-evaluation) |
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [self-confidence-evaluation.pdf](self-confidence-evaluation.pdf) |
 | **Pre-registration and replication package** | [osf.io/4y9dv](https://osf.io/4y9dv) |
