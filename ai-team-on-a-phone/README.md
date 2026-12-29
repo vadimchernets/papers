@@ -21,6 +21,7 @@ The 29 December update adds earlier cases of assistants working through a shared
 | **PDF** | [ai-team-on-a-phone.pdf](ai-team-on-a-phone.pdf) |
 | **Figures** | [figures/](figures/) · [Figure 6: the 15 December session](figures/fig6-dec15-session.png) · [Figure 8: portable project record](figures/fig8-portable-project-record.png) · [Figure 9: the six phone apps on 21 December](figures/fig9-phone-round-screens.png) |
 | **Task kit** | [task-kit/](task-kit/) for the two-assistant exercise (Section 9.1, Table B4) |
+| **Worked example** | [Two AI apps hand work to each other through Gmail drafts](https://github.com/vadimchernets/poly-duo/discussions/9), with the exact message for each step |
 | **Site** | https://polyhelper.ai/research/ai-team-on-a-phone/ |
 
 Correspondence: vadimchernets9@gmail.com
