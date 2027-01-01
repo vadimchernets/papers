@@ -49,7 +49,7 @@ On 21 December I tested the phone against the laptop directly. Six command-line 
 
 On 31 December I stopped walking between the apps. I spoke in one conversation on my phone, and the assistant in it led the rest. Grok Bot put one brief to my accounts and returned four correct answers, from ChatGPT, Gemini, Grok and Perplexity, in 2 min 14 s, then had ChatGPT check the others. Muse led Claude, ChatGPT and Gemini, and Dot led ChatGPT and Grok Bot. The answers were saved in Gmail drafts, as on 12 December. Section 8.7 describes the three teams and four ways to start an assistant, and Section 9.1 gives a message that asks your own assistant to lead a round.
 
-The other half of that day was about release. A team can make a working file in minutes, and the file is useful when somebody else can open it. Section 8.8 follows a project along its whole road: how it comes in by voice, photograph, link or email, where the accepted version lives, and where each kind of product goes out, with what the team prepares, what I tap myself, the cost and the time. One assistant takes the job of release captain, and the work is finished when a person who did not make it opens the link and it works. The section covers eighteen kinds of products, from a page and a game to a course, a 3D world, a building design and a business, and Table 25 gives the last check for each. Section 8.9 answers the questions I asked that day, and a reader may have the same ones.
+The other half of that day was about release. A team can make a working file in minutes, and the file is useful when somebody else can open it. Section 8.8 follows a project along its whole road: how it comes in by voice, photograph, link or email, where the accepted version lives, and where each kind of product goes out, with what the team prepares, what I tap myself, the cost and the time. One assistant takes the job of release captain, and the work is finished when a person who did not make it opens the link and it works. The section covers eighteen kinds of products, from a page and a game to a course, a 3D world, a building design and a business, and Table 25 gives the last check for each. Section 8.9 answers the questions I asked that day, and a reader may have the same ones. Section 8.10 compares the agents with the main AIs of their own companies across the December rounds and shows how to use the two together.
 
 I wanted someone reading this paper on a phone to be able to put it down and try the method on that same phone. I carried the lessons of the prototypes into the Phone Coding section of [Poly: AI Learning](https://polyhelper.ai/), available through the App Store and Google Play. A reader can start with two assistants and the short exercise in Section 9.
 
@@ -80,7 +80,7 @@ I organize this study around four research questions.
 
 This study delivers six contributions. First (C1), I provide a timestamped, single-day empirical record of session `POLY-20261212-01` (221 indexed Gmail drafts and 93 attachments from 04:12:41 to 19:25:24 EST), reconciled across three explicit corpus windows with strict evidence classes separating mailbox artifacts, operator observations, and participant self-reports. Second (C2), I formalize the two-plane architecture separating the passive Gmail data plane from the human control plane, together with the four storage locations where operational state resides and an explicit six-state task model. Third (C3), I document the observed intervals, the five-minute `ORCH-002` activation probe, an archived Dot chat trace aligned with Gmail timestamps (about 22 seconds to acknowledgement and 56 seconds to delivery), and an observed two-step confirmation episode in Meta AI. Fourth (C4), I trace the recursive follow-on case in which the seven-assistant group designed five competing prototype lines, cross-critiqued them, and produced design requirements for a mobile companion to the method. I also trace a later software handoff through the source archive, technical review and reconstructed build preserved on 15 December. Fifth (C5), I provide a replication protocol (Protocol v2), a working implementation in Poly: AI Learning and a short task with a known answer that readers can use to test the workflow on their own smartphones. The protocol carries structured isolation and activation headers, a human-mediated fallback for connector read limits and testable propositions for controlled comparative trials. I extend the protocol to other workspaces and specify separate checks for task completion, direct access and recovery. Sixth (C6), I document three teams led from one window on 31 December, in which one assistant started the others and collected their answers, compare four ways to start an assistant by time and setup (Section 8.7), and describe the route from a brief to a released product for eighteen kinds of products, with a check for each (Section 8.8).
 
-Section 2 positions the work against blackboard systems, multi-agent frameworks, MCP/A2A protocols and 2026 mobile comparators, and Section 2.5 compares mobile and cloud coding routes by how a project starts, runs and resumes. Section 3 details the seven participants, three corpus windows, evidentiary coding rules and the separate 15 December archive (Section 3.4). Section 4 lays out the two-plane architecture, four state locations, and confirmation mechanics. Section 5 presents the full chronology and results across Phases 1 through 4. Section 6 develops the operational task-state model, functional work allocation, and paired-session correlation analysis. Section 7 catalogs five operational issues and practical mitigations, and Section 7.6 adds six from 31 December. Section 8 documents the recursive prototype loop, its path into a companion tool and the 15 December handoff between builds and participants (Section 8.3), a matched laptop-and-phone comparison of 21 December with blind scoring (Section 8.4), the question of when a team does better than one AI (Section 8.5), the rounds of 31 December in which one assistant led the others from a single window (Section 8.7), the road of a project from the brief to its release (Section 8.8) and the questions of that day with their answers (Section 8.9). Section 9 specifies the replication protocol (Protocol v2), future comparative tests, the extension to other workspaces and people (Section 9.4), a council of people and their AIs (Section 9.5) and a measure for each step (Section 9.6). Section 10 states scope and boundary conditions, and Section 11 concludes.
+Section 2 positions the work against blackboard systems, multi-agent frameworks, MCP/A2A protocols and 2026 mobile comparators, and Section 2.5 compares mobile and cloud coding routes by how a project starts, runs and resumes. Section 3 details the seven participants, three corpus windows, evidentiary coding rules and the separate 15 December archive (Section 3.4). Section 4 lays out the two-plane architecture, four state locations, and confirmation mechanics. Section 5 presents the full chronology and results across Phases 1 through 4. Section 6 develops the operational task-state model, functional work allocation, and paired-session correlation analysis. Section 7 catalogs five operational issues and practical mitigations, and Section 7.6 adds six from 31 December. Section 8 documents the recursive prototype loop, its path into a companion tool and the 15 December handoff between builds and participants (Section 8.3), a matched laptop-and-phone comparison of 21 December with blind scoring (Section 8.4), the question of when a team does better than one AI (Section 8.5), the rounds of 31 December in which one assistant led the others from a single window (Section 8.7), the road of a project from the brief to its release (Section 8.8), the questions of that day with their answers (Section 8.9) and the agents beside the main AIs of their own companies (Section 8.10). Section 9 specifies the replication protocol (Protocol v2), future comparative tests, the extension to other workspaces and people (Section 9.4), a council of people and their AIs (Section 9.5) and a measure for each step (Section 9.6). Section 10 states scope and boundary conditions, and Section 11 concludes.
 
 ## 2. Related Work and Positioning
 
@@ -112,7 +112,7 @@ The same announcement sets two levels of use. The Standard level stays free with
 
 ### 2.4 Mobile agent comparators and closest public precedents
 
-Poe supported multi-bot chat by early 2024, placing several bots inside one proprietary aggregator thread (Poe, 2024). MobileSteward (Liu et al., 2025) coordinated app-oriented mobile agents through a central steward inside an academic research framework. Other mobile routes were documented by December 2026. Codex Remote let a person steer work running on a connected host from the ChatGPT mobile app (OpenAI, 2026a). Claude Duet offered a proactive mobile assistant (Anthropic, 2026). My own prior tool, Poly Duo, documented an iPhone Shortcut that passes prompts between personal ChatGPT and Claude apps without a shared mailbox coordinator (Chernets, 2026c).
+Poe supported multi-bot chat by early 2024, placing several bots inside one proprietary aggregator thread (Poe, 2024). MobileSteward (Liu et al., 2025) coordinated app-oriented mobile agents through a central steward inside an academic research framework. Other mobile routes were documented by December 2026. Codex Remote let a person steer work running on a connected host from the ChatGPT mobile app (OpenAI, 2026a). Claude Duet offered a proactive mobile assistant (Anthropic, 2026a). My own prior tool, Poly Duo, documented an iPhone Shortcut that passes prompts between personal ChatGPT and Claude apps without a shared mailbox coordinator (Chernets, 2026c).
 
 Assistants were already leaving notes for one another in unsent Gmail drafts before 12 December 2026. On 19 March, a Japanese author writing as Closure described two surfaces of one product, the Claude chat and Claude Cowork, passing handoffs through drafts that were answered with drafts (Closure, 2026). The earliest public account I found of assistants from different companies handing off work through unsent drafts in one Gmail account is by the X user `@Shicheng_lsc`. On 1 November 2026 this author wrote "my two AIs pass notes in my gmail drafts. none of them ever get sent lol": each morning Muse saved its AI news research as a draft, and Grok Bot later searched the drafts and prepared a post from it (Shicheng_lsc, 2026). In an earlier post, of 27 October, the same author wrote that the assistant "just leaves a gmail draft at 4:45am". The Daily Bot retold the workflow on 2 November and marked it "Reported, not yet confirmed" (The Daily Bot, 2026). This is the closest precedent for the use of unsent drafts as a shared record. It is a scheduled one-way handoff between two assistants with different jobs. In my research round (`ORCH-001`) all seven sessions, including the chair, returned separate reports on one brief, and the chair saved a synthesis of the seven. The team reviewed one another's work in the later manuscript and prototype rounds.
 
@@ -894,7 +894,7 @@ Table 16. *Ways for a coordinator to start another assistant from one window.*
 | Signed-in browser | A sign-in to each account in the coordinator's browser | Grok Bot: four of six, then four of four; Muse: three of three, three times | A trial of a wide team; first check each service's terms on automated access |
 | Guest browser | Nothing | Grok Bot: three one-file programs in 3 min 39 s; Muse: two answers, twice | A trial before any sign-in |
 
-The makers document the email and saved-task routes. ChatGPT's scheduled tasks can start from a new Gmail message, a Slack message or GitHub activity on paid plans, and can be created in the mobile app (OpenAI, n.d.-a). Grok's automations start on a schedule or from an email that matches a filter (Grok, 2026). Grok Bot's routines also start from mail to the bot's own address or from a web request (Grok, n.d.). Claude Code's cloud tasks start on a schedule, from a request to a private address or from a repository event (Anthropic, n.d.-a). Dot has its own email address, and its owner can give it tasks there (OpenAI, n.d.-b). Muse can have its own @muse.ai address as well: once I have verified my own address in Muse, it recognizes instructions sent from there as mine, and this gives it no access to my inbox (Meta, n.d.). A coordinator can therefore reach each assistant by the best route its maker offers.
+The makers document the email and saved-task routes. ChatGPT's scheduled tasks can start from a new Gmail message, a Slack message or GitHub activity on paid plans, and can be created in the mobile app (OpenAI, n.d.-a). Grok's automations start on a schedule or from an email that matches a filter (Grok, 2026). Grok Bot's routines also start from mail to the bot's own address or from a web request (Grok, n.d.-a). Claude Code's cloud tasks start on a schedule, from a request to a private address or from a repository event (Anthropic, n.d.-a). Dot has its own email address, and its owner can give it tasks there (OpenAI, n.d.-b). Muse can have its own @muse.ai address as well: once I have verified my own address in Muse, it recognizes instructions sent from there as mine, and this gives it no access to my inbox (Meta, n.d.). A coordinator can therefore reach each assistant by the best route its maker offers.
 
 *Check the rules of each service before using a browser.* A coordinator that types into another company's chat and collects the reply works differently from an automation that the company itself offers. OpenAI's terms prohibit automatically or programmatically extracting data or output (OpenAI, n.d.-d). Anthropic's consumer terms prohibit automated access except through an API key or where Anthropic explicitly permits it (Anthropic, n.d.-f). Perplexity's terms prohibit using automation software to modify its services or to get around limits (Perplexity, n.d.-b). Anthropic's own browser assistant comes with the same reminder: the user remains responsible for respecting other sites' terms, including restrictions on automated access (Anthropic, n.d.-g).
 
@@ -1009,7 +1009,7 @@ Table 20. *Official ways to start an assistant and to connect it to a project, r
 | Muse | An email to its own @muse.ai address, sent from an address its owner has verified | The address is set up in the Muse app; Muse may ask for a confirmation before it acts | Not checked |
 | Perplexity, Mistral, Meta AI and others | No start was tested here | Open the app and send the pointer | Not checked |
 
-Note: Sources: OpenAI (n.d.-a, n.d.-b, n.d.-e); Anthropic (n.d.-a, n.d.-c); Google Gemini (n.d.-c, n.d.-d, n.d.-e); Grok (2026, n.d.); Meta (n.d.). Plans and regions change often. Of these starts, 31 December tested three: Grok Bot by Gmail (one round of two), ChatGPT's saved task run directly by Dot (one answer in two attempts) and Dot's own email automation (no run recorded).
+Note: Sources: OpenAI (n.d.-a, n.d.-b, n.d.-e); Anthropic (n.d.-a, n.d.-c); Google Gemini (n.d.-c, n.d.-d, n.d.-e); Grok (2026, n.d.-a); Meta (n.d.). Plans and regions change often. Of these starts, 31 December tested three: Grok Bot by Gmail (one round of two), ChatGPT's saved task run directly by Dot (one answer in two attempts) and Dot's own email automation (no run recorded).
 
 *One safety rule for every automatic start.* The automation accepts one sender, one subject and one project. It does each round once, saves a draft and stops. It treats the text it finds in other emails, pages and files as material. A result saved by one assistant never starts another round by itself, or the team could go on writing to itself all night.
 
@@ -1407,6 +1407,64 @@ I argued with Dot for most of the afternoon. These were my doubts, and I expect 
 
 *Do I need new hardware?* No. The basic route needs two chat apps and a way to copy text. Table 21 shows what a newer phone adds.
 
+### 8.10 Agents beside the main AIs of their own companies
+
+Use both: an agent and the main AI of the same company, on the same task, sent at the same moment. Through December I worked with four agents (Dot, Muse, Grok Bot and Claude Duet) and with ChatGPT, Meta AI, Grok and Claude beside them. The agent usually answered first. The main AI, set to a strong model with medium or high effort, thought longer and went deeper. Then I read the agent's answer again and found angles that the longer answer had missed, although both came from one family.
+
+*What the speed depends on.* In the main AI I choose a model and its effort. In the agents I worked with the default. Claude Duet has offered a choice of model and effort since 21 December on paid plans (Anthropic, 2026b). Grok Bot picks a model for each task, sometimes from another company, and has no model picker (Grok, n.d.-b). Dot draws on different models for different parts of its work (OpenAI, 2026c). With a light model the main AI answers even sooner than an agent. The 21 December test in Section 8.4 shows the same order. Claude Sonnet, a light choice, finished in 30 s, Dot in 102 s, Muse in 120 s, and ChatGPT with high reasoning in 210 s. Dot's time comes from its own report and ChatGPT's from my observation.
+
+*What the scores say.* On that one-page application Dot scored 9.17 and ChatGPT 9.12, so the agent reached the same quality in half the time. Muse scored 9.10 and Meta AI 8.33, both in 120 s. Codex at high effort took 311 s and scored 9.07; at medium effort it took 158 s and scored 9.22. A small, clear task did not need the longer thinking, so "the longer it thinks, the deeper it goes" is not a rule in my data. The next stage asked for more: read six applications and build one from their best parts. ChatGPT, with high reasoning, took 279 s and scored 9.67, the best result of the day. Agents did not take part in that stage.
+
+*What the rounds of December say.* A count of the saved files from 12 to 31 December gives 22 tasks that both an agent and the main AI of its company answered, and 43 such pairs, where a pair means that both answered the same task. A few authors were identified from the text of the file. The pairs are 21 of Muse and Meta AI, 15 of Dot and ChatGPT, 6 of Grok Bot and Grok, 1 of Claude Duet and Claude. In these rounds the two gave different answers to the same task. The main AI more often gave the full picture and joined the versions. The agent more often tested something by doing it and named what the longer answer had left out. Four examples show the difference.
+
+- *Five applications, 15 December.* Dot opened them in a browser at phone width and pressed the buttons. In Meta AI's application "Save project" ended in an error, and after a reload the record was gone. ChatGPT had no browser in that round and examined the code. In Dot's application it found that a 31st profile silently pushes out the first, and in Grok's a label with too little contrast (2.98:1). ChatGPT's reviews state that it had not read the other critics before reaching its conclusions. One review shows what stops a person today, the other what will break later.
+- *A false "Saved", 19 and 20 December.* The task was to choose where a price may appear in several children's applications. ChatGPT worked from the code, because its browser did not start. It saw that Claude's application had to tell a failed save from a successful one, and it did not report the same weakness in its own. Dot ran the applications' own save functions with storage switched off. Two applications, ChatGPT's and Claude's, still told the child that the work was saved, although ChatGPT's showed a storage warning first. Dot wrote that the word "Saved" is not the same as a successful record.
+- *Providers for children, 18 December.* Muse went through the providers' terms and reported that Meta's own Model API may not be built into products for people under 18. Meta AI wrote that it had taken the list from the brief and had not checked each page.
+- *Counting what works, 31 December.* Grok listed seven tools that "definitely work today". Grok Bot had tried the routes itself and by a strict count accepted two, because the direct start and the email start had failed when repeated. The two lists also count differently: Grok named single tools, and Grok Bot counted classes of routes that had worked again.
+
+The roles can also change places. On 12 December the most practical rule for the application came from a main AI, Meta AI: if a person has to copy text between Gmail, the application and the chats, the application is not ready. On 21 December the best combined version came from ChatGPT. Agreement can also be an echo. On 18 December Meta AI's first plan said that ChatGPT's plan had not been used, yet 661 of its 2,820 words stand in runs of seven or more words identical to ChatGPT's plan, and none of these runs comes from the brief. I now compare the phrases before I count two answers as two votes. The models inside the agents were never recorded, so these rounds compare products.
+
+*What the texts of 31 December say.* I went back to the saved answers and compared each pair.
+
+Table 29. *Agents and main AIs of the same company on 31 December 2026: what each one added.*
+
+| Pair | Task in the record | Only the agent | Only the main AI |
+|---|---|---|---|
+| Muse and Meta AI | How a phone can close the gap with a laptop; neither text refers to the other answer | 34 links to sources; a length limit for a prepared link; a weekly test of such links; a target of two taps for each assistant | Four things a laptop keeps in one window; one folder that holds the accepted version; a release started by a label |
+| Dot and ChatGPT | Results of the day, after both had read the team's drafts | The direct run of 33.5 s separated from the 20 min 57 s since the email went out | Mechanisms counted by class; a separate series of three to five direct starts |
+| Grok Bot and Grok | Results of the day, after both had read the team's drafts | The silence after a missed start as the main lesson; a closing table of who answered alone, by hand or not at all | A short product plan in layers, from a basic route to an advanced one |
+| Claude Duet and Claude | Claude wrote a note on the name and the market; Duet read it and added to it | A new competitor, the speed figures, a store rule on downloaded code | The first framing: what is new, and why a shared mailbox is hard for a beginner |
+
+Note: "Only" compares the two texts in a row. The apps' model and effort settings for these answers were not recorded.
+
+The closest pair is Muse and Meta AI. Each proposed about the same number of steps, 14 and 16 by my count. Seven of Muse's came with a test or a target figure, and none of Meta AI's did. Meta AI explained better why the laptop feels whole. In this pair the agent's text was also the longer one. Section 6.3 found the same benefit on 12 December: Dot added three search directions to ChatGPT's four.
+
+*Why an agent sees other things.* My guess is that hands change the way it thinks. An agent opens pages, starts tasks and saves files, and its advice sounds like advice from someone who will have to do the work. The records fit this in two places. Dot could separate the two times because it had started that run itself. Grok Bot wrote about silent failures after its own start had failed. I also like something in the agents' design, and they have a charisma that I cannot yet put into words.
+
+*What others have measured.* Five studies and one test bear on this. The first three concern the hands. Lewis (2026) kept the model and the tasks fixed and changed only the harness, the part of an agent that decides what the model sees and how the work continues. With a small context window, complete solutions on 169 programming tasks rose from 43 to 72. A second paper argues that on long tasks the harness often decides more than the model does (Zhang et al., 2026). So one company's agent and its main AI can work differently even when the model inside is the same, and often the model differs too. Tools do not help every model equally. On 309 computer tasks the same tools raised the result of a reasoning model by 4.0 percentage points and lowered that of a model without reasoning by 5.9 (Fan et al., 2026).
+
+A second attempt brings new things as well. Liu and Han (2026) ran seven models through three harnesses and then ran them again unchanged. A change of harness altered about as many task outcomes as a plain rerun did. Part of what my agents added may therefore come from asking twice, and P19 separates the two by asking the strong model twice.
+
+The fifth study concerns effort. Sun et al. (2026) found that higher effort can raise average accuracy, yet it often fails on tasks that a lower effort had solved. On easy tasks the highest level cost up to 42 times as much as the lowest. They suggest starting low and moving up after a checked failure. Higher effort also made agents verify their own work more.
+
+The test compared the same four agents on nine everyday jobs (Dooza, 2026, reporting a *How I AI* episode of 28 October). Muse was the fastest on four of them, and Dot and Claude Duet were generally the slowest. Claude Duet, the slowest overall, found a second bug that the others had missed. Speed therefore belongs to a particular agent and task. None of these sources compares an agent with the main AI of its own company on one brief, which is what P19 is for.
+
+One Dot user reached a similar arrangement alone: on important work the agent oversees, and the reasoning goes to a separate session with a strong model at very high effort (pacaprime, 2026).
+
+*How I set up the pair.*
+
+1. Write one brief and send it to both at the same moment. Neither sees the other's answer until both are saved, and each answer states whether its author had seen another one.
+2. Read the agent first, because it usually arrives first. Ask it for steps, checks, files and whatever would stop the work.
+3. Give the main AI a strong model with medium or high effort and ask for the whole structure: reasons, connections, weak points and alternatives.
+4. Ask each one to check its own work and strengthen it. On 15 December Muse called its first two audits of a summary quick and superficial; its third recalculated all 48 scores and asked for six corrections.
+5. Show each one the other's answer and ask: "What did the other see that you missed, and what will you change?" That list is the most useful page of the round. Each improves its own version before anything is combined.
+6. Let the strong model combine both answers. Ask for the source or the test behind every strong claim, such as "works", "saved" or "nobody has this".
+7. Give the finished thing to an AI that did not make it, and let it open the thing and try to break it. An agent is good at this. In the December rounds ChatGPT saw the false "Saved" in Claude's application, and Dot found the one in ChatGPT's.
+8. Send the result back to everyone who answered. Each one compares it with the brief, with its own answer and with the others' remarks, and says what was kept, what was lost or changed, and where they still disagree.
+9. Count the pair as two views and one family's vote. For an independent check, add an AI from another company (Section 6.3).
+
+*When to pay for the strong model.* For a short question, a draft or one simple page, a light model or an agent is enough. I start with a light setting and move up when a check fails. I go straight to the strong model when the project has many parts that must agree, when a mistake is expensive to undo, or when several versions have to become one. Designing a house and building a phone application were such projects for me. Put the strong model in the budget from the first day, next to the other costs of the project. The same holds on a computer: depth comes from the model and the effort, whatever screen you use.
+
 ## 9. Replication Protocol (v2) and Comparative Evaluation Design
 
 ### 9.1 A first round on your own phone and the nine-step protocol (Protocol v2)
@@ -1514,7 +1572,7 @@ Figure 7. *Three illustrative ways of organizing AI-assisted development across 
 
 Note: Isolated first solutions are one of the supported modes (Section 7.2).
 
-The December sessions and the step to several people suggest eighteen comparisons and one test for beginners (Table B3 gives metrics for P1 to P8). Separate protocols are planned for P5, P6, P9 to P18 and Twenty minutes, each fixing its measure and decision rule before the first round.
+The December sessions and the step to several people suggest nineteen comparisons and one test for beginners (Table B3 gives metrics for P1 to P8). Separate protocols are planned for P5, P6, P9 to P19 and Twenty minutes, each fixing its measure and decision rule before the first round.
 
 - *P1 (Courier-effort reduction).* Shared-mailbox retrieval reduces manually copied characters and active operator minutes compared with manual mobile copy-pasting on matched tasks, using counterbalanced condition order, pre-specified quality criteria and time caps, separate logging of turn-start pings and confirmation taps, and failed attempts kept in the denominator so fast abandonment is never counted as time saved.
 - *P2 (Explicit state visibility).* Exposing the six-state task model (Figure 4) reduces redundant operator nudges and wrong-status assumptions compared with binary `waiting/done` trackers.
@@ -1534,6 +1592,7 @@ The December sessions and the step to several people suggest eighteen comparison
 - *P16 (A pointer or the full brief).* The same assistants receive either the complete brief in each chat or one line that names the saved brief. The primary measure is the share of answers that meet every requirement of the brief. Record also the person's minutes and the assistants that could not open the brief.
 - *P17 (Several ways to lead from a phone).* One brief, a small web application with a fixed list of requirements, is given to Phone Coding with one coordinator and to four other arrangements: a single assistant; a broadcaster that shows answers side by side, such as Qorpus; a council inside one product, such as Model Council; and agents that run on the phone, such as PockoBots or AntiGem. Each arrangement gets the same total time, the same person and the same number of corrections. The primary measure is the blind score of the version accepted in time; no accepted version scores 0. Record also setup time, active minutes, answers lost, and whether the project can be continued the next day in another assistant.
 - *P18 (A browser check or a real phone).* Each finished page is checked in an automated browser at phone width and by hand on two phones. The primary measure is the number of defects found only on the phone.
+- *P19 (An agent beside the main AI of its company).* Twelve tasks, four small, four with many connected parts and four that combine several versions, go at the same moment to an agent and to the main AI of the same company, for at least two companies. The main AI answers three times in separate chats: once with a light model and twice with a strong model at high effort. No answer is visible to the others. Three readers who do not know the authors score depth and applicability from 0 to 10 and mark every useful point that appears in only one answer. The primary measure is the number of useful points the agent adds to the first strong answer, minus the number the second strong answer adds to it. A positive difference means that the agent brings another view, beyond what a repeated run brings. Record also the time from sending to the saved answer by one clock, and the number of steps a person can carry out the same day. A second part tests the hands: the same agent does the same tasks once with its tools and once without them, with the model and effort unchanged where the product allows it, and the readers count the practical points in each answer.
 
 The team set goals for P14 on 31 December, and none has been measured yet: with three assistants, half the switches and repeated typing of condition A at equal tested quality; no more than two taps for each assistant; less than three minutes from an accepted single file to a checked public link. Three results must be zero in every condition: releases I did not approve, accepted versions lost or mixed up, and assistants silently replaced by others. Estimates from the day's drafts such as "70 to 80% less friction" are guesses, and I do not use them as results.
 
@@ -1643,7 +1702,7 @@ Table 10. *Four steps from one AI to a group, with the measure and the experimen
 
 *Attribution and channel boundaries.* Named sessions correspond to distinct consumer mobile chats using each vendor's first-party mobile clients. The mobile sessions used in this study did not expose exact backend model revision identifiers or user controls for sampling temperature. I did not inspect vendor model weights, server-side routing, or hidden backend calls; model inference and prototype hosting executed in vendor clouds and external build tools outside the handset.
 
-*Status of claims.* Every major result here carries a fixed evidentiary status: (i) the 221-draft corpus, observed intervals, 5-minute probe timestamps, four-sentence textual overlap, and automated build tests (40 checks in v2.1; 67 in v3.4.0) are observed artifacts (`O-Index` / `O-Body`); (ii) Dot's archived chat trace is an observed text artifact (`O-Body`), while the signal event it reports is `R-Participant`; (iii) the Meta AI two-step OS modal episode is an operator-verified episode (`O-Operator` / Errata #120); (iv) Muse's quiet check and connector read-limit explanation are participant self-reports (`R-Participant`); (v) Protocol v2, CPA and the orders of work in Sections 9.4 and 9.5 are proposed standards, and Propositions P1-P18 and Twenty minutes are planned tests; (vi) the 15 December manifests, retained source files, review texts and test logs provide the artifact evidence for Section 8.3 (`O-Index` / `O-Body`), while Section 9.4 specifies the proposed workspace comparisons; (vii) in the 21 December comparison the laptop times are clock measurements, the phone times carry their stated source (screenshot, assistant's report or operator observation) and the scores are outputs of six blind judges: 8.67 for the phone and 8.60 for the laptop in the first stage, 9.00 and 9.24 in the second (Section 8.4, Table 7); and (viii) for 31 December the email and draft times are mailbox records (`O-Index`), the saved answers and logs are `O-Body`, and the start of each run and the response times inside a browser round are taken from the coordinators' logs (`R-Participant`; Table D3).
+*Status of claims.* Every major result here carries a fixed evidentiary status: (i) the 221-draft corpus, observed intervals, 5-minute probe timestamps, four-sentence textual overlap, and automated build tests (40 checks in v2.1; 67 in v3.4.0) are observed artifacts (`O-Index` / `O-Body`); (ii) Dot's archived chat trace is an observed text artifact (`O-Body`), while the signal event it reports is `R-Participant`; (iii) the Meta AI two-step OS modal episode is an operator-verified episode (`O-Operator` / Errata #120); (iv) Muse's quiet check and connector read-limit explanation are participant self-reports (`R-Participant`); (v) Protocol v2, CPA and the orders of work in Sections 9.4 and 9.5 are proposed standards, and Propositions P1-P19 and Twenty minutes are planned tests; (vi) the 15 December manifests, retained source files, review texts and test logs provide the artifact evidence for Section 8.3 (`O-Index` / `O-Body`), while Section 9.4 specifies the proposed workspace comparisons; (vii) in the 21 December comparison the laptop times are clock measurements, the phone times carry their stated source (screenshot, assistant's report or operator observation) and the scores are outputs of six blind judges: 8.67 for the phone and 8.60 for the laptop in the first stage, 9.00 and 9.24 in the second (Section 8.4, Table 7); and (viii) for 31 December the email and draft times are mailbox records (`O-Index`), the saved answers and logs are `O-Body`, and the start of each run and the response times inside a browser round are taken from the coordinators' logs (`R-Participant`; Table D3).
 
 ## 11. Conclusion
 
@@ -1705,7 +1764,9 @@ Anthropic (2025a). Claude Code: Best practices for agentic coding. 18 April. <ht
 
 Anthropic (2025b). *Claude Code on the web* (20 October 2025). [Article](https://claude.com/resources/articles/claude-code-on-the-web)
 
-Anthropic (2026). *Claude Duet is out of research preview* (10 December 2026). [Changelog](https://claude.com/changelog/claude-duet-out-of-research-preview)
+Anthropic (2026a). *Claude Duet is out of research preview* (10 December 2026). [Changelog](https://claude.com/changelog/claude-duet-out-of-research-preview)
+
+Anthropic (2026b). *You can now choose a model and effort level in Claude Duet* (21 December 2026). [Changelog](https://claude.com/changelog/choose-claude-duet-model-on-more-plans)
 
 Anthropic (n.d.-a). *Automate work with scheduled tasks*. Read 31 December 2026. [Documentation](https://code.claude.com/docs/en/routines)
 
@@ -1783,6 +1844,8 @@ DavidGomez-dev (2026). *How to open ChatGPT, Claude, Gemini, Perplexity and Mist
 
 Detkov, A. (n.d.). *Droid*. Read 31 December 2026. [Repository](https://github.com/AlexanderDetkov/droid)
 
+Dooza (2026). *Which AI agent won a test of 4 agents on 9 real tasks?* (30 October 2026). [Article](https://www.dooza.ai/blog/i-tested-4-ai-agents-on-9-real-tasks)
+
 Drag (2026). *How do I use the Drag MCP server?* [Documentation](https://help.dragapp.com/article/how-do-i-use-the-drag-mcp-server)
 
 Du, Y., Li, S., Torralba, A., Tenenbaum, J. B., & Mordatch, I. (2024). Improving factuality and reasoning in language models through multiagent debate. *Proceedings of the 41st International Conference on Machine Learning (ICML 2024)*, PMLR 235, 11733-11763. [Proceedings](https://proceedings.mlr.press/v235/du24e.html)
@@ -1794,6 +1857,8 @@ Erman, L. D., Hayes-Roth, F., Lesser, V. R., & Reddy, D. R. (1980). The Hearsay-
 Expo (n.d.-a). *Cloud builds: introduction*. Read 31 December 2026. [Documentation](https://docs.expo.dev/build/introduction/)
 
 Expo (n.d.-b). *Submitting to the app stores: introduction*. Read 31 December 2026. [Documentation](https://docs.expo.dev/submit/introduction/)
+
+Fan, S., Li, M., Ma, X., Tan, W., Huang, X., Wu, J., Zhang, L., Shang, S., & Chen, W. (2026). Screenshots or tools? Eliciting tool use and managing multimodal context in hybrid GUI-MCP computer-use agents. arXiv:2608.03327. [arXiv](https://arxiv.org/abs/2608.03327)
 
 Fulcra (2026). *Fulcra Brings Universal Multiplayer to Any Agents You Choose* (22 September 2026). [Press release](https://www.prnewswire.com/news-releases/fulcra-brings-universal-multiplayer-to-any-agents-you-choose-302886660.html)
 
@@ -1877,7 +1942,9 @@ Greenwood, D. (2026b). *Bring Your Own Agent* (29 May 2026). [Article](https://w
 
 Grok (2026). *Automations in Grok* (16 July 2026). [Announcement](https://grok.com/news/grok-automations)
 
-Grok (n.d.). *Grok Bot documentation: routine triggers*. Read 31 December 2026. [Documentation](https://docs.grok.com/grok-bot/routine-triggers)
+Grok (n.d.-a). *Grok Bot documentation: routine triggers*. Read 31 December 2026. [Documentation](https://docs.grok.com/grok-bot/routine-triggers)
+
+Grok (n.d.-b). *Grok Bot documentation: FAQ*. Read 31 December 2026. [Documentation](https://docs.grok.com/grok-bot/faq)
 
 Hall, A. (2026). *Training AI to Govern for Us* (30 April 2026). Free Systems. [Article](https://freesystems.substack.com/p/training-ai-to-govern-for-us)
 
@@ -1927,9 +1994,13 @@ Kim, Y., Gu, K., Park, C., Park, C., Schmidgall, S., Heydari, A. A., Yan, Y., Zh
 
 lardayn (2026, December 9). *I've assigned ChatGPT Dot and Gemini Pro as assistants to my CoS via Gmail* [practitioner report]. Reddit. [Original post](https://www.reddit.com/r/GrokBot/comments/1ygm8nz/)
 
+Lewis, S. (2026). Same model, different harness: Different coding-agent results. arXiv:2608.26218. [arXiv](https://arxiv.org/abs/2608.26218)
+
 Liang, T., He, Z., Jiao, W., Wang, X., Wang, Y., Wang, R., Yang, Y., Shi, S., & Tu, Z. (2023). *Encouraging divergent thinking in large language models through multi-agent debate*. arXiv:2305.19118. <https://arxiv.org/abs/2305.19118>
 
 Liu, P. (2026). The more the better? A comparison of single- and multi-agent LLM setups on a financial review task. *arXiv preprint* arXiv:2610.27488. [arXiv](https://arxiv.org/abs/2610.27488)
+
+Liu, Y., & Han, Z. (2026). What does a harness buy? Tokens, mostly. arXiv:2610.04433. [arXiv](https://arxiv.org/abs/2610.04433)
 
 Liu, Y., Sun, H., Liu, W., Luan, J., Du, B., & Yan, R. (2025). MobileSteward: Integrating multiple app-oriented agents with self-evolution to automate cross-app instructions. *Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2025)*. [arXiv](https://arxiv.org/abs/2502.16796)
 
@@ -1989,6 +2060,8 @@ OpenAI (2026a). *Work with Codex from anywhere* (14 May 2026). [Announcement](ht
 
 OpenAI (2026b). *DevDay 2026 Recap* (29 September 2026). [Announcement](https://openai.com/index/devday-2026-recap/) · [Space in ChatGPT](https://help.openai.com/en/articles/20001549-getting-started-with-space-in-chatgpt)
 
+OpenAI (2026c). *Introducing dots* (29 September 2026, updated 14 December 2026). [Announcement](https://openai.com/index/introducing-dots/)
+
 OpenAI (n.d.-a). *Scheduled tasks in ChatGPT*. Read 31 December 2026. [Help page](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt)
 
 OpenAI (n.d.-b). *Set up and use your dot's email*. Read 31 December 2026. [Help page](https://help.openai.com/en/articles/20001732)
@@ -2002,6 +2075,8 @@ OpenAI (n.d.-e). *Connecting custom MCP servers in ChatGPT*. Read 31 December 20
 OpenAI Developers (2026). [Post on building and previewing iPhone apps from an iPhone]. X, 28 December. <https://x.com/OpenAIDevs/status/2137619257206976604>.
 
 OpenClaw Database (2026, September 16). *Grok Bot routines that wake on email: Webhook triggers*. [Video summary](https://openclawdatabase.com/news/videos/2026-09-16-grok-bot-webhook-routines-agentmail/)
+
+pacaprime (2026). *Dots: allow users to whitelist/blacklist model usage* (14 December 2026). OpenAI Developer Community. [Post](https://community.openai.com/t/dots-allow-users-to-whitelist-blacklist-model-usage/1431267)
 
 Paliskara, S., Namchittai, N., & Lampinen, A. (2026). Worse together: How performance breaks down in multi-user multi-agent teams. *arXiv preprint* arXiv:2610.00583. [arXiv](https://arxiv.org/abs/2610.00583)
 
@@ -2051,6 +2126,8 @@ S.space (n.d.). *Multiplayer AI*. Read 31 December 2026. [Product page](https://
 
 Stripe (n.d.). *Payment Links*. Read 31 December 2026. [Documentation](https://docs.stripe.com/payment-links)
 
+Sun, K., Kwon, Y., Hasan, Z., Zhu, S., Zhou, K., & Bianchi, F. (2026). What effort level should I choose? On the economics of reasoning effort in LLM agents. arXiv:2610.34491. [arXiv](https://arxiv.org/abs/2610.34491)
+
 Tactic Remote (n.d.). *Control AI coding agents from your phone*. Read 31 December 2026. [Product page](https://tacticremote.com/)
 
 TechCrunch (2026). *Lovable now lets you vibe-code native iOS and Android apps* (17 December 2026). [Article](https://techcrunch.com/2026/12/17/lovable-now-lets-you-vibe-code-native-ios-and-android-apps/)
@@ -2096,6 +2173,8 @@ Wu, Q., Bansal, G., Zhang, J., Wu, Y., Li, B., Zhu, E., Jiang, L., Zhang, X., Zh
 YouTube (n.d.). *Upload YouTube videos*. Read 31 December 2026. [Help page](https://support.google.com/youtube/answer/57407)
 
 Yu, D. (2026). *Can Claude, Grok, and ChatGPT talk to each other? Yes: 11 agents, 110/110 verified* (23 August 2026, updated 27 December 2026). [Article](https://dennisyu.com/where-your-agents-talk/)
+
+Zhang, Y., Wang, J., Ge, Y., Xu, W., Hamm, J., & Reddy, C. K. (2026). Stop comparing LLM agents without disclosing the harness. arXiv:2605.23950. [arXiv](https://arxiv.org/abs/2605.23950)
 
 Zhu (2026, March 26). *I vibe coding a 200k LOC production app entirely from my phone*. Btelo Coding. [Article](https://coding.btelo.com/blog/i-vibe-coding-a-200k-loc-production-app-entirely-from-my-phone)
 
