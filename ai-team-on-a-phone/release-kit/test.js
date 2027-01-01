@@ -1,0 +1,56 @@
+// node --test
+const test = require('node:test'), assert = require('node:assert'), path = require('path');
+const { GitHub, load } = require('./simulator');
+const props = { GITHUB_TOKEN: 't', GITHUB_OWNER: 'o', ALLOWED_REPOS: 'site', OWNER_EMAIL: 'me@example.com' };
+const make = () => { const g = new GitHub({ 'README.md': 'keep' });
+  const s = load(path.join(__dirname, 'Code.gs'), g, props); s.run = (...a) => { s.send(...a); s.env.processReleaseQueue(); return s.sent.at(-1); };
+  return { g, s }; };
+const V1 = { 'index.html': 'one', 'app.js': 'a1', 'old.css': 'x' }, V2 = { 'index.html': 'two', 'app.js': 'a2' };
+const page = (g, f) => g.site()['docs/' + f];
+
+test('a letter opens a proposal and publishes nothing', () => { const { g, s } = make(); const before = g.refs.main;
+  assert.match(s.run('[PUBLISH] site', V1).text, /pull\/1/); assert.equal(g.refs.main, before); assert.equal(g.prs.length, 1); });
+test('one release is one commit, whatever the number of files', () => { const { g, s } = make();
+  s.run('[PUBLISH] site', V1); assert.equal(g.history(g.refs[g.prs[0].head]).length, 2); });
+test('a merged release replaces the site folder and leaves the rest', () => { const { g, s } = make();
+  s.run('[PUBLISH] site', V1); g.merge(1); s.run('[PUBLISH] site', V2); g.merge(2);
+  assert.equal(page(g, 'index.html'), 'two'); assert.equal(page(g, 'old.css'), undefined); assert.equal(g.site()['README.md'], 'keep'); });
+test('rollback restores every file of the previous release', () => { const { g, s } = make();
+  s.run('[PUBLISH] site', V1); g.merge(1); const site1 = g.site(); s.run('[PUBLISH] site', V2); g.merge(2);
+  s.run('[ROLLBACK] site'); assert.equal(page(g, 'index.html'), 'two'); g.merge(3); assert.deepEqual(g.site(), site1); });
+test('rollback to a named commit', () => { const { g, s } = make();
+  s.run('[PUBLISH] site', V1); g.merge(1); const first = g.refs.main; s.run('[PUBLISH] site', V2); g.merge(2);
+  s.run('[PUBLISH] site', { 'index.html': 'three' }); g.merge(3); s.run('[ROLLBACK] site ' + first); g.merge(4);
+  assert.equal(page(g, 'index.html'), 'one'); });
+const readme = (g, text) => g.api('PUT', 'https://api.github.com/repos/o/site/contents/README.md',
+  { content: Buffer.from(text).toString('base64'), message: 'docs' });
+test('[RELEASE] and [PUBLISH] do the same', () => { const { g, s } = make();
+  assert.match(s.run('[RELEASE] site', V1).text, /pull\/1/); g.merge(1); assert.equal(page(g, 'index.html'), 'one');
+  assert.match(s.run('[PUBLISH] site', V1).text, /already has/); });
+test('rollback without a number skips commits that did not change the site', () => { const { g, s } = make();
+  s.run('[RELEASE] site', V1); g.merge(1); s.run('[RELEASE] site', V2); g.merge(2); readme(g, 'new'); readme(g, 'newer');
+  assert.match(s.run('[ROLLBACK] site').text, /pull\/3/); g.merge(3);
+  assert.equal(page(g, 'index.html'), 'one'); assert.equal(page(g, 'old.css'), 'x'); assert.equal(g.site()['README.md'], 'newer'); });
+test('rollback of the only release finds nothing earlier', () => { const { g, s } = make();
+  s.run('[RELEASE] site', V1); g.merge(1); readme(g, 'new');
+  assert.match(s.run('[ROLLBACK] site').text, /no earlier release/); assert.equal(g.prs.length, 1); });
+test('a report never looks like a command', () => { const { s } = make();
+  s.run('[RELEASE] site', V1); s.run('[RELEASE] site', {}); for (const r of s.sent) assert.doesNotMatch(r.subject, /release|publish|rollback/i); });
+test('the same letter twice gives one proposal', () => { const { g, s } = make();
+  s.run('[PUBLISH] site', V1); assert.match(s.run('[PUBLISH] site', V1).text, /already proposed/); assert.equal(g.prs.length, 1); });
+test('an unchanged site is not proposed again', () => { const { g, s } = make();
+  s.run('[PUBLISH] site', V1); g.merge(1); assert.match(s.run('[PUBLISH] site', V1).text, /already has/); });
+for (const bad of ['.github/workflows/x.yml', '../x', 'a/../b', '.env', 'release.json'])
+  test('refuses path ' + bad, () => { const { g, s } = make();
+    assert.match(s.run('[PUBLISH] site', { 'index.html': 'x', [bad]: 'y' }).text, /not allowed/); assert.equal(g.prs.length, 0); });
+test('refuses another sender', () => { const { g, s } = make();
+  s.run('[PUBLISH] site', V1, 'Eve <eve@example.com>'); assert.equal(g.prs.length, 0); });
+test('refuses a repository outside the list', () => { const { g, s } = make();
+  s.run('[PUBLISH] other', V1); assert.equal(g.prs.length, 0); });
+test('refuses a letter without index.html', () => { const { s } = make(); assert.match(s.run('[PUBLISH] site', { 'a.js': '1' }).text, /missing/); });
+test('reads FILE blocks from the letter', () => { const { g, s } = make();
+  s.run('[PUBLISH] site', {}, undefined, 'Here it is!\n=== FILE: index.html ===\n<p>Hello</p>\n=== END FILE ===\nDone'); g.merge(1);
+  assert.equal(page(g, 'index.html'), '<p>Hello</p>'); });
+test('a second run waits while the first holds the lock', () => { const { g, s } = make(); s.lock(true);
+  s.send('[PUBLISH] site', V1); s.env.processReleaseQueue(); assert.equal(g.prs.length, 0);
+  s.lock(false); s.env.processReleaseQueue(); assert.equal(g.prs.length, 1); });

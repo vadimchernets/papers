@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home bakery</title>
+<style>
+:root{box-sizing:border-box;--bg:#fbf6ee;--card:#fff;--ink:#33241a;--mute:#7a685a;--acc:#a4501f;--on:#fff;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1714;--card:#2a221d;--ink:#f4e9dc;--mute:#b7a595;--acc:#e89a62;--on:#1d1714;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1714;--card:#2a221d;--ink:#f4e9dc;--mute:#b7a595;--acc:#e89a62;--on:#1d1714;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,serif}
+main{max-width:34rem;margin:auto;padding:1.5rem 1rem}
+h1{margin:0;color:var(--acc);font-size:1.8rem}h2{font-size:1.2rem;margin:1.6rem 0 .6rem}
+p{margin:.3rem 0}.mute{color:var(--mute)}
+.warn{border:2px dashed var(--acc);border-radius:10px;padding:.6rem .8rem;margin-top:1rem}
+.item{display:flex;gap:.8rem;align-items:center;background:var(--card);border-radius:12px;padding:.8rem;margin-bottom:.6rem}
+.item div{flex:1;min-width:0}.price{color:var(--acc);font-weight:bold}
+input{width:4rem;font:inherit;padding:.4rem;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{width:100%;font:inherit;font-weight:bold;padding:.9rem;border:0;border-radius:12px;background:var(--acc);color:var(--on)}
+#out{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:.8rem;margin-top:.8rem}
+a{color:var(--acc)}
+label{display:block}label input{display:block;width:100%;margin:.2rem 0 .7rem}
+</style>
+</head>
+<body>
+<main>
+<h1 id="name"></h1>
+<p class="mute">Home baking to order</p>
+<p class="warn" id="warn">Draft: everything in [square brackets] still has to be filled in.</p>
+<h2>What I bake</h2>
+<div id="list"></div>
+<h2>How to order</h2>
+<p>1. Enter how many of each you want.<br>2. Tap the button and send the message.<br>3. Wait for my confirmation.</p>
+<p id="terms" class="mute"></p>
+<label>Your name<input id="who"></label>
+<label>Date and wishes<input id="note"></label>
+<p><button id="go">Prepare the order</button></p>
+<div id="out" hidden></div>
+</main>
+<script>
+// EDIT HERE
+const C={
+name:"[Bakery name]",
+whatsapp:"", // digits only, with the country code
+telegram:"", // user name without @, if there is no WhatsApp
+terms:"Order ahead: [how many days]. Collection: [pick-up / delivery].",
+items:[
+["[Item 1]","[weight / ingredients]","[price]"],
+["[Item 2]","[weight / ingredients]","[price]"],
+["[Item 3]","[weight / ingredients]","[price]"]
+]
+};
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+$("name").textContent=C.name;$("terms").textContent=C.terms;
+$("warn").hidden=![C.name,C.terms,...C.items.flat()].some(s=>s.includes("["));
+C.items.forEach(([n,d,p])=>{
+const row=el("div","","item"),box=el("div",""),q=el("input","");
+box.append(el("p",n),el("p",d,"mute"),el("p",p,"price"));
+q.type="number";q.min=0;q.inputMode="numeric";q.placeholder="0";q.dataset.n=n;q.setAttribute("aria-label","Quantity: "+n);
+row.append(box,q);$("list").append(row);
+});
+$("go").onclick=()=>{
+const o=$("out");o.hidden=false;
+const lines=[...document.querySelectorAll("#list input")].filter(i=>+i.value>0).map(i=>i.dataset.n+": "+i.value);
+if(!lines.length){o.textContent="First enter a quantity for at least one item.";return}
+let msg="Hello! I would like to order:\n"+lines.join("\n");
+const who=$("who").value.trim(),note=$("note").value.trim();
+if(who)msg+="\nName: "+who;
+if(note)msg+="\nDate and wishes: "+note;
+o.textContent=msg;
+if(!C.whatsapp&&!C.telegram){o.textContent+="\n\n[No contact has been entered yet, so the message has not been sent.]";return}
+const a=el("a",C.whatsapp?"Open WhatsApp":"Open Telegram");a.href=(C.whatsapp?"https://wa.me/"+C.whatsapp:"https://t.me/"+C.telegram)+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";
+o.append("\n\n",a);
+};
+</script>
+</body>
+</html>

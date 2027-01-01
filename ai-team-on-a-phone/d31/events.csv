@@ -1,0 +1,19 @@
+record_key,round,participant,event,local_timestamp_est,seconds_from_round_mail,evidence,activation_class,observed_outcome
+D31-01,R01,Dot,mail delivered,2026-12-31 16:54:49,0,O-Index/O-Body,operator-authorized self-mail,delivered
+D31-02,R01,Grok Bot,result draft,2026-12-31 17:03:33,524,O-Index/O-Body; R-Participant for activation,event reported,result verified
+D31-03,R01,ChatGPT,on-demand run started,2026-12-31 17:15:22.276,1233.276,task history,explicit on-demand launch,started
+D31-04,R01,ChatGPT,result draft,2026-12-31 17:15:46,1257,O-Index/O-Body,explicit on-demand launch,result verified
+D31-05,R01,ChatGPT,on-demand run completed,2026-12-31 17:15:55.789,1266.789,task history,explicit on-demand launch,completed
+D31-06,R01,Dot,monitor finished,2026-12-31 18:15:00,4811,task history/O-Index,own incoming mail event,no recorded run or result at cutoff
+D31-07,R02,Claude Duet,result draft,2026-12-31 17:16:57,-299,O-Index/O-Body,pre-existing draft,not attributable to mail event
+D31-08,R02,Claude Duet,mail delivered,2026-12-31 17:21:56,0,O-Index/O-Body,operator-authorized self-mail,delivered
+D31-09,R02,Grok Bot,result draft,2026-12-31 17:34:00,724,O-Index/O-Body; R-Participant for activation,manual reported,event missed
+D31-10,R02,ChatGPT,result draft,2026-12-31 17:57:05,2109,O-Index/O-Body,unresolved,result exists
+D31-11,R02,Dot,event status checked,2026-12-31 18:15:00,3184,task history/O-Index,own incoming mail event,no recorded run or result
+D31-12,R03,Claude Duet,additional mail delivered,2026-12-31 17:38:01,0,O-Index/O-Body,operator-authorized self-mail,"third email, outside the two measured rounds"
+D31-13,R03,All,result query cutoff,2026-12-31 18:23:00,2699,O-Index,not scored as original trigger,no matching R03 result identified
+D31-14,Browser,Grok Bot,calculation probe started,2026-12-31 17:21:20,,R-Participant,authorized remote browser,6 invited or attempted
+D31-15,Browser,Grok Bot,calculation probe ended,2026-12-31 17:23:34,,R-Participant,authorized remote browser,4 correct replies in 134 seconds
+D31-16,Browser,Muse,initial personal-account round,2026-12-31 16:34-16:45,,R-Participant,authorized remote browser,3 responding services
+D31-17,Browser,Muse,synthesis reviews,2026-12-31 17:31-17:36,,R-Participant; saved review texts,authorized remote browser,3 replies and full-brief redo
+D31-18,Browser,Grok Bot,synthesis reviews,2026-12-31 17:37-17:47,,R-Participant; saved review texts,authorized remote browser,4/4 asked

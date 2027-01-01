@@ -1,0 +1,10 @@
+id,episode,local_est,precision,evidence,observation
+F01,COUNCIL,17:35:04.732,millisecond,coordinator report,Direct start of the amended task
+F02,COUNCIL,17:36:03.697,millisecond,coordinator report,Completed with user action required and no new comment at check
+F03,R02,17:46:20,second,index time reported by Dot,First synthesis saved before the last external draft
+F04,R02,18:45,minute,Duet synthesis,Updated to include the late ChatGPT result
+F05,R03,18:45,minute,Duet account,No draft with the requested R03 label found at later collection
+F06,Browser,17:24:03,second,Grok Bot report,Cross-check begins
+F07,Browser,17:24:06,second,Grok Bot report,Cross-check ends
+F08,Muse,17:31,minute,Muse account,Shortened review round begins
+F09,Muse,17:35,minute,Muse account,Full text sent after correction

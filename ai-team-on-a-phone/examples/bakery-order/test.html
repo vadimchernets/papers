@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Order page test</title>
+<h1>Order page test</h1><pre id="r" style="white-space:pre-wrap">Running</pre>
+<script>
+// Serve this folder over http (or GitHub Pages) and open test.html. It loads index.html in 360 px frames.
+const R=[];let n=0;
+const ok=(k,c,x)=>R.push((c?"PASS ":"FAIL ")+k+(x?" | "+x:""));
+fetch("index.html").then(r=>r.text()).then(src=>{
+const put=(a,b)=>s=>{if(!s.includes(a))throw Error("not found: "+a);return s.replace(a,b)};
+const config='const C={name:"Test bakery",whatsapp:"15550100",telegram:"",terms:"Two days ahead. Pick-up.",items:[["Rye bread","800 g","$9"],["Honey cake with a very long name that has to wrap on a phone","1 kg","$32 for a whole cake, $5 a slice"]]};';
+const V={draft:src,whatsapp:put('whatsapp:""','whatsapp:"15550100"')(src),telegram:put('telegram:""','telegram:"example_bakery"')(src),
+filled:src.replace(/const C=\{[\s\S]*?\n\};/,()=>config)};
+for(const [k,html] of Object.entries(V)){
+const f=document.createElement("iframe");f.style="width:360px;height:740px;border:1px solid";
+f.onload=()=>{try{const d=f.contentDocument,$=i=>d.getElementById(i);
+ok(k+": no sideways scrolling at 360 px",d.documentElement.scrollWidth<=360);
+ok(k+": price beside every item",[...d.querySelectorAll(".item")].every(e=>e.querySelector(".price").textContent.trim()));
+ok(k+": draft notice "+(k=="filled"?"hidden":"shown"),$("warn").hidden==(k=="filled"));
+$("go").click();ok(k+": an empty order gives a hint",$("out").textContent.startsWith("First enter"));
+const q=d.querySelectorAll("#list input");q[0].value=2;q[1].value=1;
+$("who").value="Ana & Ben";$("note").value="Friday, 10:00?";$("go").click();
+const a=d.querySelector("#out a");
+if(k=="draft")ok(k+": without a contact nothing is sent",!a&&$("out").textContent.includes("No contact"));
+else{const u=new URL(a.href);
+ok(k+": the link goes straight to the messenger",u.origin+u.pathname==(k=="telegram"?"https://t.me/example_bakery":"https://wa.me/15550100"));
+const m=u.searchParams.get("text");
+ok(k+": the message carries both items, the name and the wishes",m.includes(": 2")&&m.includes(": 1")&&m.includes("Ana & Ben")&&m.endsWith("Friday, 10:00?"));}
+}catch(e){ok(k+": script",false,String(e))}
+if(++n==4)document.getElementById("r").textContent=R.join("\n")+"\n"+R.filter(x=>x.startsWith("PASS")).length+" of "+R.length+" passed"};
+f.srcdoc=html;document.body.append(f);}
+}).catch(e=>document.getElementById("r").textContent="FAIL "+e);
+</script>
