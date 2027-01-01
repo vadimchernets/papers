@@ -1,6 +1,6 @@
 # Weakly Discriminative, Not Repaired by Profile Injection, and Manipulable: Self-Confidence in LLM Evaluation
 
-**Vadym Chernets**, Independent Researcher · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
+**Vadym Chernets**, PhD · PolyHelper, New York, USA · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
 *Accepted as a poster at the NeurIPS 2026 workshop "TAE (Trust-AI-Eval): Can We Trust AI Evaluation?", Sydney, December 2026. The workshop is non-archival.*
 

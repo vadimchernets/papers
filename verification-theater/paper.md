@@ -1,6 +1,6 @@
 # Verification Theater: Measured Failure Modes of AI Verifier Panels
 
-**Vadym Chernets**, Independent Researcher · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
+**Vadym Chernets**, PhD · PolyHelper, New York, USA · ORCID [0009-0007-4845-3163](https://orcid.org/0009-0007-4845-3163)
 
 *Accepted as a poster at the NeurIPS 2026 workshop "Who Verifies the Agents? Toward Reliable Agent Development" (non-archival).* Archived copy: [github.com/vadimchernets/papers/tree/main/verification-theater](https://github.com/vadimchernets/papers/tree/main/verification-theater). PDF: [verification-theater.pdf](verification-theater.pdf). Figures and tables below are converted from the LaTeX source; the PDF is authoritative.
 
