@@ -15,6 +15,7 @@ Agentic commerce turns AI from an advisor into a transacting party, collapsing s
 | **Full text here** | [paper.md](paper.md) |
 | **PDF here** | [architectural-trust.pdf](architectural-trust.pdf) · 4.4 MB |
 | **Decision-receipt code** | [decision-receipt/](decision-receipt) |
+| **Companion tool** | [The Verifiable Architecture Checklist](verifiable-architecture-checklist.md) · CC BY 4.0 |
 
 The same text is on three surfaces so that it can be reached when one of them cannot serve it. SSRN holds the version of record; cite that one. SSRN also disallows AI crawlers site-wide in its `robots.txt`, which is why these mirrors exist.
 
